@@ -1,0 +1,5 @@
+# Sample letter template / Beispiel-Briefvorlage
+
+`resources/letters/xsa_trainerday_sample_letter.docx` ist eine Einladung zum Ausbildersprechtag als Serienbrief-Vorlage. Alles darin ist erfunden (Schule „MusterBBS“, Musterstadt, Logo, Lageplan, Namen, `.example`-Adressen). Hochladen unter Module › Ausbildungssprechtag › Briefvorlagen; eigenen Briefkopf und eigene Texte einsetzen. Echte Briefköpfe oder Vorlagen mit echten Namen gehören nicht ins Repository. / `resources/letters/xsa_trainerday_sample_letter.docx` is an invitation to the trainer consultation day as a mail merge template. Everything in it is invented (school "MusterBBS", Musterstadt, logo, site map, names, `.example` addresses). Upload it under Modules › Trainer consultation day › Letter templates and replace letterhead and texts with your own. Real letterheads or templates with real names do not belong in the repository.
+
+Felder / fields: data columns `Betrieb`, `Ansprechpartner`, `Strasse`, `PLZ`, `Ort` (field mapping); automatic `Datum`, `SprechtagDatum`, `SprechtagZeit`, `LoginAdresse`, `Benutzername`, `Startpasswort`, `Azubis` (mode "pre-created accounts").

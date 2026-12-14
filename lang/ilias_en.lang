@@ -1,0 +1,1161 @@
+obj_xsa#:#School Administration
+objs_xsa#:#School Administrations
+obj_xsa_select#:#Select School Administration
+obj_xsa_duplicate#:#Copy School Administration
+xsa_new#:#New School Administration
+xsa_add#:#Add School Administration
+xsa_edit#:#Edit
+xsa_read#:#Read
+xsa_visible#:#Visible
+xsa_write#:#Edit
+xsa_delete#:#Delete
+xsa_copy#:#Copy
+xsa_edit_permission#:#Edit Permissions
+content#:#Content
+edit#:#Edit
+module#:#Module
+online#:#Online
+offline#:#Offline
+status#:#Status
+mod_trainerday#:#Trainer Consultation Day
+tcd_tab_sources#:#Files
+tcd_tab_recipients#:#Recipients
+tcd_not_implemented#:#This feature is under development.
+tcd_no_sources#:#No file yet. Upload a class list (Excel, CSV or ODS).
+tcd_rows#:#Rows
+tcd_uploaded#:#Uploaded
+tcd_file#:#File
+tcd_file_info#:#CSV, XLSX, XLS or ODS. The first row must contain the column headers. Only the table is stored, not the file.
+tcd_sheet#:#Worksheet
+tcd_sheet_info#:#Spreadsheets only. Leave empty to use the first worksheet.
+tcd_delimiter#:#CSV delimiter
+tcd_delimiter_auto#:#Detect automatically
+tcd_upload#:#Upload
+tcd_upload_failed#:#The file could not be uploaded.
+tcd_read_failed#:#The file could not be read.
+tcd_file_empty#:#The file contains no header row or no data rows.
+tcd_upload_success#:#%d rows imported.
+tcd_free_field#:#Free field (no assignment)
+tcd_examples#:#Examples
+tcd_field_twice#:#The field "%s" is assigned to more than one column.
+tcd_preview#:#Preview
+tcd_confirm_delete_source#:#Do you really want to delete this file and all its rows?
+tcd_source_deleted#:#File deleted.
+tcd_source_not_found#:#File not found.
+tcd_possible_duplicates#:#These trainers might be the same person. Please check the files:
+tcd_recipients_summary#:#%d trainers with %d trainees in total; %d of them without e-mail address.
+tcd_trainee_count#:#Trainees
+tcd_trainees#:#Names (class)
+tcd_field_trainee_last_name#:#Trainee: last name
+tcd_field_trainee_first_name#:#Trainee: first name
+tcd_field_trainee_class#:#Trainee: class
+tcd_field_trainee_login#:#Trainee: ILIAS login
+tcd_field_company#:#Company
+tcd_field_trainer_salutation#:#Trainer: salutation
+tcd_field_trainer_title#:#Trainer: academic title
+tcd_field_trainer_last_name#:#Trainer: last name
+tcd_field_trainer_first_name#:#Trainer: first name
+tcd_field_trainer_email#:#Trainer: e-mail
+tcd_field_trainer_phone#:#Trainer: phone
+tcd_field_street#:#Street
+tcd_field_postal_code#:#Postal code
+tcd_field_city#:#City
+tcd_field_class_teacher#:#Class teacher
+cfg_tab_roles#:#Roles
+cfg_saved#:#Settings saved.
+cfg_roles_info#:#Define who is who: which ILIAS roles belong to the teachers, which to the companies, and so on. The other tabs (Areas, Permissions) build on this. A role may belong to several groups, e.g. if school management and teachers share a role. Only global roles are listed.
+cfg_roles_byline#:#Tick one or more roles.
+cfg_entity_teachers#:#Teachers
+cfg_entity_students#:#Students
+cfg_entity_parents#:#Parents
+cfg_entity_management#:#School management
+cfg_entity_companies#:#Companies
+cfg_tab_areas#:#Areas
+cfg_areas_info#:#Define for the user groups outside the school (companies, parents) where they live in ILIAS: the home area (a category where the modules create their ILIAS groups), the start page after login and further areas they may see. Teachers and students work in normal ILIAS and are not listed here. "Save" only stores the selection. Only "Apply permissions and start pages" changes permissions and start pages in ILIAS, after a preview and confirmation. Existing permissions are never removed.
+cfg_areas_start#:#Start page after login
+cfg_areas_start_info#:#Set as "start page per role" in ILIAS on "Apply".
+cfg_areas_containers#:#Further areas
+cfg_areas_containers_info#:#Categories or groups this user group may also see and open.
+cfg_areas_status#:#Current access
+cfg_areas_status_empty#:#No roles or areas assigned yet.
+cfg_areas_start_set#:#Start page set
+cfg_areas_apply#:#Apply permissions and start pages
+cfg_areas_confirm#:#The following changes will be made. Existing permissions are kept; only "Visible" and "Read" are added.
+cfg_areas_change_start#:#Set as start page after login
+cfg_areas_change_start_replace#:#Set as start page after login (replaces: %s)
+cfg_areas_change_conflict#:#Not set as start page: the role already gets the start page of another group
+cfg_areas_change_access#:#Grant "Visible" and "Read"
+cfg_areas_other_start#:#another start page (e.g. dashboard)
+cfg_apply_confirm#:#I have checked the changes
+cfg_apply_nothing#:#Nothing to do: all permissions are already set.
+cfg_applied#:#%d changes applied.
+cfg_entity#:#User group
+cfg_role#:#Role
+cfg_container#:#Area
+cfg_visible#:#Visible
+cfg_read#:#Read
+cfg_change#:#Change
+cfg_tab_permissions#:#Permissions
+cfg_perm_info#:#Define who may create and edit School Administration objects (e.g. a trainer consultation day), and in which categories. Difference to the "Roles" tab: there you only say who belongs to which group; here it is about the permission to create objects. "Save" only stores the selection; only "Apply" changes permissions after confirmation.
+cfg_perm_roles#:#Roles
+cfg_perm_teachers#:#Teachers
+cfg_perm_teachers_info#:#All roles assigned to "Teachers" on the Roles tab.
+cfg_perm_extra_roles#:#Further roles
+cfg_perm_containers#:#Where objects may be created
+cfg_perm_extra_containers#:#Further categories or groups
+cfg_perm_status#:#Current permissions
+cfg_perm_status_empty#:#No roles or areas selected yet.
+cfg_perm_can_create#:#May create
+cfg_perm_can_edit#:#May edit new objects
+cfg_perm_apply#:#Apply permissions
+cfg_perm_confirm#:#The following changes will be made. Existing permissions are kept and only extended.
+cfg_perm_target#:#Where
+cfg_perm_global_template#:#Role template (all new School Administration objects)
+cfg_perm_change_create#:#Grant "Create School Administration"
+cfg_perm_change_template#:#Role template: visible, read, edit, copy and delete for new School Administration objects
+cfg_perm_change_object#:#Existing object: grant visible, read, edit, copy and delete
+cfg_tab_privacy#:#Retention/deletion
+cfg_privacy_enabled#:#Delete files automatically
+cfg_privacy_enabled_info#:#Uploaded class lists contain personal data. A daily cron job deletes them automatically some time after the consultation day. Objects without a consultation day date are not affected. The objects themselves, teams and letter templates are kept.
+cfg_privacy_days#:#Days after the consultation day
+cfg_privacy_days_info#:#Number of days after the consultation day before deletion. 0 = the day after the consultation day. Default: 90.
+cfg_privacy_cron#:#Cron job
+cfg_privacy_cron_inactive#:#The cron job "School Administration: delete files" is not active. Please activate it under Administration > System Settings and Maintenance > Cron Jobs.
+cfg_privacy_cron_active#:#The cron job is active. Last run: %s.
+cfg_privacy_due#:#Due at the next run
+cfg_privacy_due_none#:#No files are due for deletion.
+cfg_privacy_object#:#Entry
+cfg_privacy_sources#:#Files
+cron_delete_sources#:#School Administration: delete files
+cron_delete_sources_info#:#Deletes uploaded class lists a configured number of days after the consultation day.
+cfg_tab_modules#:#Modules
+cfg_modules_info#:#School Administration consists of modules (currently: trainer consultation day; later e.g. timetable, reminder letters, absences). Disabled modules cannot be chosen for new objects. Existing objects keep their data and only show a notice until the module is enabled again. "Configure" opens the installation-wide settings of an active module.
+module_disabled#:#The module of this object is switched off in the plugin configuration.
+cfg_tab_templates#:#Letter templates
+cfg_templates_info#:#The school's letter templates for this module (DOCX or ODT). New consultation days start with the default template; teachers can choose another one under "4. Letter".
+cfg_templates_upload#:#Upload template
+cfg_templates_none#:#No letter templates uploaded yet.
+cfg_templates_file_name#:#File
+cfg_templates_created#:#Uploaded on
+cfg_templates_title_info#:#Shown to teachers, e.g. "Invitation retail".
+cfg_templates_file#:#Template
+cfg_templates_file_info#:#Word (DOCX) or LibreOffice file (ODT) with letterhead and placeholders in square brackets, e.g. [AnredeBrief]. The part between [AZUBIS_ANFANG] and [AZUBIS_ENDE] is repeated for every trainee.
+cfg_templates_invalid#:#Please upload an ODT or DOCX file.
+cfg_templates_saved#:#Template uploaded.
+cfg_templates_deleted#:#Template deleted.
+cfg_templates_not_found#:#Template not found.
+cfg_templates_confirm_delete#:#Really delete the template "%s"? Consultation days that chose it then use the default template.
+tcd_set_day#:#Consultation day
+tcd_set_teams#:#Teams
+tcd_set_mail#:#Mails
+tcd_set_template#:#Letter template
+tcd_set_start#:#Start
+tcd_set_end#:#End
+tcd_set_slot#:#Length of a talk
+tcd_set_slot_info#:#How long one talk takes. Start, end and length give the appointments per team.
+tcd_set_end_before_start#:#The end must be later than the start.
+tcd_set_summary#:#%s to %s, %d minutes per talk: %d appointments per team.
+tcd_team_add#:#Add team
+tcd_team_none#:#No team yet. Without a team there are no appointments.
+tcd_team_name#:#Name
+tcd_team_teachers#:#Teachers
+tcd_team_teachers_info#:#Type the first letters of the name and choose the person from the list; more lines with "+". Someone without an ILIAS account: just type the name – it appears in the letter and when booking, but the person gets no overview "My appointments".
+tcd_team_room#:#Room
+tcd_team_confirm_delete#:#Do you really want to remove the team "%s"?
+tcd_team_deleted#:#The team has been removed.
+tcd_team_not_found#:#Team not found.
+tcd_mail_general#:#General
+tcd_mail_reply_to#:#Reply-to address
+tcd_mail_reply_to_info#:#Replies of the trainers go to this address, e.g. the school office. The sender address stays the one of the ILIAS server.
+tcd_mail_sender_name#:#Sender name
+tcd_mail_sender_name_info#:#Shown as the sender, e.g. the name of the school.
+tcd_neutral_salutation#:#Neutral salutation
+tcd_neutral_salutation_section#:#Salutation in letters and mails
+tcd_neutral_salutation_admin_info#:#For [Anrede-Brief] in letters and in the reminder mail when the data have no salutation of the trainers. Each consultation day can overwrite it.
+tcd_neutral_salutation_day_info#:#For [Anrede-Brief] in letters and in the reminder mail. Empty = default of the administration: "%s".
+tcd_neutral_salutation_default#:#Dear trainer
+tcd_mail_invalid_email#:#Please enter a valid e-mail address.
+tcd_mail_reminder_days#:#Appointment reminder (days before the consultation day)
+tcd_mail_reminder_days_info#:#How many days before the consultation day the reminder is sent. 1 = the day before, 0 = no reminder.
+tcd_mail_subject#:#Subject
+tcd_mail_body#:#Text
+tcd_mail_invitation#:#Reminder mail
+tcd_mail_invitation_info#:#Sent by hand with "Send reminder mail …" in the overview to companies without a booking, with username and password or code.
+tcd_mail_reminder#:#Appointment reminder
+tcd_mail_reminder_info#:#Sent automatically once before the consultation day to every trainer with a booked appointment (see "Notifications").
+tcd_mail_placeholders#:#Placeholders
+tcd_mail_reminder_only#:#Only in the appointment reminder (all own appointments, one per line):
+tcd_mail_block_info#:#The text between [AZUBIS_ANFANG] and [AZUBIS_ENDE] is repeated for each trainee, e.g. "- [Schüler-Vorname] [Schüler-Nachname], class [Klasse]".
+tcd_mail_default_invitation_subject#:#Reminder: trainer consultation day on [Sprechtag-Datum] – please book an appointment
+tcd_mail_default_invitation_body#:#Dear trainer,\n\nwe recently invited you by letter to our trainer consultation day on [Sprechtag-Datum] ([Sprechtag-Zeit]). You have not booked an appointment yet. The teachers would be glad to talk to you about:\n\n[AZUBIS_ANFANG]- [Schüler-Vorname] [Schüler-Nachname], class [Klasse]\n[AZUBIS_ENDE]\nHow to book your appointment:\n1. Open [Login-Adresse]\n2. Click "Login for companies and trainers".\n3. Log in:\n   Username: [Benutzername]\n   Password: [Startpasswort]\n4. At the first login you complete your profile and choose your own password.\n5. Under "Book appointments" choose a free appointment.\n\nQuestions? Write to us: [Antwortadresse]\n\nKind regards\n[Schule]
+tcd_mail_subject_info#:#Subject of the mail; placeholders like [Sprechtag-Datum] are allowed.
+tcd_mail_body_info#:#Text of the mail; the placeholders are listed below the form.
+rem_button#:#Send reminder mail …
+rem_edit_text#:#Edit mail text
+rem_last_sent#:#last sent on %s
+rem_back#:#Back to the overview
+rem_send_title#:#Send reminder mail
+rem_send_info#:#One mail per letter to companies without a booking, from your e-mail address. Accounts never used get a new start password; an older letter no longer works then.
+rem_sender#:#Sender
+rem_sender_info#:#Your e-mail address from the ILIAS profile (not the second one); replies go to you.
+rem_no_sender#:#Your ILIAS profile has no valid e-mail address. Nothing is sent without it.
+rem_recipients#:#Recipients
+rem_recipients_value#:#%1$d recipients, %2$d without e-mail (get nothing)
+rem_recipients_info#:#Companies without a booking with an e-mail address in the data.
+rem_also_booked#:#Also to companies with a booking
+rem_also_booked_info#:#%d more companies with a booking. Usually off.
+rem_preview#:#Preview
+rem_preview_button#:#Preview
+rem_preview_unsaved#:#This is the first mail with the text entered. Not saved yet.
+rem_preview_info#:#The first mail; the real mail contains the password.
+rem_preview_none#:#No recipient with an e-mail address.
+rem_preview_to#:#To:
+rem_send#:#Send
+rem_sent#:#%d mails sent.
+rem_sent_one#:#1 mail sent.
+rem_failed#:#%d mails could not be sent (password unchanged).
+rem_no_mail#:#Without e-mail: %s.
+rem_pw_used#:#Your own password (forgotten? Link "Forgot password" on the login page)
+tcd_mail_default_reminder_subject#:#Reminder: trainer consultation day on [Datum]
+tcd_mail_default_reminder_body#:#Hello,\n\nwe would like to remind you of your appointments at the trainer consultation day on [Datum]:\n\n[Termine]\n\nYou can view or cancel your appointments after logging in: [Link]\n\nQuestions? [Antwortadresse]\n\nKind regards
+tcd_template_file#:#Template
+tcd_template_file_info#:#ODT (LibreOffice) or DOCX (Word) with placeholders in square brackets, e.g. [AnredeBrief]. Replaces the current template.
+tcd_template_invalid#:#Please upload an ODT or DOCX file.
+tcd_template_not_found#:#Template not found.
+tcd_template_saved#:#Template saved.
+event_date#:#Date of the consultation day
+event_date_info#:#The consultation day takes place on this day. Uploaded files are deleted automatically a set number of days afterwards.
+cfg_entity_teachers_info#:#Teachers create consultation days, upload class lists and create letters.
+cfg_entity_students_info#:#Students or trainees. Not needed for the consultation day yet.
+cfg_entity_parents_info#:#Parents or guardians. Not needed for the consultation day yet.
+cfg_entity_management_info#:#School and department management, e.g. for overviews.
+cfg_entity_companies_info#:#Every company has one account its trainers use to log in. The company role is chosen under "Roles". Here only the defaults for new consultation days: category for the accounts and target after login. Group, booking list and start page are created by each consultation day (3. Access).
+tcd_sources_info#:#Upload the class lists here (CSV, Excel or LibreOffice), e.g. one file per class. The first row must contain the column headers. Then map the columns ("Map columns"). Only the content is stored, not the file; it is deleted automatically after the consultation day.
+tcd_recipients_info#:#All trainers from all files; a trainer with several trainees appears only once and gets one letter. Check the hints on possible duplicates.
+cfg_changes#:#Planned changes
+cfg_areas_status_info#:#One row per role and area. "Visible" and "Read" show the current permissions of the role in this area; "Start page set" shows whether the area is already the role's start page after login.
+cfg_areas_not_start#:#not the start page
+cfg_perm_status_info#:#One row per role and area. "May create" shows whether the role may create School Administration objects there; "May edit new objects" shows whether new objects there will be editable for the role.
+cfg_privacy_due_info#:#The files of these consultation days will be deleted at the next run of the cron job.
+tcd_trainer#:#Trainer
+cfg_areas_home#:#Home area
+cfg_areas_home_info#:#One category; the modules create their ILIAS groups here.
+cfg_module#:#Module
+settings_general#:#General
+mod_trainerday_info#:#Invite trainers of the training companies to the consultation day: import class lists, group them by trainer, create letters and mails with a registration code.
+title_info#:#Shown in the repository, e.g. "Trainer consultation day spring 2027".
+description_info#:#Optional short text shown below the title in the repository.
+online_info#:#Only when online can users without "Edit settings" permission see and open this object.
+entry_add#:#Add module
+entry_add_info#:#Each entry is one use of a module inside this School Administration, e.g. one trainer consultation day. You can add any number, also several of the same module.
+entry_module_info#:#What should this entry be for? The module cannot be changed later.
+entry_title_info#:#Shown in the list of this School Administration, e.g. "Trainer consultation day retail, February 2027".
+entry_description_info#:#Optional short text shown below the title.
+entry_general_info#:#Title, description and online status of this entry. The date is under "1. Date".
+entry_added#:#The module entry was added. Please check its settings.
+entry_no_modules#:#No module is switched on (Administration > Plugins > School Administration > Modules).
+entry_confirm_delete#:#Do you really want to delete this entry? All its data (files, settings, teams, letter template, class groups) is deleted. The ILIAS groups themselves are not touched.
+entry_deleted#:#The entry was deleted.
+entry_not_found#:#The entry was not found.
+entry_open#:#Open
+entry_date#:#Date
+entry_status#:#Status
+entry_back#:#Back to the overview
+hub_entries#:#Module entries
+hub_entry_count#:#Number of entries
+hub_info_write#:#This School Administration collects your module entries, e.g. the trainer consultation days. Use "Add module" to create a new one. Everyone sees the same cards; you additionally get the action menu of each card (Manage, Delete).
+hub_info_read#:#These are the upcoming dates of this School Administration that concern you. Open a card to see the details and to book an appointment.
+hub_empty_write#:#No entries yet. Use "Add module" to create the first one.
+hub_empty_read#:#There are no entries for you yet.
+hub_settings_info#:#Title, description and availability of this School Administration. The modules are added as entries in the tab "Content".
+module_disabled_short#:#Module switched off
+tcd_tab_my_trainees#:#My trainees
+tcd_status#:#%d file(s), %d row(s)
+tcd_set_classes#:#Class groups
+tcd_classes_none_hint#:#No class groups are chosen yet (Advanced › Class groups). Classes in the data: %s
+tcd_classes_unmatched_hint#:#No class group matches these classes of the data (check the class names in Advanced › Class groups): %s
+classes_info#:#Choose the ILIAS groups of the classes that take part in this consultation day. Only the link to the group is stored; the members are always read from the group itself.
+classes_groups#:#Class groups
+classes_groups_info#:#Click "Select" and tick one or more groups in the repository tree.
+classes_none#:#No class groups chosen yet.
+classes_group_deleted#:#(group deleted or in the trash)
+classes_table#:#Chosen class groups
+classes_table_info#:#The class name links a group to the rows of the files (column "Class"). It is suggested from the group title and can be changed with "Edit class name".
+classes_group#:#Group
+classes_members#:#Members
+classes_name#:#Class name
+classes_name_info#:#Exactly as in the class column of the files, e.g. "EH11a". Upper/lower case and spaces do not matter.
+classes_edit_name#:#Edit class name
+tcd_teams_info#:#A team is a group of teachers who hold the talks together in one room. Every button saves the date and the teams together.
+tcd_team_number#:#No.
+tcd_team_word#:#Team
+tcd_team_room_info#:#Where the talks take place, e.g. "B1.11".
+tcd_team_user_deleted#:#(account deleted)
+hub_no_upcoming#:#There are no upcoming dates. Earlier dates are listed below under "Past dates".
+hub_past#:#Past dates (%s)
+entry_manage#:#Manage
+entry_back_to_view#:#Back to the view
+view_no_date#:#no date set yet
+view_time#:#Time window
+view_rooms#:#Rooms
+view_trainee#:#Trainee
+view_class#:#Class
+view_my_trainees_info#:#Your trainees on this consultation day: as trainer (your e-mail address in the school's data) or as teacher of a class group.
+view_my_trainees_none#:#No trainees were found for you. Trainers are recognised by the e-mail address the school has on file, teachers by being administrator or tutor of a class group of this date. If something is missing, please contact the school.
+view_teams_none#:#No teams have been set up for this date yet.
+view_book#:#Book appointment
+view_no_pool#:#Booking for this team is not open yet. Please check again later.
+view_my_bookings#:#Your appointments
+view_my_bookings_info#:#Your booked appointments on this consultation day. You can cancel until the appointment starts.
+view_my_bookings_none#:#You have not booked an appointment yet.
+view_cancel_in_pool#:#Cancel in the booking list
+tcd_team_pool#:#Booking
+bookings_info#:#Overview of all appointments, read live from the teams' booking lists. Bookings and cancellations happen only in the booking lists themselves.
+bookings_export#:#Export CSV
+bookings_summary#:#Bookings in total: %s. Trainers without a booking: %s.
+bookings_without#:#Trainers without a booking
+bookings_teams#:#Teams
+bookings_no_pool#:#no booking list
+bookings_booked#:#Booked
+bookings_free#:#Free
+bookings_total#:#Total
+bookings_none#:#There are no bookings yet.
+bookings_list#:#Bookings
+bookings_slot#:#Time
+bookings_user#:#Booked by
+bookings_trainees#:#Company / trainees
+tcd_tab_mapping#:#Assign Excel columns
+src_info#:#One file contains everything: trainees, companies and trainers. You can add several files, e.g. one per class.
+src_upload#:#Upload file
+src_upload_info#:#The file is read and only its table is stored. To change the data later, upload the corrected file again, or better use an ILIAS file.
+src_pick#:#Pick ILIAS file
+src_pick_info#:#Pick one or more file objects from the repository. Only the reference is stored; "Read data again" reads the current version of the file.
+src_files#:#Files
+src_files_info#:#File objects (CSV, XLSX, XLS or ODS) you have read permission for.
+src_add_files#:#Add files
+src_files_added#:#%d file(s) added.
+src_delimiter_info#:#Only for CSV files; usually recognised automatically.
+src_reread#:#Read data again
+src_reread_all#:#Read all ILIAS files again
+src_reread_done#:#%d file(s) read again.
+src_accounts_recreated#:#The %d unused accounts are outdated now. Click "Update" in step 3 before printing.
+acc_print_outdated#:#The accounts are outdated (new data). First click "Update" in step 3: unused accounts are created again, registered ones stay.
+step3_outdated#:#The accounts are outdated (new data). "Update …" creates them again.
+acc_plan_renew#:#%d unused accounts are deleted and created again from the new data; registered ones stay.
+map_confirm_new_accounts#:#%d letters have no account yet (create them in step 3 with "Update …")
+rem_outdated#:#The accounts are outdated (new data). First "Update …" in step 3, then send the reminder mail.
+src_reread_none#:#Only ILIAS files can be read again. Uploaded files have to be uploaded again.
+src_file_missing#:#The ILIAS file does not exist anymore or is in the trash.
+src_wrong_type#:#Wrong file type. Allowed: %s
+src_open_in_ilias#:#Open in ILIAS
+src_origin#:#Origin
+src_origin_upload#:#Upload
+src_origin_repo#:#ILIAS file
+src_file_name#:#File
+src_classes#:#Class(es)
+src_last_read#:#Last read
+src_status#:#Status
+src_status_merged#:#merged
+src_status_mismatch#:#not merged: other columns
+src_mismatch#:#These files have other columns than the first file and are not merged until they match. Correct the file (or its version in ILIAS) and read it again, or delete it.
+src_mismatch_file#:#%s – missing: %s; additional: %s
+src_mismatch_short#:#Attention: the columns differ from the other files, the file is not merged.
+map_title#:#Assign Excel columns
+map_info#:#Assign the columns of your Excel file to the fields in the letter. User name, password, date etc. are filled by the plugin itself.
+map_no_data#:#No file yet. First upload a class list under 2. Data.
+map_system#:#Automatically filled fields
+ltr_info#:#Exactly one template is active; it is used for preview and print. To change it, download the template, edit it in Word or Writer and upload it again.
+ltr_none#:#No letter template yet. Upload a Word template or choose an ILIAS file.
+ltr_kind#:#Type
+ltr_kind_school#:#School template
+ltr_kind_own#:#Own
+ltr_file#:#File
+ltr_list#:#Letter templates
+ltr_upload#:#Upload template
+ltr_upload_info#:#A DOCX or ODT file, e.g. a school template edited locally. It only applies to this entry and becomes active right away.
+ltr_title_info#:#Optional; without a title the file name is shown.
+ltr_uploaded#:#The template was uploaded and is now active.
+ltr_school_no_delete#:#School templates cannot be deleted here.
+ltr_confirm_delete#:#Do you really want to delete this own template?
+ltr_deleted#:#The template was deleted.
+ltr_preview#:#Preview and print
+ltr_no_recipients#:#There are no recipients yet. Add files first.
+ltr_recipient_of#:#Recipient %d of %d: %s
+ltr_using#:#Template: %s
+ltr_prev#:#Previous recipient
+ltr_next#:#Next recipient
+ltr_no_pdf#:#LibreOffice is not installed on the server, so no PDF can be created. Download the letters as Word/Writer file and print or save them as PDF on your computer.
+ltr_preview_doc#:#Download preview as Word/Writer file
+ltr_print#:#Print
+ltr_print_doc#:#Download as Word/Writer file
+ltr_print_info_pdf#:#"Print" creates one PDF with the letters for all %d recipients (one letter per page break).
+ltr_print_info_doc#:#Creates one Word/Writer file with the letters for all %d recipients.
+ltr_unknown#:#These placeholders of the template have no value: %s. Check the spelling and "Assign Excel columns".
+ltr_placeholder_renamed#:#The template uses the old placeholder %1$s. It is still filled (with the login address); please replace it by %2$s in the template.
+ltr_invalid#:#The template cannot be read.
+ltr_failed#:#The letters could not be created.
+cfg_areas_start_dashboard#:#Dashboard (default)
+cfg_areas_start_home#:#Home area
+cfg_areas_start_plugin#:#Own page of the plugin
+cfg_areas_start_plugin_info#:#Coming later, not available yet.
+cfg_areas_start_other#:#Choose another category or group
+cfg_areas_start_container#:#Category or group
+cfg_areas_start_container_info#:#Pick it in the repository tree.
+cfg_areas_chosen#:#Chosen
+cfg_areas_not_chosen#:#Not chosen
+cfg_perm_extra_containers_info#:#Categories or groups in which the roles above may create objects.
+tcd_map_open#:#To "Assign Excel columns"
+ltr_change_mapping#:#Change mapping (presets)
+map_draft#:#Preview with unsaved changes. "Save assignment" keeps them, "Discard changes" shows the saved state again.
+map_draft_discard#:#Discard changes
+tcd_sub_date#:#Date
+tcd_sub_date_info#:#Date, time and length of a talk.
+tcd_sub_template#:#Template
+tcd_sub_preview#:#Preview & print
+ltr_preview_info#:#The letter with the data of one recipient, using the active template (4. Letter › Template). "Print" creates the letters for all recipients.
+ltr_kind_file#:#ILIAS file
+ltr_date#:#Uploaded / last read
+ltr_status#:#Status
+ltr_active#:#Active
+ltr_activate#:#Set active
+ltr_activated#:#"%s" is now the active template.
+ltr_pick#:#Choose ILIAS file
+ltr_pick_info#:#Use a DOCX or ODT file from the repository as template. Only the reference is stored; the current version of the file is always used.
+ltr_pick_file#:#ILIAS file
+ltr_pick_file_info#:#Pick a file in the repository tree. You need read permission there.
+ltr_pick_add#:#Add as template
+ltr_file_added#:#The ILIAS file was added as template and is now active.
+ltr_reread#:#Read again
+ltr_reread_done#:#The current version of "%s" was read and checked.
+ltr_confirm_delete_file#:#Do you really want to remove the link to this ILIAS file? The file itself stays in ILIAS.
+entry_online_info#:#Only if online, people without write permission see this entry in the overview and can open it.
+map_pattern_load#:#Load pattern
+map_pattern_save#:#Save as pattern
+map_pattern_edit#:#Edit pattern
+map_pattern_default#:#Default
+map_pattern_school#:#School-wide
+map_pattern_own#:#Own
+map_pattern_other_columns#:#other columns
+map_pattern_loaded#:#Pattern "%s" loaded. Check the fields and click "Save" to use it for this entry.
+map_pattern_in_use#:#Pattern: %s
+map_pattern_own_mapping#:#Own mapping
+map_pattern_use#:#Load pattern "%s"
+map_pattern_fits#:#A saved pattern fits the columns of your files. You can load it or keep your own mapping.
+map_patterns#:#Patterns
+map_patterns_info#:#Saved assignments you can load into this entry: your own and the school-wide ones. You can rename your own patterns and delete your own patterns that are not school-wide.
+map_pattern_kind#:#Kind
+map_pattern_fits_columns#:#Fits the columns
+map_pattern_title_info#:#A name to recognise the pattern, e.g. "Company list school administration".
+map_pattern_school_option#:#Available school-wide
+map_pattern_school_info#:#All teachers can load the pattern. Otherwise only you see it.
+map_pattern_save_info#:#Stores the saved mapping of this entry as a pattern. If an identical pattern exists, no second one is created.
+map_pattern_edit_info#:#Change the name and visibility of the pattern. The mapping itself stays the same.
+map_pattern_nothing#:#Save a mapping for this entry first.
+map_pattern_saved#:#The pattern was saved.
+map_pattern_duplicate#:#An identical pattern already exists: %s
+map_pattern_make_school#:#Make available school-wide
+map_pattern_now_school#:#The pattern is now available school-wide.
+map_pattern_school_no_delete#:#School-wide patterns are deleted in the plugin administration (Modules › Trainer consultation day › Patterns for Excel files).
+map_pattern_confirm_delete#:#Do you really want to delete this pattern? Entries keep their saved mapping.
+map_pattern_deleted#:#The pattern was deleted.
+map_pattern_not_found#:#The pattern was not found.
+map_pattern_not_own#:#Only the person who created the pattern can change or delete it.
+cfg_tab_patterns#:#Patterns for Excel files
+cfg_patterns_info#:#Patterns for Excel files. If a pattern fits the imported columns, a consultation day takes the fields fixed here (also "E-mail (sending)") automatically instead of guessing them; the default comes first.
+cfg_patterns_none#:#There are no patterns yet. Teachers save patterns in the entry under "Advanced › Assign Excel columns".
+cfg_patterns_owner#:#Created by
+cfg_patterns_set_default#:#Set as default
+cfg_patterns_default_set#:#The pattern is now the default.
+cfg_patterns_confirm_delete#:#Do you really want to delete the pattern "%s"? Entries keep their saved mapping.
+cfg_patterns_deleted#:#The pattern was deleted.
+map_option_none#:#– do not use –
+map_group#:#One letter per
+map_group_info#:#All rows with the same value in this column get one letter together, e.g. a trainer e-mail address or a company.
+map_no_template#:#No letter template is active. First choose one under 4. Letter › Template.
+map_template_empty#:#The active template contains no placeholders in square brackets.
+map_to_template#:#To 4. Letter › Template
+tcd_group_info#:#One letter per value of the column "%s".
+tcd_group_missing#:#It is not set yet who gets a letter. Choose "One letter for each" under "Assign Excel columns".
+map_columns#:#Columns from Excel
+map_columns_info#:#On the left the Excel column with its first values, on the right the field in the letter. "do not use" = stays empty in the letter.
+map_per_trainee#:#(per trainee)
+map_suggestion#:#Suggestion – already selected, applied with "Save assignment"
+map_status_line#:#%1$d of %2$d letter fields assigned
+map_status_missing_list#:#missing: %s
+map_status_suggestions#:#Suggestions (marked) are already selected and apply after "Save assignment"
+map_twice#:#The field [%1$s] is assigned to several columns; "%2$s" is used, not "%3$s".
+chk_column#:#Check
+chk_unchecked#:#not checked
+chk_ok#:#OK
+chk_n_errors#:#%d errors
+chk_n_warnings#:#%d hints
+chk_check#:#Check check
+chk_done#:#Checked: %d file(s).
+chk_show_list#:#List of issues
+chk_review#:#Resolve issues
+chk_back_sources#:#Back to the files
+chk_to_list#:#To the list of issues
+chk_list_info#:#Enter corrections directly or tick "Ignore this field". Click "Save" once at the end; none of this holds up letters or accounts.
+chk_list_save#:#Save
+chk_list_save_info#:#Saves all changes of this page.
+chk_list_save_info_pages#:#Saves all changes of this page. Save before going to another page.
+chk_list_saved#:#%d fields saved.
+chk_list_nothing#:#No changes.
+chk_record_done#:#done
+chk_record_open#:#open
+chk_take_suggestion#:#Take the suggestion: %s
+chk_ignore_field#:#Ignore this field: stays empty in letters and accounts (only for this record)
+chk_field_open#:#Still open.
+chk_field_ignored_all#:#Ignored for all (list above): stays empty in letters and accounts.
+chk_decided_fixed_value#:#Corrected by %1$s on %2$s: %3$s
+chk_records_count#:#%1$d open · %2$d decided
+chk_filter_all#:#All
+chk_filter_open#:#Open
+chk_filter_decided#:#Decided
+chk_decided_ignored#:#Ignored by %1$s on %2$s.
+chk_open_hint#:#%d records still have open hints
+chk_open_hint_one#:#1 record still has open hints
+chk_open_hint_company#:#%d accounts without a company: the name is used as company
+chk_apply_all#:#Apply all suggestions (%d)
+chk_apply_all_confirm#:#%d suggestions are applied to the data. You can undo each one under "Handled entries".
+chk_badge_error#:#must
+chk_badge_warning#:#hint
+chk_col_field#:#Field
+chk_filter_none#:#There are no entries for this filter.
+chk_menu_details#:#Details
+chk_record_unnamed#:#Record without a name
+chk_sent_empty#:#%1$s is missing
+chk_sent_email#:#%1$s looks wrong: %2$s
+chk_sent_postal_code#:#%1$s does not have 5 digits: %2$s
+chk_sent_phone#:#%1$s looks wrong: %2$s
+chk_sent_type#:#%1$s does not fit this field: %2$s
+chk_sent_incomplete#:#%1$s is incomplete: %2$s
+chk_sent_spaces#:#%1$s has extra spaces: %2$s
+chk_sent_row#:#The record is incomplete – probably an extra line belonging to the record above
+chk_sent_other#:#%1$s: %2$s
+chk_not_checked#:#This file has not been checked yet. Use "Check check" in the list of files.
+chk_no_findings#:#No issues found.
+chk_undo_in_list#:#This entry belongs to an ignored row or a column that is not checked. Undo that above in the list "Ignored rows" or "Columns not checked".
+chk_col_line#:#Row
+chk_col_column#:#Column
+chk_col_severity#:#Severity
+chk_col_state#:#Status
+chk_rec_view#:#View record
+chk_rec_title#:#Row %1$d · %2$d of %3$d
+chk_rec_title_line#:#Row %d
+chk_rec_info#:#The whole record with all columns; fields with a problem come first. Correct or ignore them and go on to the next one.
+chk_rec_info_more#:#The order is that of the problem list, with its filter and sorting. A row with several problems appears once. The buttons next to a field save and stay on this row; "Save and next ›" saves your changes and opens the next row. Below each column, in small text, is the letter field it is mapped to. Corrections do not change the file, only the data for the letters.
+chk_rec_prev#:#‹ Previous
+chk_rec_next#:#Next ›
+chk_rec_list#:#Back to the list
+chk_rec_save_next#:#Save and next ›
+chk_rec_problems#:#Fields with a problem
+chk_rec_others#:#All other columns
+chk_suggestion_reason#:#Reason: %1$s of the same company "%2$s" has this value.
+chk_suggestion_reason_more#:#Reason: %1$s and %3$d more of the same company "%2$s" have this value.
+chk_in_file#:#Corrected; the file contains %s.
+chk_saved#:#Correction saved.
+chk_finding_missing#:#The issue was not found. The file may have been read again in the meantime.
+chk_empty_value#:#(empty)
+chk_save_version#:#Save as new version in ILIAS
+chk_download#:#Download corrected file
+chk_file_suffix#:#corrected
+chk_no_write#:#You have no write permission for this ILIAS file. Download the corrected file instead.
+chk_confirm_version#:#The ILIAS file "%1$s" gets a new version with %2$d correction(s). The previous version stays in ILIAS. Then the file is read again and the corrections are deleted here, because the file contains them.
+chk_version_saved#:#New version %d of the file saved and read again.
+chk_version_failed#:#The corrected file could not be created.
+src_version#:#version %d
+chk_ignored_columns#:#Columns not checked
+chk_ignored_columns_info#:#You excluded these columns from the check with "Never check this field" (applies to the whole entry).
+chk_check_again#:#check again
+chk_column_checked_again#:#The column "%s" is checked again.
+chk_ignored_rows#:#Ignored rows
+chk_ignored_rows_info#:#You excluded these rows with "Ignore whole row". They are not used for letters.
+chk_use_row_again#:#use again
+chk_row_used_again#:#The record "%s" is used and checked again.
+chk_rows_empty#:#%d empty rows skipped
+chk_rows_ignored#:#%d rows ignored
+chk_auto_count#:#%d values cleaned up automatically
+chk_auto_title#:#Values cleaned up automatically
+chk_auto_info#:#The plugin cleaned up these values in "%s" without asking, e.g. spaces and the spelling of e-mail addresses. Content such as names is never changed.
+chk_auto_none#:#No values were cleaned up automatically.
+chk_auto_before#:#In the file
+chk_auto_after#:#Cleaned up
+chk_in_file_auto#:#Cleaned up automatically; the file contains %s.
+map_reread#:#Some numbers are still in the old format ("12345.000"). In text files (CSV/TXT) the plugin does not clean them automatically, there "1.000" could also mean a thousand. Please read this file again or upload it again.
+map_old_numbers#:#The data contains numbers in the old format ("12345.000"). They are cleaned automatically with the next "Save assignment" – no new upload needed.
+map_save#:#Save assignment
+map_saved#:#Assignment saved:
+map_saved_letters#:#%d recipients (letters) updated
+map_saved_hints#:#%d findings of the check
+map_saved_access_updated#:#%d accounts/codes updated
+map_saved_access_new#:#%d accounts/codes created
+map_saved_access_used#:#%d accounts/codes already used, unchanged
+map_saved_access_orphan#:#%d accounts/codes without a letter (not deleted, see Accounts)
+map_saved_cleaned#:#%d numbers in the old format cleaned
+map_confirm_intro#:#The new assignment changes existing access. Login names and passwords never change; accounts and codes already used stay unchanged.
+map_confirm_email#:#%d accounts get a new e-mail address (password mails go there then).
+map_confirm_company#:#%d accounts get a new company name (the login name stays).
+map_confirm_label#:#%d codes get a new label.
+map_confirm_used#:#%d accounts/codes already used have other data and stay unchanged.
+map_confirm_orphan#:#%d accounts/codes no longer match a letter (e.g. because "One letter for each" changed). They are not deleted; you find them under Accounts.
+map_confirm_new#:#%d letters get new accounts/codes.
+map_confirm_change#:#%s → %s
+map_confirm_orphan_item#:#without letter: %s
+map_confirm_more#:#… and %d more
+src_file_changed#:#The ILIAS file "%s" was changed after it was read last. Read it again? Until then the old data applies.
+chk_errors_only#:#Errors only
+chk_with_hints#:#Also show hints
+chk_hints_mode#:#Display of issues
+bks_tab#:#3. Access
+bks_info#:#So that trainers can book appointments, the plugin creates an ILIAS group with a booking list of all appointments. Each letter then gets its access automatically.
+bks_state#:#Set up access
+bks_group#:#ILIAS group of the consultation day
+bks_pool#:#Booking list (ILIAS: booking pool)
+bks_day#:#Appointments
+bks_day_value#:#%1$s, %2$s–%3$s, %4$d minutes each (%5$d appointments per team)
+bks_no_date#:#no date
+bks_not_created#:#not created yet
+bks_need_date#:#Please enter the date under "1. Date" first.
+bks_need_slots#:#Time window and appointment length give no appointment (Date).
+bks_need_teams#:#Please add at least one team under "1. Date" first.
+bks_need_category#:#Please choose a category for the accounts.
+bks_no_create#:#You may not create groups in the chosen category for the accounts.
+bks_settings#:#Kind of access
+bks_category#:#Category for the accounts
+bks_category_info#:#The ILIAS category in which the group of the consultation day is created.
+bks_category_fixed#:#The group already exists; the category cannot be changed any more. You can move the group in ILIAS itself.
+bks_login#:#Start page after login
+bks_login_info#:#Where trainers (company role from Administration › Roles) land after login. Set via the ILIAS start page per role when creating, updating and when saving here. "Booking view of the plugin" opens this School Administration and, with exactly one current day, directly "Book appointments"; the role gets read permission on the object for this. If another School Administration also has a current consultation day, the companies start on the dashboard.
+bks_group_deleted#:#The group of the consultation day was deleted for good in ILIAS. "Create booking list …" creates a new group with booking list; the existing accounts are added to it.
+bks_group_restore_failed#:#The group could not be restored.
+bks_group_restored#:#The group is restored (with its booking list); all accounts of the consultation day are members again.
+bks_group_restore#:#Restore group
+bks_group_in_trash#:#The group of the consultation day is in the ILIAS trash. Restore it; no second group is created.
+bks_login_issue_conflict#:#Not in effect: %s also has a current consultation day with this start page. The companies therefore start on the dashboard.
+bks_login_issue_personal#:#Does not apply to %d accounts: they chose their own start page in ILIAS.
+bks_login_issue_role#:#Does not apply to %d accounts: they have another role whose start page takes precedence in ILIAS.
+bks_login_issue_rule#:#Not in effect: another start page applies to the company role (e.g. from another consultation day). "Save" sets this one again.
+bks_login_issue_path#:#Not in effect: the companies may not read %s; only the ILIAS administration can grant this.
+bks_login_issue_offline#:#Not in effect: the target is offline, trainers end up in a redirect loop after login. "Update …" in "3. Access" puts it online.
+bks_login_dashboard#:#Dashboard
+bks_preview#:#Preview
+bks_preview_info#:#Please check: this will be created or changed. Nothing happens before you click the button below.
+bks_plan_group_create#:#Also create group "%1$s" for the booking list automatically (closed, no self-registration, online) in "%2$s"
+bks_plan_group_keep#:#Group exists
+bks_plan_pool_create#:#Create booking list without schedule in the group (list with "Book" per appointment)
+bks_plan_pool_keep#:#Booking list exists
+bks_plan_admins#:#Teachers as group administrators: %s
+bks_plan_login#:#After login: %s
+bks_create#:#Create now
+bks_update#:#Update
+bks_created#:#Booking created: %1$d objects created, %2$d updated, %3$d with bookings unchanged, %4$d removed.
+bks_updated#:#Booking updated: %1$d objects created, %2$d updated, %3$d with bookings unchanged, %4$d removed.
+bks_failed#:#The booking could not be set up:
+bks_group_title#:#Trainer consultation day %s
+bks_team_not_created#:#not set up yet (3. Access)
+bks_codes#:#Registration codes
+bks_codes_info#:#Codes are created automatically, one per letter, as soon as group and booking list exist. Whoever registers with a code is a member of the group at once.
+bks_codes_reg_off#:#Registration with codes is not switched on in ILIAS (Administration › User Management › Registration). Without it the codes cannot be used.
+bks_codes_no_role#:#No role for the companies is chosen in the plugin administration (General › Roles).
+bks_codes_count#:#%1$d letters, %2$d with code.
+bks_codes_created#:#%d new registration codes created.
+bks_codes_recipient#:#Recipient
+bks_codes_code#:#Code
+bks_codes_used#:#Used
+bks_codes_not_in_data#:#no longer in the data
+bks_print_no_code#:#Printing locked: the template uses [Registrierungscode], but %d letters have no code yet. First create group and booking list (3. Access); then every letter gets its code automatically. If the group already exists, the company role is missing in the administration.
+cfg_companies_login#:#Default: after login
+cfg_companies_login_info#:#Default for new consultation days. The start page is only set in "3. Access" of the consultation day.
+tp_access_days#:#Access ends after the consultation day
+tp_access_days_info#:#Accounts registered with a code are valid until this many days after the consultation day (time limit in the ILIAS user administration). Applies to newly created codes. The page states this period.
+acc_pw_format#:#Start password
+acc_pw_format_info#:#What the start password in letters and in the reminder mail looks like.
+acc_pw_format_digits#:#Digits only (e.g. 482916)
+acc_pw_format_mixed#:#Letters and digits (e.g. Kx7mP2qR)
+acc_pw_length#:#Length of the start password
+acc_pw_length_info#:#Number of characters, %1$d to %2$d.
+acc_pw_rules_ok#:#Fits the password rules of ILIAS.
+acc_pw_rules_not_ok#:#Does NOT fit the password rules of ILIAS (Administration › User management › Password); a password following those rules is used then.
+tp_warn_registration#:#Registration with code is switched off in ILIAS (Administration › User management › Registration).
+tp_warn_role#:#No role is chosen for this target group (General › Roles). The page is then only shared with guests (Anonymous).
+bks_codes_until#:#Accounts from new codes are valid until %s (period under Administration › Accounts & access).
+bks_state_info_new#:#Nothing has been created yet. The button first shows a preview; only "Create now" creates group and booking list.
+bks_state_info_created#:#Group and booking list have been created. After changes to teams, date or time click "Update …" (with preview).
+bks_create_button#:#Create booking list …
+bks_update_button#:#Update …
+bks_open_group#:#Open group
+bks_open_pool#:#Open booking list
+bks_blocked#:#Not possible yet:
+bks_to_date#:#To the date
+bks_to_teams#:#To the teams
+bks_to_settings#:#To the fine settings
+ph_codes_info#:#[Registrierungscode]: the personal single-use code of the letter, one per company (value of "one letter for each"). It is created automatically as soon as group and booking list are created under "3. Access". [Registrierungslink] and [LoginAdresse]: in the letter the short ILIAS address of the plugin administration (e.g. ilias.school.org); there you click "Register" or log in. In mails [LoginAdresse] is a link straight to "Book appointments" ([Login-Adresse] and [Ausbilder-Seite] keep working).
+bks_plan_codes#:#%d new registration codes (one per letter without code)
+acc_mode#:#Access for trainers
+acc_mode_info#:#How trainers get into ILIAS; it is printed in the letter. When switching, existing accounts and codes are kept.
+acc_mode_accounts#:#Login data in the letter (user name + password)
+acc_mode_accounts_info#:#The plugin creates one local ILIAS account per letter (company role, member of the group, time-limited). The letter contains [Benutzername] and [Startpasswort]. The password must be changed at the first login.
+acc_mode_code#:#Code in the letter (the company registers itself)
+acc_mode_code_info#:#Every letter gets a registration code. Trainers register themselves with it and choose user name and password.
+acc_panel#:#Access
+acc_info#:#Accounts are created automatically, one per letter, as soon as group and booking list exist. The start password is only set when printing.
+acc_count#:#%1$d letters, %2$d with account.
+acc_plan_accounts#:#%d new accounts (one per letter without account)
+acc_created#:#%d new accounts created.
+acc_table#:#Accounts of this consultation day
+acc_table_info#:#Only accounts the plugin created for this consultation day or took over via code. The accounts are deleted together with the entry.
+acc_company#:#Company
+acc_login#:#User name
+acc_name#:#Name
+acc_email#:#E-mail
+acc_last_login#:#Last login
+acc_never#:#never logged in
+acc_bookings#:#Booked appointments
+acc_mail#:#Send message
+acc_reprint#:#Print letter again
+acc_delete#:#Delete
+lock_title#:#Letters sent?
+lock_info#:#After this, data, access and letters can no longer be changed, also not by you. Appointments and the reminder mail stay possible.
+lock_button#:#Letters are sent – lock …
+lock_confirm#:#Really lock? This cannot be undone. For changes a new object must be created (copy).
+lock_run#:#Lock
+lock_done#:#Locked: the letters are sent.
+lock_box#:#Locked since %s: the letters are sent. Data, access and letters can no longer be changed; for changes create a new object (copy).
+lock_blocked#:#Not possible: the letters are sent, the consultation day is locked.
+acc_delete_confirm#:#Delete these accounts permanently? Their bookings are deleted too.
+acc_deleted#:#%d accounts deleted.
+acc_none_selected#:#Please select at least one account.
+acc_pw_preview#:#(set when printing)
+acc_pw_used#:#(already logged in)
+acc_print_no_account#:#%d letters have no account yet. First create group and booking list (3. Access).
+acc_print_warning#:#Printing sets a new start password for every account never used; older printouts stop working. Reprint single letters under 3. Access.
+acc_admin_info#:#All accounts the plugin created or took over via registration code. Other ILIAS accounts never appear here. Data protection: delete accounts after the consultation day.
+acc_admin_none#:#No accounts found.
+acc_filter#:#Show
+acc_filter_all#:#All
+acc_filter_never#:#Never logged in
+acc_filter_expired#:#Expired
+acc_filter_all_entries#:#All objects and entries
+acc_entry#:#Object › entry
+acc_created_on#:#Created on
+acc_until#:#Valid until
+acc_unlimited#:#unlimited
+acc_expired#:#expired
+acc_profile_done#:#Profile completed
+acc_origin_code#:#via code
+cfg_tab_accounts#:#Local accounts
+del_summary_info#:#Deleting the entry also deletes:
+del_group#:#Group "%s" (for good, with bookings)
+del_pool#:#Booking list "%s" (for good, with bookings)
+del_accounts#:#Accounts: %1$d pre-created, %2$d registered via code (permanently)
+del_bookings#:#Booked appointments: %d
+ph_accounts_info#:#[Benutzername] and [Startpasswort]: login data of the account of the letter (mode "Pre-created accounts"). The start password is only set when printing; for accounts already used it shows "(already logged in)".
+view_book_title#:#Book appointments
+view_book_info#:#Rows are times, columns are teams (with room and teachers). Click "Book" at a free appointment and confirm briefly. "taken" means: already booked. Your appointments are listed above under "Your appointments".
+view_book_no_access#:#You may not book in this booking list. Please contact the school.
+view_book_limit#:#You have reached the maximum number of appointments the booking list allows per person. Cancel one to book another.
+view_book_full#:#No free appointments left.
+view_book_free_count#:#%d free appointments
+view_book_confirm#:#Book %1$s with %2$s, room %3$s?
+view_book_do#:#Book
+view_book_result_ok#:#The appointment is booked.
+view_book_result_no_access#:#Booking is not possible here.
+view_book_result_not_free#:#This appointment is no longer free. Please choose another time.
+view_book_result_limit#:#You have already booked the maximum number of appointments.
+view_book_result_too_late#:#The booking deadline for this appointment has passed.
+view_cancel#:#Cancel
+view_cancel_confirm#:#Cancel this appointment? It is then free for others.
+view_cancel_result_ok#:#The appointment is cancelled.
+view_cancel_result_no_access#:#This appointment cannot be cancelled here.
+view_cancel_result_too_late#:#The appointment has already started and can no longer be cancelled.
+bks_login_view#:#Booking view of the plugin (recommended)
+bks_create_pool_button#:#Create booking list …
+acc_deleted_mail_subject#:#Your access was deleted
+acc_deleted_mail_body#:#Hello, your access "%s" for the trainer consultation day was deleted. Logging in is no longer possible. For a new consultation day you will receive new login data.
+bks_delete_button#:#Delete booking list …
+bks_delete_title#:#Delete booking list
+bks_delete_info#:#The booking list is deleted for good, with all bookings. Group, accounts, codes and letters stay. Afterwards "Create booking list …" creates a new pool from the current teams and times.
+bks_delete_bookings#:#Booked appointments
+bks_delete_no_bookings#:#No bookings.
+bks_delete_count#:#%d booked appointments:
+bks_delete_notify#:#Inform the persons concerned by ILIAS mail
+bks_delete_notify_info#:#Every person concerned gets a mail from you with the old appointment and the hint to book again.
+bks_delete_do#:#Delete
+bks_delete_warning#:#Attention: there are bookings. They are lost with the booking list and must be booked again.
+bks_delete_done#:#The booking list is deleted. Now create a new one.
+bks_delete_mails#:#%d mails sent.
+bks_delete_mail_subject#:#%s: please book your appointment again
+bks_delete_mail_body#:#Hello, the appointment booking for "%1$s" was deleted and will be set up again. Your previous appointment is no longer valid:%2$sPlease log in again and book a new appointment. Your login stays the same.
+bks_max_bookings#:#Max. bookings per trainer
+bks_max_bookings_info#:#How many appointments one person may book in the booking list in total (ILIAS setting "max. bookings per user" of the booking list). Written into the booking list when creating and updating. Default: 3.
+bks_pool_has_schedule#:#This booking list still has a schedule. Please delete it and create it again.
+bks_plan_limit#:#Max. bookings per trainer: %d
+bks_plan_slots_create#:#Create %d appointments (one booking object per team and time)
+bks_plan_slots_update#:#%d appointments without booking: update texts
+bks_plan_slots_keep#:#%d appointments with booking: the booking stays, only title, description and columns are updated
+bks_plan_slots_remove#:#Remove %d appointments without booking (team or time no longer exists)
+bks_plan_slots_orphan#:#"%s" no longer fits but has a booking: it stays
+mail_salutation#:#Hello
+tcd_notify#:#Notifications
+tcd_notify_info#:#ILIAS mails about bookings. They arrive as system messages in the ILIAS inbox and are forwarded by e-mail according to each person's mail settings. Bookings in "Book appointments" are confirmed at once, bookings in the list of the booking list by the cron job "Booking mails" (every 10 minutes).
+tcd_notify_book#:#Booking confirmation
+tcd_notify_book_info#:#The trainer gets a mail after booking with date, time, team, teachers and room.
+tcd_notify_cancel#:#Cancellation confirmation
+tcd_notify_cancel_info#:#The trainer gets a mail after cancelling.
+tcd_notify_copy#:#Copy to the teachers
+tcd_notify_copy_info#:#The teachers of the team get booking and cancellation confirmations as a copy (not the reminder).
+tcd_notify_owner#:#Copy to the creator
+tcd_notify_owner_info#:#Whoever created this object (owner) gets booking and cancellation confirmations as a copy in the ILIAS inbox.
+tcd_notify_remind#:#Appointment reminder before the consultation day
+tcd_notify_remind_info#:#One mail per trainer with all own appointments, as many days before as set above under "Reminder" (0 = none), from 8 o'clock, only once.
+tcd_mail_confirmation#:#Booking confirmation
+tcd_mail_confirmation_info#:#Sent to the trainer after each booking (copy to the teachers if switched on).
+tcd_mail_cancellation#:#Cancellation confirmation
+tcd_mail_cancellation_info#:#Sent to the trainer after each cancellation (copy to the teachers if switched on).
+tcd_mail_booking_placeholders#:#In booking confirmation, cancellation confirmation and appointment reminder:
+tcd_mail_default_confirmation_subject#:#Appointment booked: trainer consultation day on [Datum], [Uhrzeit]
+tcd_mail_default_confirmation_body#:#Hello,\n\nyour appointment at the trainer consultation day is booked:\n\nDate: [Datum]\nTime: [Uhrzeit]\nTeam: [Team]\nTeachers: [Lehrkräfte]\nRoom: [Raum]\nCompany: [Betrieb]\n\nYou can cancel after logging in under "Book appointments": [Link]\n\nQuestions? [Antwortadresse]\n\nKind regards
+tcd_mail_default_cancellation_subject#:#Appointment cancelled: trainer consultation day on [Datum], [Uhrzeit]
+tcd_mail_default_cancellation_body#:#Hello,\n\nyour appointment at the trainer consultation day was cancelled:\n\nDate: [Datum]\nTime: [Uhrzeit]\nTeam: [Team]\nTeachers: [Lehrkräfte]\nRoom: [Raum]\nCompany: [Betrieb]\n\nYou can book a new appointment after logging in under "Book appointments": [Link]\n\nQuestions? [Antwortadresse]\n\nKind regards
+cron_booking_mails#:#School administration: booking mails
+cron_booking_mails_info#:#Every 10 minutes: confirms bookings and cancellations from the list of the booking list and sends the reminder before the consultation day (once per trainer).
+bks_columns#:#Columns team and room
+bks_columns_done#:#Team and room are columns of the booking list (show them in the list via "Columns").
+bks_columns_failed#:#The columns team and room could not be set up, so the room is part of the title.
+bks_columns_record#:#Consultation day
+bks_columns_record_info#:#Team and room of the appointments, maintained by the SchoolAdministration plugin. Please do not change them by hand, "Update" overwrites the values.
+bks_columns_team#:#Team
+bks_columns_team_info#:#Team of teachers, as under "1. Date".
+bks_columns_room#:#Room
+bks_columns_room_info#:#Room of the team, as under "1. Date".
+bks_danger_zone#:#Danger zone
+bks_danger_zone_info#:#Deleting removes the booking list with all appointments and bookings for good; group, accesses and codes stay. Then a new booking list can be created.
+bks_delete_confirm#:#I really want to delete the booking list
+bks_delete_confirm_info#:#Without this tick nothing is deleted.
+bks_delete_confirm_missing#:#Please confirm with the tick that you really want to delete the booking list.
+bks_columns_on_short#:#set up (show them in the booking list list via "Columns")
+bks_columns_off_short#:#not set up yet (room is in the title)
+bks_delete_label#:#Delete
+bks_delete_see_danger#:#see danger zone below
+map_fixed_email#:#E-mail (sending)
+map_fixed_group#:#For sending (not in the letter)
+map_fixed_email_also#:#– also fills the e-mail field of the letter
+map_email_ok#:#E-mail for sending: assigned (column "%s").
+map_email_suggested#:#E-mail for sending: suggestion column "%s" – already selected, please "Save assignment".
+map_email_missing#:#E-mail for sending: missing. Without it the accounts get no e-mail address and no mails are forwarded by e-mail to the trainers. Choose "E-mail (sending)" for the column with the addresses.
+bks_plan_online#:#Group, booking list, the link "Book appointments" or this School Administration are offline and are set online (otherwise the trainers see "No access granted", do not see the link or end up in a redirect loop after login).
+acc_plan_rename#:#%1$d never used accounts get a short login name (old → new): %2$s. The letters with these accounts must be printed again afterwards.
+acc_renamed#:#%d accounts renamed: please print the letters again.
+tp_login_prefix#:#Prefix of login names
+tp_login_prefix_info#:#Put in front of the login name of pre-created accounts, e.g. "az" → "azaldi01" (no hyphens, easy to remember and to type). At most 5 characters (a–z, 0–9), empty = no prefix. Applies to new accounts and to never used ones at the next "Update …".
+bks_desc_room#:#Room %s
+view_book_modal#:#Book appointment
+view_book_success#:#Booked: %s. The appointment is listed above under "Your appointments".
+view_cancel_success#:#Cancelled: %s. The time is free for others now.
+view_book_own_time#:#"Book" greyed out: you already have an appointment with another team at that time.
+view_overview#:#Overview
+view_overview_info#:#All appointments per team by time, with trainer, company and trainees (from the school's data). Only visible to the teachers of the teams, group administrators and managers. Trainers do not see the booking list, they book in the tab "Book appointments".
+view_overview_free#:#free
+view_overview_count#:#%1$d of %2$d booked
+view_overview_no_pool#:#The booking list has not been set up yet (Manage › 3. Access).
+bks_link_title#:#Book appointments
+bks_link_desc#:#Book your appointments for the consultation day here.
+bks_plan_link_create#:#The link "Book appointments" to the booking view is created in the group.
+bks_plan_link_keep#:#The link "Book appointments" in the group exists.
+bks_plan_pool_hidden#:#The booking list becomes invisible to trainers (member role of the group and company role without permissions). They book only in the booking view. Teachers (group administrators) still see the booking list.
+preview_start#:#Trainer view
+preview_active#:#Preview – this is how trainers see it. Without "Manage" and without overview. Bookings are only for testing in your session (until logout): they are shown and count for the maximum, but nothing is saved in the booking list and no mail is sent. Whether the booking list is really hidden, test with a test account.
+preview_end#:#End trainer view
+preview_not_booked#:#Trainer view: %s booked – only for testing in this session, not saved in the booking list, no mail.
+preview_not_cancelled#:#Trainer view: %s cancelled – only in this session.
+view_col_time#:#Time
+view_cell_booked#:#✓ Your appointment
+view_cell_taken#:#taken
+view_cell_free#:#free
+view_remaining#:#%1$d of %2$d appointments still possible.
+view_book_info_list#:#One block per time with all free teams. Tap a team and confirm briefly. Booked appointments are not shown. Your appointments are listed above under "Your appointments".
+view_book_table#:#Timetable
+view_list_full#:#Everything is booked at this time.
+view_filter_all#:#All
+view_filter_info#:#Choose teams: tap one or more teams to see only their appointments. "All" shows all teams again.
+view_layout#:#Layout
+view_layout_list#:#List
+view_layout_table#:#Table
+view_book_aria#:#Book %1$s, %2$s
+view_book_conflict#:#You already have an appointment at this time (%s).
+view_hint_mail_title#:#By mail:
+view_hint_mail_both#:#After every booking and cancellation you get a confirmation right away.
+view_hint_mail_book#:#After every booking you get a confirmation right away.
+view_hint_mail_cancel#:#After every cancellation you get a confirmation right away.
+view_hint_remind_one#:#1 day before the consultation day you get a reminder with all your appointments.
+view_hint_remind#:#%d days before the consultation day you get a reminder with all your appointments.
+view_hint_mailbox#:#The mails arrive in your ILIAS inbox and, depending on your settings, also at your e-mail address.
+view_hint_change_title#:#Change or cancel:
+view_hint_change#:#via the link in every mail. After login you are back here; cancelling is possible until the appointment starts.
+view_hint_no_mail#:#You can see and cancel your appointments here at any time after login, until the appointment starts.
+staff_teacher_info#:#Overview for teachers: the appointments of your team(s) with company, trainer, contact, note and trainees (from the school's data). Only trainers book.
+staff_my_appointments#:#My appointments (teacher)
+staff_trainer#:#Trainer
+staff_contact#:#Contact
+staff_note#:#Note
+staff_booked#:#Booked
+staff_manager_info#:#Key figures, companies without appointment and the timetable of all teams. Click a company for details.
+staff_export_excel#:#Excel export
+staff_export_csv#:#CSV export
+staff_print#:#Print door signs
+staff_fig_booked#:#Booked appointments
+staff_fig_companies#:#Companies with appointment
+staff_fig_without#:#Companies without appointment
+staff_fig_missing#:#Letters with missing data
+staff_missing_title#:#Missing data for the letters (%d open)
+staff_missing_info_more#:#Only fields of the active letter template with a mapped column count, plus the further columns chosen below. If a field of the letter itself is missing (e.g. contact person), it is listed for every trainee of that company. You can correct values in step 2 › Open problems › View record; if another trainee of the same company has the value, it is suggested there. The print view has an empty column "Correction" for the office; choose "Save as PDF" in the print dialog.
+staff_missing_print#:#Print view (PDF)
+staff_missing_print_title#:#Missing data – %s
+staff_missing_table#:#Missing data per trainee
+staff_missing_class#:#Class
+staff_missing_last#:#Last name
+staff_missing_first#:#First name
+staff_missing_open#:#Missing
+staff_missing_done#:#Entered
+staff_missing_fix#:#Correction
+staff_missing_none#:#Nothing is missing at the moment.
+staff_missing_share#:#%1$s (%2$d %% filled)
+staff_missing_extra#:#Also check further columns
+staff_missing_extra_info#:#Columns that are filled for most trainees but empty for some. Chosen columns are added to this list and to the plausibility check.
+staff_missing_extra_save#:#Use these columns
+staff_missing_extra_saved#:#The further columns are checked now.
+staff_missing_info#:#These trainees have gaps in fields their letter needs. What has been entered since stays listed with the new value.
+staff_fig_per_team#:#Per team
+staff_without_title#:#Companies without appointment (%d) – from the data list, with mail link
+staff_grid#:#Timetable of all teams
+staff_grid_info#:#Rows are times, columns are teams. Every booked cell shows the company; a click shows trainer, contact, trainees and note.
+staff_print_hint#:#Print view: two door signs per A4 page, with a dashed cut line between them. Print with Ctrl+P; this hint is not printed.
+cfg_group_general#:#General
+cfg_group_access#:#Accounts & access
+cfg_group_privacy#:#Data protection
+cfg_group_modules#:#Modules
+cfg_tab_registration#:#Registration/codes
+cfg_tab_cron#:#Cron
+cfg_tab_trainerdefaults#:#Defaults
+cfg_tab_trainermails#:#Mails
+cfg_intro_roles#:#Assign the global ILIAS roles to each user group (teachers, administration, companies, parents …). All other settings build on this.
+cfg_intro_registration#:#What the access mode "registration with code" needs from ILIAS. The codes themselves are created per consultation day under "3. Access"; there is nothing to set here, only the status to check.
+cfg_intro_privacy#:#Uploaded files (class lists) are deleted automatically a set number of days after the date. Below you see which entries are due.
+cfg_intro_cron#:#Status of the plugin's cron jobs. They are switched on and off in Administration › System Settings and Maintenance › Cron Jobs.
+cfg_intro_trainerdefaults#:#Defaults for new trainer consultation days. Each day can change them under "3. Access".
+cfg_intro_trainermails#:#Texts and switches of the booking mails are set per consultation day (Advanced › Mails). Here you only see the installation-wide part: the cron job for reminders and for bookings from the booking list list.
+cfg_cron_inactive#:#This cron job is not active. Please activate it in Administration › System Settings and Maintenance › Cron Jobs.
+cfg_reg_codes#:#ILIAS registration with codes active
+cfg_reg_role#:#Company role assigned
+acc_settings_title#:#Settings of the pre-created accounts
+acc_list_title#:#All accounts of the plugin
+acc_origin_found#:#found
+acc_refresh#:#Refresh from the database
+acc_refresh_info#:#Takes the company names again from the current data, removes rows without an account and looks for accounts without assignment.
+acc_refresh_info_more#:#The company of each account is taken from the currently imported data of its consultation day (same key as at creation); the profile of the ILIAS account stays unchanged. Rows whose ILIAS account, consultation day or School Administration no longer exists disappear from the list. Accounts with the company role and a login name of the plugin's scheme that are in no list are only suggested; you take them over yourself.
+acc_refresh_done#:#%1$d names updated, %2$d rows removed, %3$d accounts found.
+acc_found#:#Found accounts without assignment
+acc_found_info#:#These accounts have the company role and a login name of the plugin's scheme but are in no list. Select them and choose "Take over".
+acc_found_take#:#Take over
+acc_found_taken#:#%d accounts taken over.
+cfg_modules_version#:#Version %s
+cfg_modules_name#:#Name
+cfg_modules_description#:#Description
+cfg_modules_version_col#:#Version
+cfg_modules_status#:#Status
+cfg_modules_active#:#active
+cfg_modules_inactive#:#inactive
+cfg_modules_configure#:#Configure
+cfg_modules_activate#:#Activate
+cfg_modules_deactivate#:#Deactivate
+cfg_modules_configure_inactive#:#The module is inactive. Activate it first to configure it.
+
+ltr_fields#:#Merge fields
+ltr_fields_howto#:#Download the field list and connect it once in Word as file (Mailings › Select Recipients › Use an Existing List). Then "Insert Merge Field" offers all fields.
+ltr_field_list#:#Field list for Word (.xlsx)
+ltr_field_list_file#:#Merge_field_list
+ltr_fields_of#:#Fields of the active template "%s" and where they are filled from:
+ltr_origin_data#:#from the data (column "%s")
+ltr_origin_auto#:#automatic
+ltr_origin_auto_accounts#:#automatic – stays empty here: only in the mode "Login data in the letter"
+ltr_origin_auto_codes#:#automatic – stays empty here: only in the mode with registration code
+ltr_origin_auto_old#:#automatic – old name, please replace with «%s»
+ltr_origin_suggested#:#unknown – suggestion: column "%s" (save it under Advanced › Assign Excel columns)
+ltr_origin_unknown#:#unknown – stays empty
+ph_room_word#:#Room
+ph_col_field#:#Merge field
+ph_col_en#:#English name
+ph_col_example#:#Example
+ph_col_notes#:#Note
+ph_note_accounts#:#Only in the mode "Login data in the letter".
+ph_note_codes#:#Only in the mode with registration code.
+ph_note_multiline#:#Multi-line: one line per team; best put it in a paragraph or table cell of its own.
+ph_fields_info#:#The plugin fills these fields itself. In Word insert them as merge field (e.g. «Benutzername», via the field list under 4. Letter › Template) or write them as placeholders in square brackets ([Benutzername]). Case, spaces, "-" and "_" do not matter; the English name and older names (e.g. [Sprechtag-Datum], [Zeitfenster], [Räume]) keep working. All examples are invented. Teams, teachers and rooms are those of the classes of the trainees of this letter (1. Date, field "Classes").
+ph_block_info#:#%s encloses the part repeated for each trainee. Write these two markers as text in square brackets, not as merge fields.
+tcd_team_classes#:#Classes
+tcd_team_classes_info#:#Which classes is the team for? Leave empty = all classes. A letter names only the teams of its trainees' classes.
+tcd_team_classes_none#:#No classes in the data yet. First upload the data under 2. Data; until then the team is responsible for all classes.
+cfg_school_name#:#Name of the school
+cfg_school_name_info#:#Filled into the field «Schule» of all letters. Empty: the field stays empty.
+cfg_school_saved#:#The details have been saved.
+step_1#:#1. Date
+step_2#:#2. Data
+step_3#:#3. Access
+step_4#:#4. Letter
+step_5#:#5. Bookings
+tcd_tab_advanced#:#Advanced
+tcd_sub_overview#:#Overview
+tcd_sub_bookings#:#List & export
+tcd_sub_entry#:#Settings
+step_checklist#:#Your progress
+step_done#:#✓ done
+step_missing#:#Still missing:
+step_unknown#:#The state could not be determined.
+step1_no_date#:#The date of the consultation day.
+step1_no_team#:#At least one team.
+step1_no_teacher#:#A teacher in at least one team.
+step2_no_file#:#A file with the trainees and companies.
+step2_unchecked#:#%d files not checked yet.
+step3_not_created#:#Access is not set up yet (ILIAS group and booking list).
+step3_without#:#%d letters have no access yet. "Update …" gives it to them.
+step4_no_template#:#A Word template for the letter.
+step4_empty#:#These fields of the template stay empty: %s.
+step5_count#:#%1$d of %2$d companies have booked.
+step_to_upload#:#Upload file
+step_to_check#:#Check errors
+step_to_template#:#Upload template
+step_to_mapping#:#Assign fields
+tcd_set_start_info#:#Appointments start at this time.
+tcd_set_end_info#:#Appointments end at this time.
+tcd_set_slot_minutes#:#%d minutes
+tcd_team_name_info#:#The name of the team when booking, e.g. "Team 1". Teams are sorted by this name.
+tcd_team_remove#:#Remove
+tcd_team_added#:#A new team has been added. Enter room and teachers and save.
+tcd_team_delete_booked#:#Note: %d appointments are already booked with this team.
+bks_advanced#:#Access (fine settings)
+bks_advanced_info#:#Rarely needed: where the accounts are stored in ILIAS, where trainers go after login, how many appointments a company may book, plus group and booking list directly in ILIAS. At the bottom: delete the booking list.
+bks_advanced_form_info#:#Prefilled from the plugin administration. Change something here only if this consultation day needs it.
+tcd_team_save_add#:#Save and add another team
+more_info#:#Learn more
+step_next#:#Go to %s ›
+src_state_clean#:#✓ %d files, no errors
+src_state_clean_one#:#✓ %d file, no errors
+src_state_unchecked#:#%d files not checked yet – check now ›
+src_info_more#:#All files must have the same columns and are merged into one data set, so a trainer with trainees in several classes gets only one letter. ILIAS files can be read again after they were changed in ILIAS (new version). After every upload and re-read the plugin checks the data automatically (column "Check").
+bks_info_more#:#The booking list is an ILIAS booking pool. Trainers book in the clear booking view of the plugin; existing bookings are always kept when updating.
+acc_table_info_more#:#Only people with write permission see the list. Use the data only for the consultation day (data protection).
+ltr_info_more#:#The list contains the school templates of the administration, own uploaded templates and ILIAS files. Insert fields as Word merge fields or write them in square brackets, e.g. [Benutzername].
+ltr_fields_howto_more#:#The field list contains the columns of your data and the automatically filled fields such as «Benutzername» or «Teams», with invented sample values only. Before uploading, best save the template as a normal Word document (Mailings › Start Mail Merge › Normal Word Document) so that Word does not ask for the field list when opening it; it is filled in any case.
+map_info_more#:#Word merge fields and [placeholders] are read. Saving updates recipients, letters, the check and unused access automatically. Suggestions by rules: equal names, known abbreviations and prefixes (e.g. "Betr1Name" → [Betrieb], "Betr1Anspr" → [Ansprechpartner]), otherwise the content (5 digits → postal code, @ → e-mail, street with house number, GmbH/KG/AG → company, "Herr/Frau …" → contact person). Saved assignments are never overwritten. "E-mail (sending)" is not in the letter: this address gets the booking mails and is stored in the pre-created account. If the template has an e-mail field too, the same column fills both.
+tcd_recipients_info_more#:#Rows are combined by e-mail address, otherwise by company, name and postal code.
+staff_manager_info_more#:#Excel, CSV and door signs are on top. The button "Trainer view" shows how trainers see the page.
+acc_info_more#:#Every new letter also gets an account automatically (one letter per value of "One letter for each"). Existing accounts stay unchanged; the start password is not stored anywhere.
+bks_codes_info_more#:#Every new letter also gets a code automatically; existing codes stay unchanged. Whoever registers gets the role of the companies. In letters and mails the codes appear via [Registrierungscode], together with [Registrierungslink] and [Login-Adresse].
+step_to_access#:#To access
+chk_list_info_more#:#Result of the check for "%s" (fixed rules, no AI). "must" means: otherwise the letter looks wrong (empty "one letter for each" column, empty address field, invalid e-mail address, postal code without 5 digits, wrong content, incomplete additional rows). Everything else is a hint. Nothing is locked: letters and accounts are made for all records; ignored values stay as in the file, corrections replace them. Every decision stays visible and can be changed at any time with "Change" or "Undo". Corrections apply in this entry until you save them as a new version in ILIAS or correct the file yourself.
+chk_auto_info_more#:#Cleaned up are spaces, tabs and line breaks inside a cell, the missing leading zero of a 4-digit postal code, e-mail addresses (lower case) and separators in phone numbers (digits unchanged). The clean-up applies to recipients and letters and is part of the corrected file or the new version in ILIAS. ␣ = space, ⍽ = non-breaking space, ⇥ = tab, ⏎ = line break.
+event_date_missing#:#Please enter a valid date.
+tcd_step1_invalid#:#Please check the marked fields. Nothing was saved.
+cfg_letter_address#:#ILIAS address in the letter
+cfg_letter_address_info#:#Short and readable, e.g. "ilias.school.org"; printed in the letter for «LoginAdresse» and «Registrierungslink». Empty: the server address of ILIAS without "https://".
+step4_to_preview#:#Go to the preview ›
+del_notify#:#Notify the persons concerned by e-mail
+del_notify_info#:#Untick for testing, then no e-mail is sent.
+entry_deleted_no_mail#:#The entry was deleted (no message).
+acc_deleted_no_mail#:#%d accounts deleted (no message).
+cfg_templates_default#:#Default
+cfg_templates_make_default#:#Set as default
+cfg_templates_default_set#:#"%s" is now the default template.
+cfg_templates_saved_default#:#Template uploaded. It is the default template.
+cfg_templates_delete_default#:#Really delete the template "%s"? It is the default template; afterwards "%s" becomes the default.
+cfg_templates_delete_last_default#:#Really delete the template "%s"? It is the last template; afterwards there is no default template.
+cfg_templates_deleted_new_default#:#Template deleted. "%s" is now the default template.
+ltr_default_mark#:#(default)
+bks_path_missing#:#The companies may not read these categories above the consultation day: %s. Then ILIAS does not open "Book appointments" after login.
+bks_path_fix#:#"Grant read access" gives the role of the companies "Visible" and "Read" there; other content stays hidden.
+bks_path_ask_admin#:#You may not change the permissions of at least one category: please ask the ILIAS administration to give the role of the companies "Visible" and "Read" there.
+bks_path_grant#:#Grant read access
+bks_path_granted#:#The companies may now read the categories above the consultation day.
+acc_def_title#:#Defaults for the accounts
+acc_def_info#:#Applies to the accounts the plugin creates for the letters. Rules of the ILIAS administration (password rules, required profile fields, terms of service) still apply.
+acc_def_skip_password#:#Skip the password change at the first login
+acc_def_skip_password_info#:#The start password of the letter then stays valid. It can be changed later under "Settings".
+acc_def_skip_profile#:#Skip the profile questions
+acc_def_skip_profile_info#:#ILIAS then does not ask for first and last name; the plugin fills in "Company" and the company name. Further required fields of the ILIAS administration are still asked for.
+acc_def_hide_profile#:#Hide the profile
+acc_def_hide_profile_info#:#No public profile, no contact requests, no chat messages.
+acc_def_mail#:#Forward ILIAS mails to the e-mail address
+acc_def_mail_info#:#Booking confirmations and reminders then also arrive by e-mail (only for accounts with an e-mail address).
+acc_def_lang#:#Language
+acc_def_lang_info#:#Language of the user interface of new accounts.
+acc_def_delete_mail_info#:#Applies when a School Administration goes to the trash (then everything is deleted at once), and as preselection in the delete confirmations.
+acc_def_delete_mail#:#Send an e-mail when accounts are deleted
+acc_def_lang_de#:#German
+acc_def_lang_en#:#English
+acc_def_apply#:#Apply to existing accounts
+acc_def_apply_info#:#New accounts get the defaults automatically, never used ones also when the letters are printed.
+acc_def_applied#:#Defaults applied to %d accounts.
+acc_default_firstname#:#Company
+cron_result_mails#:#%d dates checked, %d mails sent.
+cron_result_deleted#:#%d files deleted.
+cron_result_retention_off#:#Runs, but deletes nothing: automatic deletion is switched off in Data protection › Retention.
+cron_last_error#:#Error in the last run: %s
+cfg_templates_info_more#:#For example one template per course of study. The letterhead (name, address, logo of the school) belongs into the template. Placeholders are written in square brackets, e.g. [Betrieb]. Teachers can also upload their own template.
+cfg_tab_letterdetails#:#Letter details
+cfg_intro_letterdetails#:#These details apply to the letters of all modules.
+cfg_patterns_add#:#Create pattern
+cfg_patterns_name#:#Name
+cfg_patterns_columns#:#Columns from Excel
+cfg_patterns_columns_info#:#One column heading per line, exactly as in the school's file.
+cfg_patterns_sample#:#Or sample file
+cfg_patterns_sample_info#:#CSV, XLSX, XLS or ODS. Only the column headings are read, the file is not stored.
+cfg_patterns_next#:#Continue
+cfg_patterns_map_info#:#Choose the field of the default letter template for each Excel column. "do not use" = stays empty in the letter.
+cfg_patterns_no_columns#:#Please enter columns or upload a sample file.
+cfg_patterns_file_error#:#The file could not be read: %s
+cfg_patterns_no_template#:#The assignment needs a default letter template of the module. Please upload one under "Letter templates" first.
+cfg_patterns_template_error#:#The default letter template could not be read: %s
+cfg_patterns_saved#:#The pattern has been saved.
+cfg_patterns_duplicate#:#An identical pattern already exists: "%s".
+cfg_patterns_fits#:#Fits files with the columns
+tcd_team_first#:#Create a team first.
+bks_objects#:#Group and booking list in ILIAS
+bks_open_group_info#:#The ILIAS group of the consultation day, e.g. to check members or permissions directly in ILIAS. Opens in a new tab.
+bks_open_pool_info#:#The ILIAS booking pool with all appointments and bookings, e.g. for checking. Opens in a new tab.
+cfg_group_system#:#System
+cfg_tab_system#:#System
+sys_check_heading#:#Is everything installed?
+sys_check_info#:#This page checks on every visit whether the server and ILIAS have everything the plugin needs. Red is missing and needed, orange is optional.
+sys_check_info_more#:#Without LibreOffice (soffice) letters are only available as Word files, not as PDF. Without external mail, booking confirmations and reminder mails only reach the ILIAS inbox. Cron jobs are activated in Administration › System Settings and Maintenance › Cron Jobs; the server's cron service must be running.
+sys_all_found#:#Everything is there.
+sys_optional_missing#:#Everything needed is there. Optional parts are missing (orange).
+sys_required_missing#:#Something the plugin needs is missing (red).
+sys_install_debian#:#On Debian or Ubuntu this command installs the missing packages (run it on the web server as administrator):
+sys_install_docker#:#If ILIAS runs in Docker, put the command as a RUN line (without sudo) into the Dockerfile, otherwise the packages are gone after the next rebuild of the container.
+sys_found#:#found
+sys_missing#:#missing
+sys_optional#:#optional
+sys_group_server#:#Server
+sys_group_ilias#:#ILIAS settings
+sys_col_name#:#Name
+sys_col_where_server#:#Package (Debian/Ubuntu)
+sys_col_where_ilias#:#Where to set
+sys_col_purpose#:#Purpose
+sys_where_cron#:#Administration › System Settings and Maintenance › Cron Jobs
+sys_where_mail#:#Administration › Communication › Mail › External E-Mails
+sys_purpose_zip#:#Letter templates (Word/ODT) and field list
+sys_purpose_mbstring#:#Processing of texts and names
+sys_purpose_iconv#:#Replaces umlauts in login names (ä → ae)
+sys_purpose_spreadsheet#:#Reads class lists (CSV, XLSX, XLS, ODS); comes with ILIAS
+sys_purpose_proc_open#:#May run LibreOffice (for PDF letters)
+sys_purpose_soffice#:#Letters as PDF (without: Word file only)
+sys_purpose_cron_booking#:#Booking confirmations from the booking pool list and reminder before the consultation day
+sys_purpose_cron_delete#:#Deletes class lists after the set period (data protection)
+sys_purpose_external_mail#:#Mails also go to the e-mail address (without: ILIAS inbox only)
+sys_demo_heading#:#Demo data
+sys_demo_info#:#An invented class list (18 trainees, 10 companies) with the same columns as a school export. Use it to try out, teach or present a trainer consultation day without risk.
+sys_demo_info_more#:#How to: create a trainer consultation day, upload the file in step 1 and go through all steps. All e-mail addresses are valid; on purpose the plausibility check only shows two notes on the contact person (one is missing, one is only "Personalabteilung"). Several trainees share a company, so you see "one letter per company". All names, companies, addresses and numbers are made up; the mail addresses end in .example and never arrive. Afterwards simply delete the object.
+sys_demo_download#:#Download demo class list
+sys_demo_filename#:#Demo class list
+sys_demo_missing#:#The demo file is missing in the plugin folder.

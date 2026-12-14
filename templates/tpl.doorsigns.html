@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>{TITLE}</title>
+<style>
+/* print view (door signs), standalone page: two signs per A4 page, a cut line between them */
+@page { size: A4 portrait; margin: 10mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #1f2933; margin: 24px; }
+.hint { background: #eef2f7; border-left: 5px solid #4c6586; padding: 8px 12px; margin-bottom: 24px; }
+.sign { box-sizing: border-box; height: 132mm; overflow: hidden; padding: 6mm 8mm; border: 1px solid #aeb8c5; margin-bottom: 12mm; break-inside: avoid; page-break-inside: avoid; }
+.sign:nth-of-type(2n) { break-after: page; page-break-after: always; }
+.sign:last-of-type { break-after: auto; page-break-after: auto; }
+.sign h1 { font-size: 34px; margin: 0 0 2px; }
+.sign h2 { font-size: 24px; margin: 0 0 4px; font-weight: normal; }
+.sign .teachers { font-size: 16px; margin: 0 0 2px; }
+.sign .day { font-size: 13px; color: #56606b; margin: 0 0 8px; }
+.sign table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.sign th, .sign td { border-bottom: 1px solid #aeb8c5; padding: 3px 8px; text-align: left; }
+.sign th { background: #edf0f3; }
+.sign td.time { width: 1%; white-space: nowrap; font-weight: bold; }
+@media print {
+  .hint { display: none; }
+  body { margin: 0; }
+  /* top sign, cut line, bottom sign */
+  .sign { border: 0; margin: 0; }
+  .sign:nth-of-type(2n+1) { border-bottom: 1px dashed #8a99ad; margin-bottom: 9mm; }
+}
+</style>
+</head>
+<body>
+<p class="hint">{HINT}</p>
+<!-- BEGIN team -->
+<section class="sign">
+<h1>{TEAM}</h1>
+<h2>{ROOM}</h2>
+<p class="teachers">{TEACHERS}</p>
+<p class="day">{DAY}</p>
+<table>
+<thead><tr><th>{COL_TIME}</th><th>{COL_WHO}</th></tr></thead>
+<tbody>
+<!-- BEGIN slot -->
+<tr><td class="time">{TIME}</td><td>{WHO}</td></tr>
+<!-- END slot -->
+</tbody>
+</table>
+</section>
+<!-- END team -->
+</body>
+</html>

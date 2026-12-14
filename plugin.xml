@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plugin id="xsa">
+	<events>
+		<!-- "toTrash": a SchoolAdministration object in the trash loses all its data at once (Hub\TrashPurge) -->
+		<event type="listen" id="components/ILIAS/ILIASObject" />
+	</events>
+</plugin>

@@ -1,0 +1,12 @@
+/vendor/
+.idea/
+.vscode/
+*.log
+# Niemals echte Schülerdaten einchecken
+/testdata/private/
+*.xlsx
+*.csv
+!/testdata/*.csv
+!/resources/demo/*.xlsx
+.phpunit.result.cache
+CLAUDE.local.md

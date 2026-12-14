@@ -1,0 +1,95 @@
+<?php
+
+declare(strict_types=1);
+
+namespace SchoolAdministration\Config\Gui;
+
+use SchoolAdministration\Config\RetentionService;
+use SchoolAdministration\Config\Settings;
+use SchoolAdministration\UI\ListTable;
+
+/**
+ * "Data protection" > "Retention / deletion": automatic deletion of
+ * uploaded data sources and the entries that are due. The cron status is
+ * in "Data protection" > "Cron".
+ */
+final class PrivacyTab extends ConfigTab
+{
+    public function getId(): string
+    {
+        return 'privacy';
+    }
+
+    public function execute(string $action): string
+    {
+        return match ($action) {
+            'save' => $this->save(),
+            default => $this->show(),
+        };
+    }
+
+    private function buildForm(): \ILIAS\UI\Component\Input\Container\Form\Standard
+    {
+        $service = $this->service();
+        $field = $this->ui->input()->field();
+        return $this->form([
+            'privacy' => $field->section([
+                'enabled' => $field->checkbox($this->txt('cfg_privacy_enabled'), $this->txt('cfg_privacy_enabled_info'))
+                    ->withValue($service->isEnabled()),
+                'days' => $field->numeric($this->txt('cfg_privacy_days'), $this->txt('cfg_privacy_days_info'))
+                    ->withRequired(true)
+                    ->withValue($service->getDays())
+                    ->withAdditionalTransformation($this->dic->refinery()->int()->isGreaterThanOrEqual(0)),
+            ], $this->txt('cfg_tab_privacy')),
+        ]);
+    }
+
+    private function show(): string
+    {
+        return $this->render($this->buildForm()) . $this->renderStatus();
+    }
+
+    private function save(): string
+    {
+        $form = $this->buildForm();
+        $data = $this->readForm($form);
+        if ($data === null) {
+            return $this->render($form) . $this->renderStatus();
+        }
+        $this->service()->save((bool) ($data['privacy']['enabled'] ?? false), (int) $data['privacy']['days']);
+        $this->success('cfg_saved');
+        $this->redirect('show');
+    }
+
+    private function renderStatus(): string
+    {
+        $service = $this->service();
+        $html = '';
+        $due = $service->getDueEntries();
+        if ($due === []) {
+            return $html . '<h3>' . $this->e($this->txt('cfg_privacy_due')) . '</h3>'
+                . $this->info($this->txt('cfg_privacy_due_none'));
+        }
+        $rows = array_map(static fn(array $o) => [
+            'id' => (string) $o['entry_id'],
+            'data' => [
+                'object' => ListTable::text($o['title']),
+                'date' => new \DateTimeImmutable($o['event_date']),
+                'sources' => $o['sources'],
+            ],
+            'sort' => ['object' => $o['title']],
+        ], $due);
+        $column = $this->ui->table()->column();
+        $table = new ListTable('xsa_privacy_due', $this->txt('cfg_privacy_due'), [
+            'object' => $column->text($this->txt('cfg_privacy_object')),
+            'date' => $column->date($this->txt('event_date'), $this->dic->user()->getDateFormat()),
+            'sources' => $column->number($this->txt('cfg_privacy_sources')),
+        ], $rows);
+        return $html . '<p>' . $this->e($this->txt('cfg_privacy_due_info')) . '</p>' . $table->render();
+    }
+
+    private function service(): RetentionService
+    {
+        return new RetentionService(new Settings(), $this->dic->database());
+    }
+}

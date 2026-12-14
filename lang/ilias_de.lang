@@ -1,0 +1,1161 @@
+obj_xsa#:#Schulverwaltung
+objs_xsa#:#Schulverwaltungen
+obj_xsa_select#:#Schulverwaltung auswählen
+obj_xsa_duplicate#:#Schulverwaltung kopieren
+xsa_new#:#Neue Schulverwaltung
+xsa_add#:#Schulverwaltung hinzufügen
+xsa_edit#:#Bearbeiten
+xsa_read#:#Lesen
+xsa_visible#:#Sichtbar
+xsa_write#:#Bearbeiten
+xsa_delete#:#Löschen
+xsa_copy#:#Kopieren
+xsa_edit_permission#:#Rechte bearbeiten
+content#:#Inhalt
+edit#:#Bearbeiten
+module#:#Modul
+online#:#Online
+offline#:#Offline
+status#:#Status
+mod_trainerday#:#Ausbildungssprechtag
+tcd_tab_sources#:#Dateien
+tcd_tab_recipients#:#Empfänger
+tcd_not_implemented#:#Diese Funktion wird gerade entwickelt.
+tcd_no_sources#:#Noch keine Datei. Laden Sie eine Klassenliste (Excel, CSV oder ODS) hoch.
+tcd_rows#:#Zeilen
+tcd_uploaded#:#Hochgeladen
+tcd_file#:#Datei
+tcd_file_info#:#CSV, XLSX, XLS oder ODS. Die erste Zeile muss die Spaltenüberschriften enthalten. Gespeichert wird nur die Tabelle, nicht die Datei.
+tcd_sheet#:#Tabellenblatt
+tcd_sheet_info#:#Nur bei Tabellenkalkulationen. Leer lassen für das erste Blatt.
+tcd_delimiter#:#CSV-Trennzeichen
+tcd_delimiter_auto#:#Automatisch erkennen
+tcd_upload#:#Hochladen
+tcd_upload_failed#:#Die Datei konnte nicht hochgeladen werden.
+tcd_read_failed#:#Die Datei konnte nicht gelesen werden.
+tcd_file_empty#:#Die Datei enthält keine Kopfzeile oder keine Datenzeilen.
+tcd_upload_success#:#%d Zeilen eingelesen.
+tcd_free_field#:#Freies Feld (keine Zuordnung)
+tcd_examples#:#Beispiele
+tcd_field_twice#:#Das Feld „%s“ ist mehreren Spalten zugeordnet.
+tcd_preview#:#Vorschau
+tcd_confirm_delete_source#:#Wollen Sie diese Datei mit allen Zeilen wirklich löschen?
+tcd_source_deleted#:#Datei gelöscht.
+tcd_source_not_found#:#Datei nicht gefunden.
+tcd_possible_duplicates#:#Diese Ausbildenden sind möglicherweise dieselbe Person. Bitte prüfen Sie die Dateien:
+tcd_recipients_summary#:#%d Ausbildende mit insgesamt %d Azubis; davon %d ohne E-Mail-Adresse.
+tcd_trainee_count#:#Azubis
+tcd_trainees#:#Namen (Klasse)
+tcd_field_trainee_last_name#:#Azubi: Nachname
+tcd_field_trainee_first_name#:#Azubi: Vorname
+tcd_field_trainee_class#:#Azubi: Klasse
+tcd_field_trainee_login#:#Azubi: ILIAS-Login
+tcd_field_company#:#Betrieb
+tcd_field_trainer_salutation#:#Ausbildende: Anrede
+tcd_field_trainer_title#:#Ausbildende: Titel
+tcd_field_trainer_last_name#:#Ausbildende: Nachname
+tcd_field_trainer_first_name#:#Ausbildende: Vorname
+tcd_field_trainer_email#:#Ausbildende: E-Mail
+tcd_field_trainer_phone#:#Ausbildende: Telefon
+tcd_field_street#:#Straße
+tcd_field_postal_code#:#PLZ
+tcd_field_city#:#Ort
+tcd_field_class_teacher#:#Klassenlehrkraft
+cfg_tab_roles#:#Rollen
+cfg_saved#:#Einstellungen gespeichert.
+cfg_roles_info#:#Hier legen Sie fest, wer wer ist: Welche ILIAS-Rollen gehören zu den Lehrkräften, welche zu den Betrieben usw.? Die anderen Reiter (Bereiche, Rechte) bauen darauf auf. Eine Rolle darf mehreren Gruppen angehören, z. B. wenn Schulleitung und Lehrkräfte dieselbe Rolle haben. Es werden nur globale Rollen angezeigt.
+cfg_roles_byline#:#Eine oder mehrere Rollen ankreuzen.
+cfg_entity_teachers#:#Lehrkräfte
+cfg_entity_students#:#Schülerinnen und Schüler
+cfg_entity_parents#:#Eltern
+cfg_entity_management#:#Schulleitung
+cfg_entity_companies#:#Betriebe
+cfg_tab_areas#:#Bereiche
+cfg_areas_info#:#Hier legen Sie für die Benutzergruppen außerhalb der Schule (Betriebe, Eltern) fest, wo sie in ILIAS zu Hause sind: den Heimatbereich (eine Kategorie, in der die Module ihre ILIAS-Gruppen anlegen), die Startseite nach dem Login und weitere Bereiche, die sie sehen dürfen. Lehrkräfte und Schülerinnen und Schüler arbeiten im normalen ILIAS und stehen hier nicht. „Speichern“ merkt sich nur die Auswahl. Erst „Rechte und Startseiten anwenden“ ändert Rechte und Startseiten in ILIAS, nach einer Vorschau mit Bestätigung. Vorhandene Rechte werden nie entzogen.
+cfg_areas_start#:#Startseite nach dem Login
+cfg_areas_start_info#:#Wird beim Anwenden als „Startseite je Rolle“ in ILIAS gesetzt.
+cfg_areas_containers#:#Weitere Bereiche
+cfg_areas_containers_info#:#Kategorien oder Gruppen, die diese Benutzergruppe zusätzlich sehen und öffnen darf.
+cfg_areas_status#:#Aktueller Zugang
+cfg_areas_status_empty#:#Noch keine Rollen oder Bereiche zugeordnet.
+cfg_areas_start_set#:#Startseite gesetzt
+cfg_areas_apply#:#Rechte und Startseiten anwenden
+cfg_areas_confirm#:#Folgende Änderungen werden vorgenommen. Vorhandene Rechte bleiben erhalten; es werden nur „Sichtbar“ und „Lesen“ ergänzt.
+cfg_areas_change_start#:#Als Startseite nach dem Login setzen
+cfg_areas_change_start_replace#:#Als Startseite nach dem Login setzen (ersetzt: %s)
+cfg_areas_change_conflict#:#Nicht als Startseite gesetzt: Die Rolle erhält bereits die Startseite einer anderen Gruppe
+cfg_areas_change_access#:#„Sichtbar“ und „Lesen“ erteilen
+cfg_areas_other_start#:#eine andere Startseite (z. B. Dashboard)
+cfg_apply_confirm#:#Ich habe die Änderungen geprüft
+cfg_apply_nothing#:#Nichts zu tun: Alle Rechte sind bereits gesetzt.
+cfg_applied#:#%d Änderungen angewendet.
+cfg_entity#:#Benutzergruppe
+cfg_role#:#Rolle
+cfg_container#:#Bereich
+cfg_visible#:#Sichtbar
+cfg_read#:#Lesen
+cfg_change#:#Änderung
+cfg_tab_permissions#:#Rechte
+cfg_perm_info#:#Hier legen Sie fest, wer Schulverwaltungs-Objekte (z. B. einen Ausbildungssprechtag) anlegen und bearbeiten darf, und in welchen Kategorien. Unterschied zum Reiter „Rollen“: Dort steht nur, wer zu welcher Gruppe gehört; hier geht es um das Recht, Objekte anzulegen. „Speichern“ merkt sich nur die Auswahl, erst „Anwenden“ ändert die Rechte nach Bestätigung.
+cfg_perm_roles#:#Rollen
+cfg_perm_teachers#:#Lehrkräfte
+cfg_perm_teachers_info#:#Alle Rollen, die im Reiter „Rollen“ den Lehrkräften zugeordnet sind.
+cfg_perm_extra_roles#:#Weitere Rollen
+cfg_perm_containers#:#Wo Objekte angelegt werden dürfen
+cfg_perm_extra_containers#:#Weitere Kategorien oder Gruppen
+cfg_perm_status#:#Aktuelle Rechte
+cfg_perm_status_empty#:#Noch keine Rollen oder Bereiche ausgewählt.
+cfg_perm_can_create#:#Darf anlegen
+cfg_perm_can_edit#:#Darf neue Objekte bearbeiten
+cfg_perm_apply#:#Rechte anwenden
+cfg_perm_confirm#:#Folgende Änderungen werden vorgenommen. Vorhandene Rechte bleiben erhalten und werden nur ergänzt.
+cfg_perm_target#:#Wo
+cfg_perm_global_template#:#Rollenvorlage (alle neuen Schulverwaltungs-Objekte)
+cfg_perm_change_create#:#„Schulverwaltung anlegen“ erteilen
+cfg_perm_change_template#:#Rollenvorlage: Sichtbar, Lesen, Bearbeiten, Kopieren und Löschen für neue Schulverwaltungs-Objekte
+cfg_perm_change_object#:#Vorhandenes Objekt: Sichtbar, Lesen, Bearbeiten, Kopieren und Löschen erteilen
+cfg_tab_privacy#:#Aufbewahrung/Löschen
+cfg_privacy_enabled#:#Dateien automatisch löschen
+cfg_privacy_enabled_info#:#Hochgeladene Klassenlisten enthalten personenbezogene Daten. Ein täglicher Cron-Job löscht sie automatisch eine bestimmte Zeit nach dem Sprechtag. Objekte ohne Sprechtag-Datum sind nicht betroffen. Die Objekte selbst, Teams und Briefvorlagen bleiben erhalten.
+cfg_privacy_days#:#Tage nach dem Sprechtag
+cfg_privacy_days_info#:#Anzahl Tage nach dem Sprechtag, nach denen gelöscht wird. 0 = am Tag nach dem Sprechtag. Vorgabe: 90.
+cfg_privacy_cron#:#Cron-Job
+cfg_privacy_cron_inactive#:#Der Cron-Job „Schulverwaltung: Dateien löschen“ ist nicht aktiv. Bitte aktivieren Sie ihn unter Administration > Systemeinstellungen und Wartung > Cron-Jobs.
+cfg_privacy_cron_active#:#Der Cron-Job ist aktiv. Letzter Lauf: %s.
+cfg_privacy_due#:#Beim nächsten Lauf fällig
+cfg_privacy_due_none#:#Keine Dateien zum Löschen fällig.
+cfg_privacy_object#:#Eintrag
+cfg_privacy_sources#:#Dateien
+cron_delete_sources#:#Schulverwaltung: Dateien löschen
+cron_delete_sources_info#:#Löscht hochgeladene Klassenlisten eine einstellbare Anzahl Tage nach dem Sprechtag.
+cfg_tab_modules#:#Module
+cfg_modules_info#:#Die Schulverwaltung besteht aus Modulen (derzeit: Ausbildungssprechtag; später z. B. Stundenplan, Mahnbriefe, Abwesenheiten). Ausgeschaltete Module können für neue Objekte nicht gewählt werden. Vorhandene Objekte behalten ihre Daten und zeigen nur einen Hinweis, bis das Modul wieder eingeschaltet ist. Mit „Konfigurieren“ öffnen Sie die installationsweiten Einstellungen eines aktiven Moduls.
+module_disabled#:#Das Modul dieses Objekts ist in der Plugin-Konfiguration ausgeschaltet.
+cfg_tab_templates#:#Briefvorlagen
+cfg_templates_info#:#Die Briefvorlagen der Schule für dieses Modul (DOCX oder ODT). Neue Sprechtage starten mit der Standardvorlage; Lehrkräfte können unter „4. Brief“ eine andere wählen.
+cfg_templates_upload#:#Vorlage hochladen
+cfg_templates_none#:#Noch keine Briefvorlagen hochgeladen.
+cfg_templates_file_name#:#Datei
+cfg_templates_created#:#Hochgeladen am
+cfg_templates_title_info#:#Wird den Lehrkräften angezeigt, z. B. „Einladung Einzelhandel“.
+cfg_templates_file#:#Vorlage
+cfg_templates_file_info#:#Word- (DOCX) oder LibreOffice-Datei (ODT) mit Briefkopf und Platzhaltern in eckigen Klammern, z. B. [AnredeBrief]. Der Bereich zwischen [AZUBIS_ANFANG] und [AZUBIS_ENDE] wird für jeden Azubi wiederholt.
+cfg_templates_invalid#:#Bitte laden Sie eine ODT- oder DOCX-Datei hoch.
+cfg_templates_saved#:#Vorlage hochgeladen.
+cfg_templates_deleted#:#Vorlage gelöscht.
+cfg_templates_not_found#:#Vorlage nicht gefunden.
+cfg_templates_confirm_delete#:#Vorlage „%s“ wirklich löschen? Sprechtage, die sie gewählt haben, nutzen danach die Standardvorlage.
+tcd_set_day#:#Sprechtag
+tcd_set_teams#:#Teams
+tcd_set_mail#:#Mails
+tcd_set_template#:#Briefvorlage
+tcd_set_start#:#Beginn
+tcd_set_end#:#Ende
+tcd_set_slot#:#Gesprächsdauer
+tcd_set_slot_info#:#So lang ist ein Gespräch. Aus Beginn, Ende und Gesprächsdauer ergeben sich die Termine je Team.
+tcd_set_end_before_start#:#Das Ende muss nach dem Beginn liegen.
+tcd_set_summary#:#%s bis %s, %d Minuten je Gespräch: %d Termine je Team.
+tcd_team_add#:#Team hinzufügen
+tcd_team_none#:#Noch kein Team angelegt. Ohne Team gibt es keine Termine.
+tcd_team_name#:#Name
+tcd_team_teachers#:#Lehrkräfte
+tcd_team_teachers_info#:#Die ersten Buchstaben des Namens tippen und die Person aus der Liste wählen; weitere Zeilen mit „+“. Wer kein ILIAS-Konto hat: den Namen einfach so eintragen – er steht dann im Brief und in der Buchung, die Person bekommt aber keine eigene Übersicht „Meine Termine“.
+tcd_team_room#:#Raum
+tcd_team_confirm_delete#:#Möchten Sie das Team „%s“ wirklich entfernen?
+tcd_team_deleted#:#Das Team ist entfernt.
+tcd_team_not_found#:#Team nicht gefunden.
+tcd_mail_general#:#Allgemein
+tcd_mail_reply_to#:#Antwortadresse
+tcd_mail_reply_to_info#:#Antworten der Ausbildenden gehen an diese Adresse, z. B. das Sekretariat. Die Absenderadresse bleibt die des ILIAS-Servers.
+tcd_mail_sender_name#:#Absendername
+tcd_mail_sender_name_info#:#Wird als Absender angezeigt, z. B. der Name der Schule.
+tcd_neutral_salutation#:#Neutrale Anrede
+tcd_neutral_salutation_section#:#Anrede in Briefen und Mails
+tcd_neutral_salutation_admin_info#:#Für [Anrede-Brief] in Briefen und in der Erinnerungsmail, wenn die Daten keine Anrede der Ausbilder enthalten. Jeder Sprechtag kann sie überschreiben.
+tcd_neutral_salutation_day_info#:#Für [Anrede-Brief] in Briefen und in der Erinnerungsmail. Leer = Vorgabe der Administration: „%s“.
+tcd_neutral_salutation_default#:#Liebe Ausbilderin, lieber Ausbilder
+tcd_mail_invalid_email#:#Bitte geben Sie eine gültige E-Mail-Adresse ein.
+tcd_mail_reminder_days#:#Terminerinnerung (Tage vor dem Sprechtag)
+tcd_mail_reminder_days_info#:#Wie viele Tage vor dem Sprechtag die Erinnerung verschickt wird. 1 = am Vortag, 0 = keine Erinnerung.
+tcd_mail_subject#:#Betreff
+tcd_mail_body#:#Text
+tcd_mail_invitation#:#Erinnerungsmail
+tcd_mail_invitation_info#:#Geht von Hand über „Erinnerungsmail senden …“ in der Übersicht an Betriebe ohne Buchung, mit Benutzername und Passwort bzw. Code.
+tcd_mail_reminder#:#Terminerinnerung
+tcd_mail_reminder_info#:#Geht automatisch vor dem Sprechtag einmal an jede:n Ausbilder:in mit gebuchtem Termin (siehe „Benachrichtigungen“).
+tcd_mail_placeholders#:#Platzhalter
+tcd_mail_reminder_only#:#Nur in der Terminerinnerung (alle eigenen Termine, je eine Zeile):
+tcd_mail_block_info#:#Der Text zwischen [AZUBIS_ANFANG] und [AZUBIS_ENDE] wird für jeden Azubi wiederholt, z. B. „- [Schüler-Vorname] [Schüler-Nachname], Klasse [Klasse]“.
+tcd_mail_default_invitation_subject#:#Erinnerung: Ausbildungssprechtag am [Sprechtag-Datum] – bitte Termin buchen
+tcd_mail_default_invitation_body#:#Liebe Ausbilderin, lieber Ausbilder!\n\nVor Kurzem haben wir Sie per Brief zu unserem Ausbildungssprechtag am [Sprechtag-Datum] ([Sprechtag-Zeit]) eingeladen. Bisher haben Sie noch keinen Termin gebucht. Die Lehrkräfte sprechen gern mit Ihnen über:\n\n[AZUBIS_ANFANG]- [Schüler-Vorname] [Schüler-Nachname], Klasse [Klasse]\n[AZUBIS_ENDE]\nSo buchen Sie Ihren Termin:\n1. Öffnen Sie [Login-Adresse]\n2. Klicken Sie auf „Login für Betriebe und Ausbilder:innen“.\n3. Melden Sie sich an:\n   Benutzername: [Benutzername]\n   Passwort: [Startpasswort]\n4. Beim ersten Login ergänzen Sie Ihr Profil und wählen ein eigenes Passwort.\n5. Unter „Termine buchen“ wählen Sie einen freien Termin.\n\nFragen? Schreiben Sie uns: [Antwortadresse]\n\nMit freundlichen Grüßen\n[Schule]
+tcd_mail_subject_info#:#Betreff der Mail; Platzhalter wie [Sprechtag-Datum] sind erlaubt.
+tcd_mail_body_info#:#Text der Mail; die Platzhalter stehen unter dem Formular.
+rem_button#:#Erinnerungsmail senden …
+rem_edit_text#:#Mailtext bearbeiten
+rem_last_sent#:#zuletzt verschickt am %s
+rem_back#:#Zurück zur Übersicht
+rem_send_title#:#Erinnerungsmail senden
+rem_send_info#:#Eine Mail pro Brief an Betriebe ohne Buchung, von Ihrer E-Mail-Adresse. Wer sich noch nie angemeldet hat, bekommt dabei ein neues Startpasswort; ein älterer Brief gilt dann nicht mehr.
+rem_sender#:#Absender
+rem_sender_info#:#Ihre E-Mail-Adresse aus dem ILIAS-Profil (nicht die zweite); Antworten gehen an Sie.
+rem_no_sender#:#In Ihrem ILIAS-Profil fehlt eine gültige E-Mail-Adresse. Ohne sie wird nichts verschickt.
+rem_recipients#:#Empfänger
+rem_recipients_value#:#%1$d Empfänger, %2$d ohne E-Mail (bekommen nichts)
+rem_recipients_info#:#Betriebe ohne Buchung mit E-Mail-Adresse in den Daten.
+rem_also_booked#:#Auch an Betriebe mit Buchung
+rem_also_booked_info#:#Zusätzlich %d Betriebe mit Buchung. Normalerweise aus.
+rem_preview#:#Vorschau
+rem_preview_button#:#Vorschau
+rem_preview_unsaved#:#So sieht die erste Mail mit dem eingetragenen Text aus. Noch nicht gespeichert.
+rem_preview_info#:#Die erste Mail; das Passwort steht in der echten Mail.
+rem_preview_none#:#Kein Empfänger mit E-Mail-Adresse.
+rem_preview_to#:#An:
+rem_send#:#Senden
+rem_sent#:#%d Mails verschickt.
+rem_sent_one#:#1 Mail verschickt.
+rem_failed#:#%d Mails konnten nicht verschickt werden (Passwort unverändert).
+rem_no_mail#:#Ohne E-Mail: %s.
+rem_pw_used#:#Ihr selbst gewähltes Passwort (vergessen? Link „Passwort vergessen“ auf der Login-Seite)
+tcd_mail_default_reminder_subject#:#Erinnerung: Ausbildungssprechtag am [Datum]
+tcd_mail_default_reminder_body#:#Guten Tag,\n\nwir erinnern Sie an Ihre Termine beim Ausbildungssprechtag am [Datum]:\n\n[Termine]\n\nIhre Termine können Sie nach dem Login ansehen oder absagen: [Link]\n\nFragen? [Antwortadresse]\n\nMit freundlichen Grüßen
+tcd_template_file#:#Vorlage
+tcd_template_file_info#:#ODT (LibreOffice) oder DOCX (Word) mit Platzhaltern in eckigen Klammern, z. B. [AnredeBrief]. Ersetzt die aktuelle Vorlage.
+tcd_template_invalid#:#Bitte laden Sie eine ODT- oder DOCX-Datei hoch.
+tcd_template_not_found#:#Vorlage nicht gefunden.
+tcd_template_saved#:#Vorlage gespeichert.
+event_date#:#Datum des Sprechtags
+event_date_info#:#An diesem Tag findet der Sprechtag statt. Hochgeladene Dateien werden eine einstellbare Zahl von Tagen danach automatisch gelöscht.
+cfg_entity_teachers_info#:#Lehrkräfte legen Sprechtage an, laden Klassenlisten hoch und erzeugen Briefe.
+cfg_entity_students_info#:#Schülerinnen und Schüler bzw. Auszubildende. Für den Sprechtag noch nicht nötig.
+cfg_entity_parents_info#:#Erziehungsberechtigte. Für den Sprechtag noch nicht nötig.
+cfg_entity_management_info#:#Schulleitung und Abteilungsleitungen, z. B. für Übersichten.
+cfg_entity_companies_info#:#Jeder Betrieb hat ein Konto; die Ausbildenden des Betriebs melden sich damit an. Die Rolle der Betriebe wählen Sie unter „Rollen“. Hier nur die Vorgaben für neue Sprechtage: Kategorie für die Konten und Ziel nach dem Login. Gruppe, Buchungsliste und Startseite legt jeder Sprechtag selbst an (3. Zugang).
+tcd_sources_info#:#Laden Sie hier die Klassenlisten hoch (CSV, Excel oder LibreOffice), z. B. eine Datei je Klasse. Die erste Zeile muss die Spaltenüberschriften enthalten. Danach ordnen Sie die Spalten zu („Spalten zuordnen“). Gespeichert wird nur der Inhalt, nicht die Datei; er wird nach dem Sprechtag automatisch gelöscht.
+tcd_recipients_info#:#Alle Ausbildenden aus allen Dateien; wer mehrere Azubis betreut, steht nur einmal hier und bekommt einen Brief. Prüfen Sie die Hinweise auf mögliche Doppelungen.
+cfg_changes#:#Geplante Änderungen
+cfg_areas_status_info#:#Eine Zeile je Rolle und Bereich. „Sichtbar“ und „Lesen“ zeigen die aktuellen Rechte der Rolle in diesem Bereich; „Startseite gesetzt“ zeigt, ob der Bereich schon die Startseite der Rolle nach dem Login ist.
+cfg_areas_not_start#:#keine Startseite
+cfg_perm_status_info#:#Eine Zeile je Rolle und Bereich. „Darf anlegen“ zeigt, ob die Rolle dort Schulverwaltungs-Objekte anlegen darf; „Darf neue Objekte bearbeiten“ zeigt, ob neue Objekte dort für die Rolle bearbeitbar sind.
+cfg_privacy_due_info#:#Die Dateien dieser Sprechtage werden beim nächsten Lauf des Cron-Jobs gelöscht.
+tcd_trainer#:#Ausbilder/in
+cfg_areas_home#:#Heimatbereich
+cfg_areas_home_info#:#Eine Kategorie; hier legen die Module ihre ILIAS-Gruppen an.
+cfg_module#:#Modul
+settings_general#:#Allgemein
+mod_trainerday_info#:#Ausbildende der Betriebe zum Ausbildungssprechtag einladen: Klassenlisten importieren, nach Ausbildenden zusammenfassen, Briefe und Mails mit Registrierungscode erstellen.
+title_info#:#Wird im Magazin angezeigt, z. B. „Ausbildungssprechtag Frühjahr 2027“.
+description_info#:#Optionaler kurzer Text unter dem Titel im Magazin.
+online_info#:#Nur wenn online, können Personen ohne das Recht „Einstellungen bearbeiten“ das Objekt sehen und öffnen.
+entry_add#:#Modul hinzufügen
+entry_add_info#:#Jeder Eintrag ist eine Verwendung eines Moduls in dieser Schulverwaltung, z. B. ein Ausbildungssprechtag. Sie können beliebig viele anlegen, auch mehrere vom selben Modul.
+entry_module_info#:#Wofür ist dieser Eintrag da? Das Modul lässt sich später nicht mehr ändern.
+entry_title_info#:#Wird in der Liste dieser Schulverwaltung angezeigt, z. B. „Ausbildungssprechtag Einzelhandel Februar 2027“.
+entry_description_info#:#Optionaler kurzer Text unter dem Titel.
+entry_general_info#:#Titel, Beschreibung und Online-Status dieses Eintrags. Das Datum steht unter „1. Termin“.
+entry_added#:#Der Moduleintrag wurde angelegt. Bitte prüfen Sie seine Einstellungen.
+entry_no_modules#:#Es ist kein Modul eingeschaltet (Administration > Plugins > Schulverwaltung > Module).
+entry_confirm_delete#:#Wollen Sie diesen Eintrag wirklich löschen? Alle seine Daten (Dateien, Einstellungen, Teams, Briefvorlage, Klassen-Gruppen) werden gelöscht. Die ILIAS-Gruppen selbst bleiben unverändert.
+entry_deleted#:#Der Eintrag wurde gelöscht.
+entry_not_found#:#Der Eintrag wurde nicht gefunden.
+entry_open#:#Öffnen
+entry_date#:#Datum
+entry_status#:#Stand
+entry_back#:#Zurück zur Übersicht
+hub_entries#:#Moduleinträge
+hub_entry_count#:#Anzahl Einträge
+hub_info_write#:#Diese Schulverwaltung sammelt Ihre Moduleinträge, z. B. die Ausbildungssprechtage. Mit „Modul hinzufügen“ legen Sie einen neuen an. Alle sehen dieselben Kacheln; Sie haben zusätzlich das Aktionsmenü jeder Kachel (Verwalten, Löschen).
+hub_info_read#:#Das sind die anstehenden Termine dieser Schulverwaltung, die Sie betreffen. Öffnen Sie eine Kachel, um die Einzelheiten zu sehen und einen Termin zu buchen.
+hub_empty_write#:#Noch keine Einträge. Legen Sie mit „Modul hinzufügen“ den ersten an.
+hub_empty_read#:#Für Sie gibt es noch keine Einträge.
+hub_settings_info#:#Titel, Beschreibung und Verfügbarkeit dieser Schulverwaltung. Die Module werden im Tab „Inhalt“ als Einträge hinzugefügt.
+module_disabled_short#:#Modul ausgeschaltet
+tcd_tab_my_trainees#:#Meine Azubis
+tcd_status#:#%d Datei(n), %d Zeile(n)
+tcd_set_classes#:#Klassen-Gruppen
+tcd_classes_none_hint#:#Es sind noch keine Klassen-Gruppen gewählt (Erweitert › Klassen-Gruppen). Klassen in den Daten: %s
+tcd_classes_unmatched_hint#:#Zu diesen Klassen der Daten passt keine Klassen-Gruppe (Klassennamen unter Erweitert › Klassen-Gruppen prüfen): %s
+classes_info#:#Wählen Sie die ILIAS-Gruppen der Klassen, die an diesem Sprechtag teilnehmen. Gespeichert wird nur der Verweis auf die Gruppe; die Mitglieder werden immer direkt aus der Gruppe gelesen.
+classes_groups#:#Klassen-Gruppen
+classes_groups_info#:#Auf „Auswählen“ klicken und im Magazin-Baum eine oder mehrere Gruppen ankreuzen.
+classes_none#:#Noch keine Klassen-Gruppen gewählt.
+classes_group_deleted#:#(Gruppe gelöscht oder im Papierkorb)
+classes_table#:#Gewählte Klassen-Gruppen
+classes_table_info#:#Der Klassenname verbindet eine Gruppe mit den Zeilen der Dateien (Spalte „Klasse“). Er wird aus dem Gruppentitel vorgeschlagen und lässt sich über „Klassenname bearbeiten“ ändern.
+classes_group#:#Gruppe
+classes_members#:#Mitglieder
+classes_name#:#Klassenname
+classes_name_info#:#Genau wie in der Klassenspalte der Dateien, z. B. „EH11a“. Groß-/Kleinschreibung und Leerzeichen spielen keine Rolle.
+classes_edit_name#:#Klassenname bearbeiten
+tcd_teams_info#:#Ein Team sind Lehrkräfte, die gemeinsam in einem Raum Gespräche führen. Jeder Knopf speichert Termin und Teams zusammen.
+tcd_team_number#:#Nr.
+tcd_team_word#:#Team
+tcd_team_room_info#:#Wo die Gespräche stattfinden, z. B. „B1.11“.
+tcd_team_user_deleted#:#(Konto gelöscht)
+hub_no_upcoming#:#Es gibt keine anstehenden Termine. Frühere Termine stehen unten unter „Vergangene Termine“.
+hub_past#:#Vergangene Termine (%s)
+entry_manage#:#Verwalten
+entry_back_to_view#:#Zurück zur Ansicht
+view_no_date#:#noch kein Datum festgelegt
+view_time#:#Zeitfenster
+view_rooms#:#Räume
+view_trainee#:#Azubi
+view_class#:#Klasse
+view_my_trainees_info#:#Ihre Auszubildenden an diesem Sprechtag: als Ausbildende/r (Ihre E-Mail-Adresse in den Daten der Schule) oder als Lehrkraft einer Klassen-Gruppe.
+view_my_trainees_none#:#Für Sie wurden keine Auszubildenden gefunden. Ausbildende werden über die E-Mail-Adresse erkannt, die der Schule vorliegt, Lehrkräfte darüber, dass sie Administrator/in oder Tutor/in einer Klassen-Gruppe dieses Termins sind. Wenn etwas fehlt, wenden Sie sich bitte an die Schule.
+view_teams_none#:#Für diesen Termin sind noch keine Teams angelegt.
+view_book#:#Termin buchen
+view_no_pool#:#Die Buchung für dieses Team ist noch nicht geöffnet. Bitte schauen Sie später noch einmal vorbei.
+view_my_bookings#:#Ihre Termine
+view_my_bookings_info#:#Ihre gebuchten Termine an diesem Sprechtag. Stornieren geht bis zum Beginn des Termins.
+view_my_bookings_none#:#Sie haben noch keinen Termin gebucht.
+view_cancel_in_pool#:#In der Buchungsliste stornieren
+tcd_team_pool#:#Buchung
+bookings_info#:#Überblick über alle Termine, live aus den Buchungslisten der Teams gelesen. Buchen und Stornieren geschieht nur in den Buchungslisten selbst.
+bookings_export#:#CSV exportieren
+bookings_summary#:#Buchungen insgesamt: %s. Ausbildende ohne Buchung: %s.
+bookings_without#:#Ausbildende ohne Buchung
+bookings_teams#:#Teams
+bookings_no_pool#:#keine Buchungsliste
+bookings_booked#:#Gebucht
+bookings_free#:#Frei
+bookings_total#:#Gesamt
+bookings_none#:#Es gibt noch keine Buchungen.
+bookings_list#:#Buchungen
+bookings_slot#:#Zeit
+bookings_user#:#Gebucht von
+bookings_trainees#:#Betrieb / Azubis
+tcd_tab_mapping#:#Spalten aus Excel zuordnen
+src_info#:#Eine Datei enthält alles: Azubis, Betriebe und Ausbildende. Sie können mehrere Dateien hinzufügen, z. B. eine pro Klasse.
+src_upload#:#Datei hochladen
+src_upload_info#:#Die Datei wird eingelesen, gespeichert wird nur ihre Tabelle. Für spätere Änderungen laden Sie die korrigierte Datei erneut hoch – oder nutzen Sie besser eine ILIAS-Datei.
+src_pick#:#ILIAS-Datei wählen
+src_pick_info#:#Wählen Sie eine oder mehrere Dateien aus dem Magazin. Gespeichert wird nur der Verweis; „Daten neu einlesen“ liest die aktuelle Version der Datei.
+src_files#:#Dateien
+src_files_info#:#Datei-Objekte (CSV, XLSX, XLS oder ODS), auf die Sie Leserecht haben.
+src_add_files#:#Dateien hinzufügen
+src_files_added#:#%d Datei(en) hinzugefügt.
+src_delimiter_info#:#Nur für CSV-Dateien; wird meist automatisch erkannt.
+src_reread#:#Daten neu einlesen
+src_reread_all#:#Alle ILIAS-Dateien neu einlesen
+src_reread_done#:#%d Datei(en) neu eingelesen.
+src_accounts_recreated#:#Die %d unbenutzten Konten sind jetzt veraltet. Vor dem Drucken in Schritt 3 „Aktualisieren“ klicken.
+acc_print_outdated#:#Die Konten sind veraltet (neue Daten). Erst in Schritt 3 „Aktualisieren“ klicken: unbenutzte Konten werden neu angelegt, registrierte bleiben.
+step3_outdated#:#Die Konten sind veraltet (neue Daten). Mit „Aktualisieren …“ werden sie neu angelegt.
+acc_plan_renew#:#%d unbenutzte Konten werden gelöscht und mit den neuen Daten neu angelegt; registrierte bleiben.
+map_confirm_new_accounts#:#%d Briefe haben noch kein Konto (anlegen in Schritt 3 mit „Aktualisieren …“)
+rem_outdated#:#Die Konten sind veraltet (neue Daten). Erst in Schritt 3 „Aktualisieren …“, dann die Erinnerungsmail senden.
+src_reread_none#:#Neu einlesen geht nur bei ILIAS-Dateien. Hochgeladene Dateien laden Sie bitte erneut hoch.
+src_file_missing#:#Die ILIAS-Datei gibt es nicht mehr oder sie liegt im Papierkorb.
+src_wrong_type#:#Falscher Dateityp. Erlaubt: %s
+src_open_in_ilias#:#In ILIAS öffnen
+src_origin#:#Herkunft
+src_origin_upload#:#Hochgeladen
+src_origin_repo#:#ILIAS-Datei
+src_file_name#:#Datei
+src_classes#:#Klasse(n)
+src_last_read#:#Zuletzt eingelesen
+src_status#:#Status
+src_status_merged#:#zusammengeführt
+src_status_mismatch#:#nicht zusammengeführt: andere Spalten
+src_mismatch#:#Diese Dateien haben andere Spalten als die erste Datei und werden erst zusammengeführt, wenn sie übereinstimmen. Korrigieren Sie die Datei (bzw. ihre Version in ILIAS) und lesen Sie sie neu ein, oder löschen Sie sie.
+src_mismatch_file#:#%s – fehlt: %s; zusätzlich: %s
+src_mismatch_short#:#Achtung: Die Spalten weichen von den anderen Dateien ab, die Datei wird nicht zusammengeführt.
+map_title#:#Spalten aus Excel zuordnen
+map_info#:#Ordnen Sie die Spalten Ihrer Excel-Datei den Feldern im Brief zu. Benutzername, Passwort, Datum usw. füllt das Plugin selbst.
+map_no_data#:#Noch keine Datei. Laden Sie zuerst unter 2. Daten eine Klassenliste hoch.
+map_system#:#Automatisch gefüllte Felder
+ltr_info#:#Genau eine Vorlage ist aktiv; sie wird für Vorschau und Druck verwendet. Zum Ändern die Vorlage herunterladen, in Word oder Writer bearbeiten und wieder hochladen.
+ltr_none#:#Noch keine Briefvorlage. Laden Sie eine Word-Vorlage hoch oder wählen Sie eine ILIAS-Datei.
+ltr_kind#:#Typ
+ltr_kind_school#:#Schulvorlage
+ltr_kind_own#:#Eigene
+ltr_file#:#Datei
+ltr_list#:#Briefvorlagen
+ltr_upload#:#Vorlage hochladen
+ltr_upload_info#:#Eine DOCX- oder ODT-Datei, z. B. eine lokal bearbeitete Schulvorlage. Sie gilt nur für diesen Eintrag und wird gleich aktiv.
+ltr_title_info#:#Optional; ohne Titel wird der Dateiname angezeigt.
+ltr_uploaded#:#Die Vorlage wurde hochgeladen und ist jetzt aktiv.
+ltr_school_no_delete#:#Schulvorlagen können hier nicht gelöscht werden.
+ltr_confirm_delete#:#Möchten Sie diese eigene Vorlage wirklich löschen?
+ltr_deleted#:#Die Vorlage wurde gelöscht.
+ltr_preview#:#Vorschau und Druck
+ltr_no_recipients#:#Es gibt noch keine Empfänger. Fügen Sie zuerst Dateien hinzu.
+ltr_recipient_of#:#Empfänger %d von %d: %s
+ltr_using#:#Vorlage: %s
+ltr_prev#:#Vorheriger Empfänger
+ltr_next#:#Nächster Empfänger
+ltr_no_pdf#:#Auf dem Server ist LibreOffice nicht installiert, deshalb kann kein PDF erzeugt werden. Laden Sie die Briefe als Word-/Writer-Datei herunter und drucken oder speichern Sie sie am Computer als PDF.
+ltr_preview_doc#:#Vorschau als Word-/Writer-Datei herunterladen
+ltr_print#:#Drucken
+ltr_print_doc#:#Als Word-/Writer-Datei herunterladen
+ltr_print_info_pdf#:#„Drucken“ erzeugt ein PDF mit den Briefen für alle %d Empfänger (jeder Brief beginnt auf einer neuen Seite).
+ltr_print_info_doc#:#Erzeugt eine Word-/Writer-Datei mit den Briefen für alle %d Empfänger.
+ltr_unknown#:#Diese Platzhalter der Vorlage haben keinen Wert: %s. Bitte Schreibweise und „Spalten aus Excel zuordnen“ prüfen.
+ltr_placeholder_renamed#:#Die Vorlage verwendet den alten Platzhalter %1$s. Er wird weiterhin gefüllt (mit der Login-Adresse); bitte in der Vorlage durch %2$s ersetzen.
+ltr_invalid#:#Die Vorlage kann nicht gelesen werden.
+ltr_failed#:#Die Briefe konnten nicht erzeugt werden.
+cfg_areas_start_dashboard#:#Dashboard (Standard)
+cfg_areas_start_home#:#Heimatbereich
+cfg_areas_start_plugin#:#Eigene Seite des Plugins
+cfg_areas_start_plugin_info#:#Folgt später, noch nicht verfügbar.
+cfg_areas_start_other#:#Andere Kategorie oder Gruppe wählen
+cfg_areas_start_container#:#Kategorie oder Gruppe
+cfg_areas_start_container_info#:#Im Magazin-Baum auswählen.
+cfg_areas_chosen#:#Gewählt
+cfg_areas_not_chosen#:#Nicht gewählt
+cfg_perm_extra_containers_info#:#Kategorien oder Gruppen, in denen die Rollen oben Objekte anlegen dürfen.
+tcd_map_open#:#Zu „Spalten aus Excel zuordnen“
+ltr_change_mapping#:#Zuordnung ändern (Erweitert)
+map_draft#:#Vorschau mit ungespeicherten Änderungen. „Zuordnung speichern“ übernimmt sie, „Änderungen verwerfen“ zeigt wieder den gespeicherten Stand.
+map_draft_discard#:#Änderungen verwerfen
+tcd_sub_date#:#Termin
+tcd_sub_date_info#:#Datum, Uhrzeit und Dauer eines Gesprächs.
+tcd_sub_template#:#Vorlage
+tcd_sub_preview#:#Vorschau & Drucken
+ltr_preview_info#:#Der Brief mit den Daten eines Empfängers, mit der aktiven Vorlage (4. Brief › Vorlage). Mit „Drucken“ entstehen die Briefe für alle Empfänger.
+ltr_kind_file#:#ILIAS-Datei
+ltr_date#:#Hochgeladen / zuletzt eingelesen
+ltr_status#:#Status
+ltr_active#:#Aktiv
+ltr_activate#:#Aktiv setzen
+ltr_activated#:#„%s“ ist jetzt die aktive Vorlage.
+ltr_pick#:#ILIAS-Datei wählen
+ltr_pick_info#:#Eine DOCX- oder ODT-Datei aus dem Magazin als Vorlage verwenden. Gespeichert wird nur der Verweis; verwendet wird immer die aktuelle Version der Datei.
+ltr_pick_file#:#ILIAS-Datei
+ltr_pick_file_info#:#Im Magazin-Baum eine Datei auswählen. Sie brauchen dort Leserecht.
+ltr_pick_add#:#Als Vorlage hinzufügen
+ltr_file_added#:#Die ILIAS-Datei wurde als Vorlage hinzugefügt und ist jetzt aktiv.
+ltr_reread#:#Neu einlesen
+ltr_reread_done#:#Die aktuelle Version von „%s“ wurde gelesen und geprüft.
+ltr_confirm_delete_file#:#Möchten Sie den Verweis auf diese ILIAS-Datei wirklich entfernen? Die Datei selbst bleibt in ILIAS.
+entry_online_info#:#Nur wenn online, sehen Personen ohne Schreibrecht diesen Eintrag in der Übersicht und können ihn öffnen.
+map_pattern_load#:#Muster laden
+map_pattern_save#:#Als Muster speichern
+map_pattern_edit#:#Muster bearbeiten
+map_pattern_default#:#Standard
+map_pattern_school#:#Schulweit
+map_pattern_own#:#Eigenes
+map_pattern_other_columns#:#andere Spalten
+map_pattern_loaded#:#Muster „%s“ geladen. Prüfen Sie die Felder und klicken Sie auf „Speichern“, um es für diesen Eintrag zu übernehmen.
+map_pattern_in_use#:#Muster: %s
+map_pattern_own_mapping#:#Eigene Zuordnung
+map_pattern_use#:#Muster „%s“ laden
+map_pattern_fits#:#Zu den Spalten Ihrer Dateien passt ein gespeichertes Muster. Sie können es laden oder Ihre eigene Zuordnung behalten.
+map_patterns#:#Muster
+map_patterns_info#:#Gespeicherte Zuordnungen, die Sie in diesen Eintrag laden können: Ihre eigenen und die schulweiten. Eigene Muster können Sie umbenennen; eigene, nicht schulweite Muster auch löschen.
+map_pattern_kind#:#Art
+map_pattern_fits_columns#:#Passt zu den Spalten
+map_pattern_title_info#:#Ein Name, an dem Sie das Muster wiedererkennen, z. B. „Betriebsliste Schulverwaltung“.
+map_pattern_school_option#:#Schulweit verfügbar
+map_pattern_school_info#:#Alle Lehrkräfte können das Muster laden. Sonst sehen nur Sie es.
+map_pattern_save_info#:#Speichert die gespeicherte Zuordnung dieses Eintrags als Muster. Gibt es schon ein gleiches Muster, wird kein zweites angelegt.
+map_pattern_edit_info#:#Name und Sichtbarkeit des Musters ändern. Die Zuordnung selbst bleibt gleich.
+map_pattern_nothing#:#Speichern Sie zuerst eine Zuordnung für diesen Eintrag.
+map_pattern_saved#:#Das Muster wurde gespeichert.
+map_pattern_duplicate#:#Identisches Muster existiert bereits: %s
+map_pattern_make_school#:#Schulweit verfügbar machen
+map_pattern_now_school#:#Das Muster ist jetzt schulweit verfügbar.
+map_pattern_school_no_delete#:#Schulweite Muster werden in der Plugin-Administration gelöscht (Module › Ausbildungssprechtag › Muster für Excel-Dateien).
+map_pattern_confirm_delete#:#Möchten Sie dieses Muster wirklich löschen? Einträge behalten ihre gespeicherte Zuordnung.
+map_pattern_deleted#:#Das Muster wurde gelöscht.
+map_pattern_not_found#:#Das Muster wurde nicht gefunden.
+map_pattern_not_own#:#Nur wer das Muster angelegt hat, kann es ändern oder löschen.
+cfg_tab_patterns#:#Muster für Excel-Dateien
+cfg_patterns_info#:#Muster für Excel-Dateien. Passt ein Muster zu den eingelesenen Spalten, übernimmt ein Sprechtag die hier festgelegten Felder (auch „E-Mail (Versand)“) automatisch und rät sie nicht; der Standard hat Vorrang.
+cfg_patterns_none#:#Es gibt noch keine Muster. Lehrkräfte speichern Muster im Eintrag unter „Erweitert › Spalten aus Excel zuordnen“.
+cfg_patterns_owner#:#Erstellt von
+cfg_patterns_set_default#:#Als Standard festlegen
+cfg_patterns_default_set#:#Das Muster ist jetzt der Standard.
+cfg_patterns_confirm_delete#:#Möchten Sie das Muster „%s“ wirklich löschen? Einträge behalten ihre gespeicherte Zuordnung.
+cfg_patterns_deleted#:#Das Muster wurde gelöscht.
+map_option_none#:#– nicht verwenden –
+map_group#:#Ein Brief pro
+map_group_info#:#Alle Zeilen mit demselben Wert in dieser Spalte bekommen einen gemeinsamen Brief, z. B. eine E-Mail-Adresse der Ausbildenden oder ein Betrieb.
+map_no_template#:#Es ist keine Briefvorlage aktiv. Wählen Sie zuerst unter 4. Brief › Vorlage eine Vorlage.
+map_template_empty#:#Die aktive Vorlage enthält keine Platzhalter in eckigen Klammern.
+map_to_template#:#Zu 4. Brief › Vorlage
+tcd_group_info#:#Ein Brief pro Wert der Spalte „%s“.
+tcd_group_missing#:#Es ist noch nicht festgelegt, wer einen Brief bekommt. Wählen Sie unter „Spalten aus Excel zuordnen“ „Ein Brief für jeden“.
+map_columns#:#Spalten aus Excel
+map_columns_info#:#Links die Spalte aus Excel mit den ersten Werten, rechts das Feld im Brief. „nicht verwenden“ = bleibt im Brief leer.
+map_per_trainee#:#(je Azubi)
+map_suggestion#:#Vorschlag – ist vorausgewählt und wird mit „Zuordnung speichern“ übernommen
+map_status_line#:#%1$d von %2$d Brieffeldern zugeordnet
+map_status_missing_list#:#fehlt: %s
+map_status_suggestions#:#Vorschläge (markiert) sind schon vorausgewählt und gelten nach „Zuordnung speichern“
+map_twice#:#Das Feld [%1$s] ist mehreren Spalten zugeordnet; verwendet wird „%2$s“, nicht „%3$s“.
+chk_column#:#Prüfung
+chk_unchecked#:#ungeprüft
+chk_ok#:#OK
+chk_n_errors#:#%d Fehler
+chk_n_warnings#:#%d Hinweise
+chk_check#:#Prüfung prüfen
+chk_done#:#Prüfung geprüft: %d Datei(n).
+chk_show_list#:#Liste der Probleme
+chk_review#:#Probleme lösen
+chk_back_sources#:#Zurück zu den Dateien
+chk_to_list#:#Zur Liste der Probleme
+chk_list_info#:#Tragen Sie Korrekturen direkt ein oder setzen Sie „Dieses Feld ignorieren“. Am Ende einmal „Speichern“; nichts davon hält Briefe oder Konten auf.
+chk_list_save#:#Speichern
+chk_list_save_info#:#Speichert alle Änderungen dieser Seite.
+chk_list_save_info_pages#:#Speichert alle Änderungen dieser Seite. Vor dem Blättern speichern.
+chk_list_saved#:#%d Felder gespeichert.
+chk_list_nothing#:#Keine Änderungen.
+chk_record_done#:#erledigt
+chk_record_open#:#offen
+chk_take_suggestion#:#Vorschlag übernehmen: %s
+chk_ignore_field#:#Dieses Feld ignorieren: bleibt in Briefen und Konten leer (nur bei diesem Datensatz)
+chk_field_open#:#Noch offen.
+chk_field_ignored_all#:#Ignoriert für alle (Liste oben): bleibt in Briefen und Konten leer.
+chk_decided_fixed_value#:#Korrigiert von %1$s am %2$s: %3$s
+chk_records_count#:#%1$d offen · %2$d entschieden
+chk_filter_all#:#Alle
+chk_filter_open#:#Offen
+chk_filter_decided#:#Entschieden
+chk_decided_ignored#:#Ignoriert von %1$s am %2$s.
+chk_open_hint#:#%d Datensätze haben noch offene Hinweise
+chk_open_hint_one#:#1 Datensatz hat noch offene Hinweise
+chk_open_hint_company#:#%d Konten ohne Betrieb: Name wird als Betrieb verwendet
+chk_apply_all#:#Alle Vorschläge übernehmen (%d)
+chk_apply_all_confirm#:#%d Vorschläge werden in die Daten übernommen. Jeden können Sie unter „Bearbeitete Einträge“ einzeln rückgängig machen.
+chk_badge_error#:#muss
+chk_badge_warning#:#Hinweis
+chk_col_field#:#Feld
+chk_filter_none#:#Zu diesem Filter gibt es keine Einträge.
+chk_menu_details#:#Details
+chk_record_unnamed#:#Datensatz ohne Namen
+chk_sent_empty#:#%1$s fehlt
+chk_sent_email#:#%1$s sieht falsch aus: %2$s
+chk_sent_postal_code#:#%1$s hat nicht 5 Ziffern: %2$s
+chk_sent_phone#:#%1$s sieht falsch aus: %2$s
+chk_sent_type#:#%1$s passt nicht in dieses Feld: %2$s
+chk_sent_incomplete#:#%1$s ist unvollständig: %2$s
+chk_sent_spaces#:#%1$s hat überflüssige Leerzeichen: %2$s
+chk_sent_row#:#Der Datensatz ist unvollständig – vermutlich eine Zusatzzeile zum Datensatz darüber
+chk_sent_other#:#%1$s: %2$s
+chk_not_checked#:#Diese Datei wurde noch nicht geprüft. Nutzen Sie „Prüfung prüfen“ in der Liste der Dateien.
+chk_no_findings#:#Keine Probleme gefunden.
+chk_undo_in_list#:#Dieser Eintrag gehört zu einer ignorierten Zeile oder nicht geprüften Spalte. Machen Sie das oben in der Liste „Ignorierte Zeilen“ bzw. „Nicht geprüfte Spalten“ rückgängig.
+chk_col_line#:#Zeile
+chk_col_column#:#Spalte
+chk_col_severity#:#Schwere
+chk_col_state#:#Status
+chk_rec_view#:#Datensatz ansehen
+chk_rec_title#:#Zeile %1$d · %2$d von %3$d
+chk_rec_title_line#:#Zeile %d
+chk_rec_info#:#Der ganze Datensatz mit allen Spalten; Felder mit Problem stehen oben. Korrigieren oder ignorieren Sie sie und blättern Sie zum nächsten.
+chk_rec_info_more#:#Die Reihenfolge ist die der Problemliste, mit deren Filter und Sortierung. Eine Zeile mit mehreren Problemen kommt einmal vor. „Korrigieren“ bzw. die Knöpfe neben dem Feld speichern und bleiben auf dieser Zeile; „Speichern und weiter ›“ speichert Ihre Änderungen und öffnet die nächste Zeile. Unter jeder Spalte steht klein das Brieffeld, dem sie zugeordnet ist. Korrekturen ändern nicht die Datei, nur die Daten für die Briefe.
+chk_rec_prev#:#‹ Vorheriger
+chk_rec_next#:#Nächster ›
+chk_rec_list#:#Zurück zur Liste
+chk_rec_save_next#:#Speichern und weiter ›
+chk_rec_problems#:#Felder mit Problem
+chk_rec_others#:#Alle weiteren Spalten
+chk_suggestion_reason#:#Grund: Bei %1$s im selben Betrieb „%2$s“ ist dieser Wert eingetragen.
+chk_suggestion_reason_more#:#Grund: Bei %1$s und %3$d weiteren im selben Betrieb „%2$s“ ist dieser Wert eingetragen.
+chk_in_file#:#Korrigiert; in der Datei steht %s.
+chk_saved#:#Korrektur gespeichert.
+chk_finding_missing#:#Das Problem wurde nicht gefunden. Vielleicht wurde die Datei inzwischen neu eingelesen.
+chk_empty_value#:#(leer)
+chk_save_version#:#Als neue Version in ILIAS speichern
+chk_download#:#Korrigierte Datei herunterladen
+chk_file_suffix#:#korrigiert
+chk_no_write#:#Sie haben kein Schreibrecht für diese ILIAS-Datei. Laden Sie die korrigierte Datei herunter.
+chk_confirm_version#:#Die ILIAS-Datei „%1$s“ bekommt eine neue Version mit %2$d Korrektur(en). Die bisherige Version bleibt in ILIAS erhalten. Danach wird die Datei neu eingelesen und die Korrekturen werden hier gelöscht, weil die Datei sie enthält.
+chk_version_saved#:#Neue Version %d der Datei gespeichert und neu eingelesen.
+chk_version_failed#:#Die korrigierte Datei konnte nicht erstellt werden.
+src_version#:#Version %d
+chk_ignored_columns#:#Nicht geprüfte Spalten
+chk_ignored_columns_info#:#Diese Spalten haben Sie mit „Dieses Feld generell ignorieren“ von der Prüfung ausgenommen (gilt für den ganzen Eintrag).
+chk_check_again#:#wieder prüfen
+chk_column_checked_again#:#Die Spalte „%s“ wird wieder geprüft.
+chk_ignored_rows#:#Ignorierte Zeilen
+chk_ignored_rows_info#:#Diese Zeilen haben Sie mit „Ganze Zeile ignorieren“ ausgenommen. Sie werden nicht für Briefe verwendet.
+chk_use_row_again#:#wieder verwenden
+chk_row_used_again#:#Der Datensatz „%s“ wird wieder verwendet und geprüft.
+chk_rows_empty#:#%d leere Zeilen übersprungen
+chk_rows_ignored#:#%d Zeilen ignoriert
+chk_auto_count#:#%d Werte automatisch bereinigt
+chk_auto_title#:#Automatisch bereinigte Werte
+chk_auto_info#:#Diese Werte in „%s“ hat das Plugin ohne Rückfrage bereinigt, z. B. Leerzeichen und die Schreibweise von E-Mail-Adressen. Inhalte wie Namen werden nie geändert.
+chk_auto_none#:#Keine Werte automatisch bereinigt.
+chk_auto_before#:#In der Datei
+chk_auto_after#:#Bereinigt
+chk_in_file_auto#:#Automatisch bereinigt; in der Datei steht %s.
+map_reread#:#Einige Zahlen stehen noch im alten Format („12345.000“). In Textdateien (CSV/TXT) bereinigt das Plugin sie nicht automatisch, dort könnte „1.000“ auch tausend heißen. Bitte diese Datei neu einlesen bzw. erneut hochladen.
+map_old_numbers#:#Die Daten enthalten Zahlen im alten Format („12345.000“). Sie werden beim nächsten „Zuordnung speichern“ automatisch bereinigt – ohne neues Einlesen.
+map_save#:#Zuordnung speichern
+map_saved#:#Zuordnung gespeichert:
+map_saved_letters#:#%d Empfänger (Briefe) aktualisiert
+map_saved_hints#:#%d Hinweise der Prüfung
+map_saved_access_updated#:#%d Konten/Codes aktualisiert
+map_saved_access_new#:#%d Konten/Codes neu angelegt
+map_saved_access_used#:#%d schon benutzte Konten/Codes unverändert
+map_saved_access_orphan#:#%d Konten/Codes ohne Brief (nicht gelöscht, siehe Konten)
+map_saved_cleaned#:#%d Zahlen im alten Format bereinigt
+map_confirm_intro#:#Die neue Zuordnung ändert bestehende Zugänge. Login-Namen und Passwörter ändern sich nie, schon benutzte Konten und Codes bleiben unverändert.
+map_confirm_email#:#%d Konten bekommen eine neue E-Mail-Adresse (Passwort-Mails gehen dann dorthin).
+map_confirm_company#:#%d Konten bekommen einen neuen Betriebsnamen (der Login-Name bleibt).
+map_confirm_label#:#%d Codes bekommen eine neue Bezeichnung.
+map_confirm_used#:#%d schon benutzte Konten/Codes haben andere Daten und bleiben unverändert.
+map_confirm_orphan#:#%d Konten/Codes passen zu keinem Brief mehr (z. B. weil „Ein Brief für jeden“ geändert wurde). Sie werden nicht gelöscht; Sie finden sie unter Konten.
+map_confirm_new#:#%d Briefe bekommen neue Konten/Codes.
+map_confirm_change#:#%s → %s
+map_confirm_orphan_item#:#ohne Brief: %s
+map_confirm_more#:#… und %d weitere
+src_file_changed#:#Die ILIAS-Datei „%s“ wurde nach dem letzten Einlesen geändert. Neu einlesen? Bis dahin gelten die alten Daten.
+chk_errors_only#:#Nur Fehler
+chk_with_hints#:#Auch Hinweise anzeigen
+chk_hints_mode#:#Anzeige der Probleme
+bks_tab#:#3. Zugang
+bks_info#:#Damit Ausbildende Termine buchen können, legt das Plugin eine ILIAS-Gruppe und darin eine Buchungsliste mit allen Terminen an. Jeder Brief bekommt danach automatisch seinen Zugang.
+bks_state#:#Zugang einrichten
+bks_group#:#ILIAS-Gruppe des Sprechtags
+bks_pool#:#Buchungsliste (ILIAS: Buchungspool)
+bks_day#:#Termine
+bks_day_value#:#%1$s, %2$s–%3$s Uhr, %4$d Minuten je Termin (%5$d Termine je Team)
+bks_no_date#:#kein Datum
+bks_not_created#:#noch nicht erstellt
+bks_need_date#:#Bitte zuerst unter „1. Termin“ das Datum eintragen.
+bks_need_slots#:#Zeitfenster und Termindauer ergeben keinen Termin (Datum).
+bks_need_teams#:#Bitte zuerst unter „1. Termin“ mindestens ein Team anlegen.
+bks_need_category#:#Bitte eine Kategorie für die Konten wählen.
+bks_no_create#:#Sie dürfen in der gewählten Kategorie für die Konten keine Gruppen anlegen.
+bks_settings#:#Art des Zugangs
+bks_category#:#Kategorie für die Konten
+bks_category_info#:#Die ILIAS-Kategorie, in der die Gruppe des Sprechtags angelegt wird.
+bks_category_fixed#:#Die Gruppe ist schon angelegt; die Kategorie lässt sich nicht mehr ändern. Verschieben können Sie die Gruppe in ILIAS selbst.
+bks_login#:#Startseite nach der Anmeldung
+bks_login_info#:#Wo Ausbildende (Rolle der Betriebe aus Verwaltung › Rollen) nach dem Login landen. Gesetzt über die ILIAS-Startseite pro Rolle beim Erstellen, Aktualisieren und beim Speichern hier. „Buchungsansicht des Plugins“ öffnet diese Schulverwaltung und bei genau einem aktuellen Sprechtag direkt „Termine buchen“; die Rolle bekommt dafür Leserecht auf das Objekt. Hat eine andere Schulverwaltung ebenfalls einen aktuellen Sprechtag, starten die Betriebe auf dem Dashboard.
+bks_group_deleted#:#Die Gruppe des Sprechtags wurde in ILIAS endgültig gelöscht. „Buchungsliste erstellen …“ legt eine neue Gruppe mit Buchungsliste an; die vorhandenen Konten kommen hinein.
+bks_group_restore_failed#:#Die Gruppe konnte nicht wiederhergestellt werden.
+bks_group_restored#:#Die Gruppe ist wiederhergestellt (mit Buchungsliste); alle Konten des Sprechtags sind wieder Mitglied.
+bks_group_restore#:#Gruppe wiederherstellen
+bks_group_in_trash#:#Die Gruppe des Sprechtags liegt im ILIAS-Papierkorb. Stellen Sie sie wieder her; eine zweite Gruppe wird nicht angelegt.
+bks_login_issue_conflict#:#Greift nicht: Auch %s hat einen aktuellen Sprechtag mit dieser Startseite. Die Betriebe starten deshalb auf dem Dashboard.
+bks_login_issue_personal#:#Gilt nicht für %d Konten: Sie haben in ILIAS eine eigene Startseite gewählt.
+bks_login_issue_role#:#Gilt nicht für %d Konten: Sie haben eine weitere Rolle, deren Startseite in ILIAS Vorrang hat.
+bks_login_issue_rule#:#Greift derzeit nicht: Für die Rolle der Betriebe gilt eine andere Startseite (z. B. von einem anderen Sprechtag). „Speichern“ setzt wieder diese.
+bks_login_issue_path#:#Greift derzeit nicht: Die Betriebe dürfen %s nicht lesen; das kann nur die ILIAS-Administration freigeben.
+bks_login_issue_offline#:#Greift derzeit nicht: Das Ziel ist offline, Ausbilder:innen landen nach dem Login in einer Weiterleitungsschleife. „Aktualisieren …“ in „3. Zugang“ stellt es online.
+bks_login_dashboard#:#Dashboard
+bks_preview#:#Vorschau
+bks_preview_info#:#Bitte prüfen: Das wird angelegt bzw. geändert. Erst mit dem Knopf unten passiert etwas.
+bks_plan_group_create#:#Gruppe „%1$s“ für die Buchungsliste automatisch mit anlegen (geschlossen, ohne Selbstanmeldung, online) in „%2$s“
+bks_plan_group_keep#:#Gruppe ist vorhanden
+bks_plan_pool_create#:#Buchungsliste ohne Zeitplan in der Gruppe anlegen (Liste mit „Buchen“ pro Termin)
+bks_plan_pool_keep#:#Buchungsliste ist vorhanden
+bks_plan_admins#:#Lehrkräfte als Gruppenadministratoren: %s
+bks_plan_login#:#Nach dem Login: %s
+bks_create#:#Jetzt erstellen
+bks_update#:#Aktualisieren
+bks_created#:#Buchung erstellt: %1$d Objekte angelegt, %2$d aktualisiert, %3$d mit Buchungen unverändert, %4$d entfernt.
+bks_updated#:#Buchung aktualisiert: %1$d Objekte angelegt, %2$d aktualisiert, %3$d mit Buchungen unverändert, %4$d entfernt.
+bks_failed#:#Die Buchung konnte nicht eingerichtet werden:
+bks_group_title#:#Ausbildersprechtag %s
+bks_team_not_created#:#noch nicht eingerichtet (3. Zugang)
+bks_codes#:#Registrierungscodes
+bks_codes_info#:#Die Codes entstehen automatisch, einer pro Brief, sobald Gruppe und Buchungsliste erstellt sind. Wer sich mit seinem Code registriert, ist sofort Mitglied der Gruppe.
+bks_codes_reg_off#:#In ILIAS ist die Registrierung mit Code nicht eingeschaltet (Administration › Benutzerverwaltung › Registrierung). Ohne sie können die Codes nicht benutzt werden.
+bks_codes_no_role#:#In der Plugin-Verwaltung (Allgemein › Rollen) ist keine Rolle für die Betriebe gewählt.
+bks_codes_count#:#%1$d Briefe, %2$d mit Code.
+bks_codes_created#:#%d neue Registrierungscodes erzeugt.
+bks_codes_recipient#:#Empfänger
+bks_codes_code#:#Code
+bks_codes_used#:#Benutzt
+bks_codes_not_in_data#:#nicht mehr in den Daten
+bks_print_no_code#:#Drucken gesperrt: Die Vorlage nutzt [Registrierungscode], aber %d Briefe haben noch keinen Code. Erst Gruppe und Buchungsliste erstellen (3. Zugang); danach bekommt jeder Brief seinen Code automatisch. Ist die Gruppe schon da, fehlt in der Verwaltung die Rolle der Betriebe.
+cfg_companies_login#:#Standard: Nach dem Login
+cfg_companies_login_info#:#Vorbelegung für neue Sprechtage. Gesetzt wird die Startseite erst in „3. Zugang“ des Sprechtags.
+tp_access_days#:#Zugang endet nach dem Sprechtag
+tp_access_days_info#:#Konten, die sich mit einem Code registrieren, sind bis so viele Tage nach dem Sprechtag gültig (Befristung in der ILIAS-Benutzerverwaltung). Gilt für neu erzeugte Codes. Die Seite nennt diese Frist.
+acc_pw_format#:#Startpasswort
+acc_pw_format_info#:#Wie das Startpasswort in Briefen und in der Erinnerungsmail aussieht.
+acc_pw_format_digits#:#Nur Ziffern (z. B. 482916)
+acc_pw_format_mixed#:#Buchstaben und Ziffern (z. B. Kx7mP2qR)
+acc_pw_length#:#Länge des Startpassworts
+acc_pw_length_info#:#Zahl der Zeichen, %1$d bis %2$d.
+acc_pw_rules_ok#:#Passt zu den Passwortregeln von ILIAS.
+acc_pw_rules_not_ok#:#Passt NICHT zu den Passwortregeln von ILIAS (Administration › Benutzerverwaltung › Passwort); dann wird ein Passwort nach diesen Regeln erzeugt.
+tp_warn_registration#:#Die Registrierung mit Code ist in ILIAS ausgeschaltet (Administration › Benutzerverwaltung › Registrierung).
+tp_warn_role#:#Für diese Zielgruppe ist keine Rolle gewählt (Allgemein › Rollen). Die Seite wird dann nur für Gäste (Anonymous) freigegeben.
+bks_codes_until#:#Konten aus neuen Codes gelten bis %s (Frist unter Administration › Konten & Zugang).
+bks_state_info_new#:#Noch ist nichts angelegt. Der Knopf zeigt zuerst eine Vorschau; erst „Jetzt erstellen“ legt Gruppe und Buchungsliste an.
+bks_state_info_created#:#Gruppe und Buchungsliste sind angelegt. Nach Änderungen an Teams, Datum oder Uhrzeit „Aktualisieren …“ klicken (mit Vorschau).
+bks_create_button#:#Buchungsliste erstellen …
+bks_update_button#:#Aktualisieren …
+bks_open_group#:#Gruppe öffnen
+bks_open_pool#:#Buchungsliste öffnen
+bks_blocked#:#Noch nicht möglich:
+bks_to_date#:#Zum Termin
+bks_to_teams#:#Zu den Teams
+bks_to_settings#:#Zu den Feineinstellungen
+ph_codes_info#:#[Registrierungscode]: der persönliche Einmal-Code des Briefs, einer pro Betrieb (Wert von „Ein Brief für jeden“). Er entsteht automatisch, sobald unter „3. Zugang“ Gruppe und Buchungsliste erstellt sind. [Registrierungslink] und [LoginAdresse]: im Brief die kurze ILIAS-Adresse aus der Plugin-Administration (z. B. ilias.schule.de); dort klickt man auf „Registrieren“ bzw. meldet sich an. In Mails ist [LoginAdresse] ein Link direkt zu „Termine buchen“ ([Login-Adresse] und [Ausbilder-Seite] funktionieren weiterhin).
+bks_plan_codes#:#%d neue Registrierungscodes (einer pro Brief ohne Code)
+acc_mode#:#Zugang für Ausbilder:innen
+acc_mode_info#:#Wie Ausbilder:innen in ILIAS kommen; das steht im Brief. Beim Wechsel bleiben vorhandene Konten und Codes erhalten.
+acc_mode_accounts#:#Zugangsdaten im Brief (Benutzername + Passwort)
+acc_mode_accounts_info#:#Das Plugin legt für jeden Brief ein lokales ILIAS-Konto an (Rolle der Betriebe, Mitglied der Gruppe, befristet). Im Brief stehen [Benutzername] und [Startpasswort]. Beim ersten Login muss das Passwort geändert werden.
+acc_mode_code#:#Code im Brief (Betrieb registriert sich selbst)
+acc_mode_code_info#:#Jeder Brief bekommt einen Registrierungscode. Ausbilder:innen registrieren sich damit selbst und wählen Benutzername und Passwort.
+acc_panel#:#Zugänge
+acc_info#:#Die Konten entstehen automatisch, eines pro Brief, sobald Gruppe und Buchungsliste erstellt sind. Das Startpasswort wird erst beim Drucken gesetzt.
+acc_count#:#%1$d Briefe, %2$d mit Konto.
+acc_plan_accounts#:#%d neue Konten (eines pro Brief ohne Konto)
+acc_created#:#%d neue Konten angelegt.
+acc_table#:#Konten dieses Sprechtags
+acc_table_info#:#Nur Konten, die das Plugin für diesen Sprechtag angelegt oder per Code übernommen hat. Mit dem Eintrag werden die Konten gelöscht.
+acc_company#:#Betrieb
+acc_login#:#Benutzername
+acc_name#:#Name
+acc_email#:#E-Mail
+acc_last_login#:#Letzter Login
+acc_never#:#noch nie angemeldet
+acc_bookings#:#Gebuchte Termine
+acc_mail#:#Nachricht senden
+acc_reprint#:#Brief erneut drucken
+acc_delete#:#Löschen
+lock_title#:#Briefe versendet?
+lock_info#:#Danach können Daten, Zugänge und Briefe nicht mehr geändert werden, auch nicht von dir. Termine und Erinnerungsmail bleiben möglich.
+lock_button#:#Briefe sind versendet – sperren …
+lock_confirm#:#Wirklich sperren? Das kann nicht rückgängig gemacht werden. Für Änderungen muss ein neues Objekt angelegt werden (Kopieren).
+lock_run#:#Sperren
+lock_done#:#Gesperrt: Die Briefe sind versendet.
+lock_box#:#Gesperrt seit %s: Die Briefe sind versendet. Daten, Zugänge und Briefe können nicht mehr geändert werden; für Änderungen ein neues Objekt anlegen (Kopieren).
+lock_blocked#:#Nicht möglich: Die Briefe sind versendet, der Sprechtag ist gesperrt.
+acc_delete_confirm#:#Diese Konten endgültig löschen? Ihre Buchungen werden mit gelöscht.
+acc_deleted#:#%d Konten gelöscht.
+acc_none_selected#:#Bitte mindestens ein Konto wählen.
+acc_pw_preview#:#(wird beim Drucken erzeugt)
+acc_pw_used#:#(bereits angemeldet)
+acc_print_no_account#:#%d Briefe haben noch kein Konto. Erst Gruppe und Buchungsliste erstellen (3. Zugang).
+acc_print_warning#:#Drucken setzt für jedes noch nie benutzte Konto ein neues Startpasswort; ältere Ausdrucke gelten dann nicht mehr. Einzelne Briefe drucken Sie unter 3. Zugang neu.
+acc_admin_info#:#Alle Konten, die das Plugin angelegt oder per Registrierungscode übernommen hat. Andere ILIAS-Konten erscheinen hier nie. Datenschutz: Konten nach dem Sprechtag löschen.
+acc_admin_none#:#Keine Konten gefunden.
+acc_filter#:#Anzeige
+acc_filter_all#:#Alle
+acc_filter_never#:#Noch nie angemeldet
+acc_filter_expired#:#Abgelaufen
+acc_filter_all_entries#:#Alle Objekte und Einträge
+acc_entry#:#Objekt › Eintrag
+acc_created_on#:#Angelegt am
+acc_until#:#Gültig bis
+acc_unlimited#:#unbefristet
+acc_expired#:#abgelaufen
+acc_profile_done#:#Profil ausgefüllt
+acc_origin_code#:#per Code
+cfg_tab_accounts#:#Lokale Konten
+del_summary_info#:#Mit dem Eintrag wird auch gelöscht:
+del_group#:#Gruppe „%s“ (endgültig, mit Buchungen)
+del_pool#:#Buchungsliste „%s“ (endgültig, mit Buchungen)
+del_accounts#:#Konten: %1$d vorgegeben, %2$d per Code registriert (endgültig)
+del_bookings#:#Gebuchte Termine: %d
+ph_accounts_info#:#[Benutzername] und [Startpasswort]: Zugangsdaten des Kontos zum Brief (Modus „Zugangsdaten im Brief“). Das Startpasswort wird erst beim Drucken gesetzt; für schon benutzte Konten steht dort „(bereits angemeldet)“.
+view_book_title#:#Termine buchen
+view_book_info#:#Zeilen sind Uhrzeiten, Spalten sind Teams (mit Raum und Lehrkräften). Klicken Sie bei einem freien Termin auf „Buchen“ und bestätigen Sie kurz. „belegt“ heißt: schon vergeben. Ihre Termine stehen oben unter „Ihre Termine“.
+view_book_no_access#:#Sie dürfen in dieser Buchungsliste nicht buchen. Bitte wenden Sie sich an die Schule.
+view_book_limit#:#Sie haben die höchste Zahl an Terminen erreicht, die die Buchungsliste pro Person erlaubt. Stornieren Sie einen Termin, um einen anderen zu buchen.
+view_book_full#:#Keine freien Termine mehr.
+view_book_free_count#:#%d freie Termine
+view_book_confirm#:#%1$s bei %2$s, Raum %3$s buchen?
+view_book_do#:#Buchen
+view_book_result_ok#:#Der Termin ist gebucht.
+view_book_result_no_access#:#Buchen ist hier nicht möglich.
+view_book_result_not_free#:#Dieser Termin ist nicht mehr frei. Bitte wählen Sie eine andere Uhrzeit.
+view_book_result_limit#:#Sie haben schon die höchste erlaubte Zahl an Terminen gebucht.
+view_book_result_too_late#:#Für diesen Termin ist die Buchungsfrist vorbei.
+view_cancel#:#Stornieren
+view_cancel_confirm#:#Diesen Termin stornieren? Er ist danach für andere frei.
+view_cancel_result_ok#:#Der Termin ist storniert.
+view_cancel_result_no_access#:#Dieser Termin kann hier nicht storniert werden.
+view_cancel_result_too_late#:#Der Termin hat schon begonnen und kann nicht mehr storniert werden.
+bks_login_view#:#Buchungsansicht des Plugins (Empfohlen)
+bks_create_pool_button#:#Buchungsliste erstellen …
+acc_deleted_mail_subject#:#Ihr Zugang wurde gelöscht
+acc_deleted_mail_body#:#Guten Tag, Ihr Zugang „%s“ für den Ausbildersprechtag wurde gelöscht. Eine Anmeldung ist nicht mehr möglich. Für einen neuen Sprechtag erhalten Sie neue Zugangsdaten.
+bks_delete_button#:#Buchungsliste löschen …
+bks_delete_title#:#Buchungsliste löschen
+bks_delete_info#:#Die Buchungsliste wird endgültig gelöscht, mit allen Buchungen. Gruppe, Konten, Codes und Briefe bleiben. Danach erstellt „Buchungsliste erstellen …“ eine neue Buchungsliste aus den aktuellen Teams und Zeiten.
+bks_delete_bookings#:#Gebuchte Termine
+bks_delete_no_bookings#:#Keine Buchungen.
+bks_delete_count#:#%d gebuchte Termine:
+bks_delete_notify#:#Betroffene per ILIAS-Mail informieren
+bks_delete_notify_info#:#Jede betroffene Person bekommt eine Mail von Ihnen mit ihrem alten Termin und dem Hinweis, neu zu buchen.
+bks_delete_do#:#Löschen
+bks_delete_warning#:#Achtung: Es gibt Buchungen. Sie gehen mit der Buchungsliste verloren und müssen neu gebucht werden.
+bks_delete_done#:#Die Buchungsliste ist gelöscht. Erstellen Sie jetzt eine neue.
+bks_delete_mails#:#%d Mails verschickt.
+bks_delete_mail_subject#:#%s: Ihr Termin muss neu gebucht werden
+bks_delete_mail_body#:#Guten Tag, die Terminbuchung für „%1$s“ wurde gelöscht und wird neu angelegt. Ihr bisheriger Termin gilt nicht mehr:%2$sBitte melden Sie sich wieder an und buchen Sie einen neuen Termin. Ihr Zugang bleibt gleich.
+bks_max_bookings#:#Max. Buchungen pro Ausbilder:in
+bks_max_bookings_info#:#So viele Termine darf eine Person in der Buchungsliste insgesamt buchen (ILIAS-Einstellung „Max. Buchungen pro Benutzer“ der Buchungsliste). Wird beim Erstellen und Aktualisieren in die Buchungsliste geschrieben. Standard: 3.
+bks_pool_has_schedule#:#Diese Buchungsliste hat noch einen Zeitplan. Bitte löschen und neu erstellen.
+bks_plan_limit#:#Max. Buchungen pro Ausbilder:in: %d
+bks_plan_slots_create#:#%d Termine anlegen (ein Buchungsobjekt pro Team und Uhrzeit)
+bks_plan_slots_update#:#%d Termine ohne Buchung: Texte aktualisieren
+bks_plan_slots_keep#:#%d Termine mit Buchung: Buchung bleibt, nur Titel, Beschreibung und Spalten werden aktualisiert
+bks_plan_slots_remove#:#%d Termine ohne Buchung entfernen (Team oder Uhrzeit gibt es nicht mehr)
+bks_plan_slots_orphan#:#„%s“ passt nicht mehr, hat aber eine Buchung: bleibt bestehen
+mail_salutation#:#Guten Tag
+tcd_notify#:#Benachrichtigungen
+tcd_notify_info#:#ILIAS-Mails rund um die Buchung. Sie kommen als Systemnachricht ins ILIAS-Postfach und werden je nach Mail-Einstellung der Person auch per E-Mail weitergeleitet. Buchungen in „Termine buchen“ werden sofort bestätigt, Buchungen in der Buchungsliste vom Cron-Job „Buchungs-Mails“ (alle 10 Minuten).
+tcd_notify_book#:#Buchungsbestätigung
+tcd_notify_book_info#:#Ausbilder:in bekommt nach dem Buchen eine Mail mit Datum, Uhrzeit, Team, Lehrkräften und Raum.
+tcd_notify_cancel#:#Stornobestätigung
+tcd_notify_cancel_info#:#Ausbilder:in bekommt nach dem Stornieren eine Mail.
+tcd_notify_copy#:#Kopie an die Lehrkräfte
+tcd_notify_copy_info#:#Die Lehrkräfte des Teams bekommen Buchungs- und Stornobestätigung in Kopie (nicht die Erinnerung).
+tcd_notify_owner#:#Kopie an den Ersteller
+tcd_notify_owner_info#:#Wer dieses Objekt angelegt hat (Besitzer), bekommt Buchungs- und Stornobestätigungen in Kopie ins ILIAS-Postfach.
+tcd_notify_remind#:#Terminerinnerung vor dem Sprechtag
+tcd_notify_remind_info#:#Eine Mail pro Ausbilder:in mit allen eigenen Terminen, so viele Tage vorher wie oben unter „Erinnerung“ eingestellt (0 = keine), ab 8 Uhr, nur einmal.
+tcd_mail_confirmation#:#Buchungsbestätigung
+tcd_mail_confirmation_info#:#Geht nach jeder Buchung an die Ausbilderin oder den Ausbilder (Kopie an die Lehrkräfte, wenn eingeschaltet).
+tcd_mail_cancellation#:#Stornobestätigung
+tcd_mail_cancellation_info#:#Geht nach jeder Stornierung an die Ausbilderin oder den Ausbilder (Kopie an die Lehrkräfte, wenn eingeschaltet).
+tcd_mail_booking_placeholders#:#In Buchungsbestätigung, Stornobestätigung und Terminerinnerung:
+tcd_mail_default_confirmation_subject#:#Termin gebucht: Ausbildungssprechtag am [Datum], [Uhrzeit]
+tcd_mail_default_confirmation_body#:#Guten Tag,\n\nIhr Termin beim Ausbildungssprechtag ist gebucht:\n\nDatum: [Datum]\nUhrzeit: [Uhrzeit]\nTeam: [Team]\nLehrkräfte: [Lehrkräfte]\nRaum: [Raum]\nBetrieb: [Betrieb]\n\nAbsagen können Sie nach dem Login unter „Termine buchen“: [Link]\n\nFragen? [Antwortadresse]\n\nMit freundlichen Grüßen
+tcd_mail_default_cancellation_subject#:#Termin storniert: Ausbildungssprechtag am [Datum], [Uhrzeit]
+tcd_mail_default_cancellation_body#:#Guten Tag,\n\nIhr Termin beim Ausbildungssprechtag wurde storniert:\n\nDatum: [Datum]\nUhrzeit: [Uhrzeit]\nTeam: [Team]\nLehrkräfte: [Lehrkräfte]\nRaum: [Raum]\nBetrieb: [Betrieb]\n\nEinen neuen Termin buchen Sie nach dem Login unter „Termine buchen“: [Link]\n\nFragen? [Antwortadresse]\n\nMit freundlichen Grüßen
+cron_booking_mails#:#Schulverwaltung: Buchungs-Mails
+cron_booking_mails_info#:#Alle 10 Minuten: bestätigt Buchungen und Stornierungen aus der Buchungsliste und verschickt die Erinnerung vor dem Sprechtag (einmal pro Ausbilder:in).
+bks_columns#:#Spalten Team und Raum
+bks_columns_done#:#Team und Raum stehen als Spalten in der Buchungsliste (in der Liste über „Spalten“ einblenden).
+bks_columns_failed#:#Die Spalten Team und Raum konnten nicht eingerichtet werden; der Raum steht deshalb im Titel.
+bks_columns_record#:#Sprechtag
+bks_columns_record_info#:#Team und Raum der Termine, vom Plugin Schulverwaltung gepflegt. Bitte nicht von Hand ändern, „Aktualisieren“ überschreibt die Werte.
+bks_columns_team#:#Team
+bks_columns_team_info#:#Team der Lehrkräfte, wie unter „1. Termin“.
+bks_columns_room#:#Raum
+bks_columns_room_info#:#Raum des Teams, wie unter „1. Termin“.
+bks_danger_zone#:#Gefahrenbereich
+bks_danger_zone_info#:#Löschen entfernt die Buchungsliste mit allen Terminen und Buchungen endgültig; Gruppe, Zugänge und Codes bleiben. Danach kann eine neue Buchungsliste erstellt werden.
+bks_delete_confirm#:#Ich möchte die Buchungsliste wirklich löschen
+bks_delete_confirm_info#:#Ohne dieses Häkchen wird nichts gelöscht.
+bks_delete_confirm_missing#:#Bitte bestätigen Sie mit dem Häkchen, dass Sie die Buchungsliste wirklich löschen möchten.
+bks_columns_on_short#:#eingerichtet (in die Buchungsliste-Liste über „Spalten“ einblenden)
+bks_columns_off_short#:#noch nicht eingerichtet (Raum steht im Titel)
+bks_delete_label#:#Löschen
+bks_delete_see_danger#:#siehe Gefahrenbereich unten
+map_fixed_email#:#E-Mail (Versand)
+map_fixed_group#:#Für den Versand (nicht im Brief)
+map_fixed_email_also#:#– füllt auch das E-Mail-Feld im Brief
+map_email_ok#:#E-Mail für Versand: zugeordnet (Spalte „%s“).
+map_email_suggested#:#E-Mail für Versand: Vorschlag Spalte „%s“ – ist vorausgewählt, bitte „Zuordnung speichern“.
+map_email_missing#:#E-Mail für Versand: fehlt. Ohne sie bekommen die Zugänge keine E-Mail-Adresse und es gehen keine Mails per E-Mail an die Ausbildenden. Wählen Sie bei der Spalte mit den Adressen „E-Mail (Versand)“.
+bks_plan_online#:#Gruppe, Buchungsliste, der Link „Termine buchen“ bzw. diese Schulverwaltung sind offline und werden online gestellt (sonst sehen die Ausbilder:innen „Kein Zugriff gewährt“, den Link nicht oder landen nach dem Login in einer Weiterleitungsschleife).
+acc_plan_rename#:#%1$d noch nie benutzte Zugänge bekommen einen kurzen Login-Namen (alt → neu): %2$s. Die Briefe mit diesen Zugängen müssen danach neu gedruckt werden.
+acc_renamed#:#%d Zugänge umbenannt: Briefe bitte neu drucken.
+tp_login_prefix#:#Präfix der Login-Namen
+tp_login_prefix_info#:#Steht vor dem Login-Namen der vorab angelegten Zugänge, z. B. „az“ → „azaldi01“ (ohne Bindestriche, leicht zu merken und einzugeben). Höchstens 5 Zeichen (a–z, 0–9), leer = ohne Präfix. Gilt für neue Zugänge und für noch nie benutzte beim nächsten „Aktualisieren …“.
+bks_desc_room#:#Raum %s
+view_book_modal#:#Termin buchen
+view_book_success#:#Gebucht: %s. Der Termin steht oben unter „Ihre Termine“.
+view_cancel_success#:#Storniert: %s. Die Zeit ist jetzt für andere frei.
+view_book_own_time#:#„Buchen“ ausgegraut: Zu dieser Uhrzeit haben Sie schon einen Termin bei einem anderen Team.
+view_overview#:#Übersicht
+view_overview_info#:#Alle Termine pro Team nach Uhrzeit, mit Ausbilder:in, Betrieb und Azubis (aus den Daten der Schule). Nur für Lehrkräfte der Teams, Gruppen-Administrator:innen und Verwaltende sichtbar. Ausbilder:innen sehen die Buchungsliste nicht, sie buchen im Reiter „Termine buchen“.
+view_overview_free#:#frei
+view_overview_count#:#%1$d von %2$d gebucht
+view_overview_no_pool#:#Die Buchungsliste ist noch nicht eingerichtet (Verwalten › 3. Zugang).
+bks_link_title#:#Termine buchen
+bks_link_desc#:#Hier buchen Sie Ihre Gesprächstermine am Sprechtag.
+bks_plan_link_create#:#In der Gruppe wird der Link „Termine buchen“ zur Buchungsansicht angelegt.
+bks_plan_link_keep#:#Der Link „Termine buchen“ in der Gruppe ist vorhanden.
+bks_plan_pool_hidden#:#Die Buchungsliste wird für Ausbilder:innen unsichtbar (Mitglieder-Rolle der Gruppe und Rolle der Betriebe ohne Rechte). Sie buchen nur in der Buchungsansicht. Lehrkräfte (Gruppen-Administrator:innen) sehen die Buchungsliste weiter.
+preview_start#:#Ausbilder-Ansicht
+preview_active#:#Vorschau – so sehen es Ausbilder:innen. Ohne „Verwalten“ und ohne Übersicht. Buchungen gelten nur zum Testen in Ihrer Sitzung (bis zum Abmelden): Sie werden angezeigt und zählen für die Höchstzahl, aber nichts wird in der Buchungsliste gespeichert und keine Mail verschickt. Ob die Buchungsliste wirklich unsichtbar ist, testen Sie mit einem Test-Zugang.
+preview_end#:#Ausbilder-Ansicht beenden
+preview_not_booked#:#Ausbilder-Ansicht: %s gebucht – nur zum Testen in dieser Sitzung, nicht in der Buchungsliste gespeichert, keine Mail.
+preview_not_cancelled#:#Ausbilder-Ansicht: %s storniert – nur in dieser Sitzung.
+view_col_time#:#Uhrzeit
+view_cell_booked#:#✓ Ihr Termin
+view_cell_taken#:#belegt
+view_cell_free#:#frei
+view_remaining#:#Noch %1$d von %2$d Terminen möglich.
+view_book_info_list#:#Pro Uhrzeit ein Block mit allen freien Teams. Tippen Sie auf ein Team und bestätigen Sie kurz. Vergebene Termine werden nicht angezeigt. Ihre Termine stehen oben unter „Ihre Termine“.
+view_book_table#:#Terminplan
+view_list_full#:#Zu dieser Uhrzeit ist alles belegt.
+view_filter_all#:#Alle
+view_filter_info#:#Teams auswählen: Tippen Sie ein oder mehrere Teams an, um nur deren Termine zu sehen. „Alle“ zeigt wieder alle Teams.
+view_layout#:#Darstellung
+view_layout_list#:#Liste
+view_layout_table#:#Tabelle
+view_book_aria#:#%1$s, %2$s buchen
+view_book_conflict#:#Sie haben um diese Uhrzeit schon einen Termin (%s).
+view_hint_mail_title#:#Per Mail:
+view_hint_mail_both#:#Nach jeder Buchung und Stornierung bekommen Sie sofort eine Bestätigung.
+view_hint_mail_book#:#Nach jeder Buchung bekommen Sie sofort eine Bestätigung.
+view_hint_mail_cancel#:#Nach jeder Stornierung bekommen Sie sofort eine Bestätigung.
+view_hint_remind_one#:#1 Tag vor dem Sprechtag kommt eine Erinnerung mit allen Ihren Terminen.
+view_hint_remind#:#%d Tage vor dem Sprechtag kommt eine Erinnerung mit allen Ihren Terminen.
+view_hint_mailbox#:#Die Mails kommen in Ihr ILIAS-Postfach und je nach Einstellung auch an Ihre E-Mail-Adresse.
+view_hint_change_title#:#Ändern oder stornieren:
+view_hint_change#:#über den Link in jeder Mail. Nach dem Login sind Sie wieder hier; stornieren geht bis zum Beginn des Termins.
+view_hint_no_mail#:#Ihre Termine sehen und stornieren Sie jederzeit hier nach dem Login, bis zum Beginn des Termins.
+staff_teacher_info#:#Übersicht für Lehrkräfte: die Termine Ihres Teams bzw. Ihrer Teams mit Betrieb, Ausbilder:in, Kontakt, Notiz und Azubis (aus den Daten der Schule). Gebucht wird nur von den Ausbilder:innen.
+staff_my_appointments#:#Meine Termine (Lehrkraft)
+staff_trainer#:#Ausbilder:in
+staff_contact#:#Kontakt
+staff_note#:#Notiz
+staff_booked#:#Gebucht
+staff_manager_info#:#Kennzahlen, Betriebe ohne Termin und der Terminplan aller Teams. Ein Klick auf einen Betrieb zeigt die Details.
+staff_export_excel#:#Excel-Export
+staff_export_csv#:#CSV-Export
+staff_print#:#Türschilder drucken
+staff_fig_booked#:#Gebuchte Termine
+staff_fig_companies#:#Betriebe mit Termin
+staff_fig_without#:#Betriebe ohne Termin
+staff_fig_missing#:#Briefe mit fehlenden Daten
+staff_missing_title#:#Fehlende Daten für die Briefe (%d offen)
+staff_missing_info_more#:#Gezählt werden nur Felder der aktiven Briefvorlage mit zugeordneter Spalte sowie die unten gewählten weiteren Spalten. Fehlt ein Feld des Briefs selbst (z. B. Ansprechpartner), steht es bei jedem Azubi dieses Betriebs. Korrigieren können Sie in Schritt 2 › Offene Probleme › Datensatz ansehen; hat ein anderer Azubi desselben Betriebs den Wert, wird er dort vorgeschlagen. Die Druckansicht hat eine leere Spalte „Korrektur“ für das Sekretariat; im Druckdialog „Als PDF speichern“ wählen.
+staff_missing_print#:#Druckansicht (PDF)
+staff_missing_print_title#:#Fehlende Daten – %s
+staff_missing_table#:#Fehlende Daten je Azubi
+staff_missing_class#:#Klasse
+staff_missing_last#:#Nachname
+staff_missing_first#:#Vorname
+staff_missing_open#:#Fehlt
+staff_missing_done#:#Eingetragen
+staff_missing_fix#:#Korrektur
+staff_missing_none#:#Zurzeit fehlt nichts.
+staff_missing_share#:#%1$s (%2$d %% gefüllt)
+staff_missing_extra#:#Weitere Spalten prüfen
+staff_missing_extra_info#:#Spalten, die bei den meisten Azubis gefüllt sind, aber bei einigen fehlen. Gewählte Spalten kommen in diese Liste und in die Plausibilitätsprüfung.
+staff_missing_extra_save#:#Spalten übernehmen
+staff_missing_extra_saved#:#Die weiteren Spalten werden jetzt mitgeprüft.
+staff_missing_info#:#Diese Azubis haben Lücken in Feldern, die ihr Brief braucht. Was inzwischen eingetragen wurde, bleibt mit dem neuen Wert stehen.
+staff_fig_per_team#:#Pro Team
+staff_without_title#:#Betriebe ohne Termin (%d) – laut Datenliste, mit Mail-Link
+staff_grid#:#Terminplan aller Teams
+staff_grid_info#:#Zeilen sind Uhrzeiten, Spalten sind Teams. In jeder gebuchten Zelle steht der Betrieb; ein Klick zeigt Ausbilder:in, Kontakt, Azubis und Notiz.
+staff_print_hint#:#Druckansicht: zwei Türschilder pro DIN-A4-Seite, dazwischen eine gestrichelte Schnittlinie. Drucken mit Strg+P; dieser Hinweis wird nicht mitgedruckt.
+cfg_group_general#:#Allgemein
+cfg_group_access#:#Konten & Zugang
+cfg_group_privacy#:#Datenschutz
+cfg_group_modules#:#Module
+cfg_tab_registration#:#Registrierung/Codes
+cfg_tab_cron#:#Cron
+cfg_tab_trainerdefaults#:#Standardwerte
+cfg_tab_trainermails#:#Mails
+cfg_intro_roles#:#Ordnen Sie jeder Benutzergruppe (Lehrkräfte, Verwaltung, Betriebe, Eltern …) ihre globalen ILIAS-Rollen zu. Alle anderen Einstellungen bauen darauf auf.
+cfg_intro_registration#:#Was die Zugangsart „Registrierung mit Code“ von ILIAS braucht. Die Codes selbst entstehen pro Sprechtag unter „3. Zugang“; hier gibt es nichts einzustellen, nur den Stand zu prüfen.
+cfg_intro_privacy#:#Hochgeladene Dateien (Klassenlisten) werden eine einstellbare Zahl von Tagen nach dem Termin automatisch gelöscht. Darunter sehen Sie, welche Einträge fällig sind.
+cfg_intro_cron#:#Stand der Cron-Jobs des Plugins. Ein- und ausgeschaltet werden sie unter Administration › Systemeinstellungen und Wartung › Cron-Jobs.
+cfg_intro_trainerdefaults#:#Vorbelegungen für neue Ausbildersprechtage. Jeder Sprechtag kann sie unter „3. Zugang“ ändern.
+cfg_intro_trainermails#:#Die Texte und Schalter der Buchungs-Mails stellen Sie pro Sprechtag ein (Erweitert › Mails). Hier sehen Sie nur den installationsweiten Teil: den Cron-Job für Erinnerungen und für Buchungen aus der Buchungsliste.
+cfg_cron_inactive#:#Dieser Cron-Job ist nicht aktiv. Bitte aktivieren Sie ihn unter Administration › Systemeinstellungen und Wartung › Cron-Jobs.
+cfg_reg_codes#:#ILIAS-Registrierung mit Codes aktiv
+cfg_reg_role#:#Rolle der Betriebe zugeordnet
+acc_settings_title#:#Einstellungen der vorab angelegten Konten
+acc_list_title#:#Alle Konten des Plugins
+acc_origin_found#:#gefunden
+acc_refresh#:#Aus Datenbank aktualisieren
+acc_refresh_info#:#Holt die Betriebsnamen neu aus den aktuellen Daten, entfernt Einträge ohne Konto und sucht Konten ohne Zuordnung.
+acc_refresh_info_more#:#Der Betrieb jedes Kontos wird aus den aktuell eingelesenen Daten seines Sprechtags übernommen (gleicher Schlüssel wie beim Anlegen); das Profil des ILIAS-Kontos bleibt unverändert. Einträge, deren ILIAS-Konto, Sprechtag oder Schulverwaltung es nicht mehr gibt, verschwinden aus der Liste. Konten mit der Betriebsrolle und einem Anmeldenamen nach dem Schema des Plugins, die in keiner Liste stehen, werden nur vorgeschlagen; Sie übernehmen sie selbst.
+acc_refresh_done#:#%1$d Namen aktualisiert, %2$d Einträge entfernt, %3$d Konten gefunden.
+acc_found#:#Gefundene Konten ohne Zuordnung
+acc_found_info#:#Diese Konten haben die Betriebsrolle und einen Anmeldenamen nach dem Schema des Plugins, stehen aber in keiner Liste. Markieren und „Übernehmen“ wählen.
+acc_found_take#:#Übernehmen
+acc_found_taken#:#%d Konten übernommen.
+cfg_modules_version#:#Version %s
+cfg_modules_name#:#Name
+cfg_modules_description#:#Beschreibung
+cfg_modules_version_col#:#Version
+cfg_modules_status#:#Status
+cfg_modules_active#:#aktiv
+cfg_modules_inactive#:#inaktiv
+cfg_modules_configure#:#Konfigurieren
+cfg_modules_activate#:#Aktivieren
+cfg_modules_deactivate#:#Deaktivieren
+cfg_modules_configure_inactive#:#Das Modul ist inaktiv. Aktivieren Sie es zuerst, um es zu konfigurieren.
+
+ltr_fields#:#Seriendruckfelder
+ltr_fields_howto#:#Laden Sie die Feldliste herunter und verbinden Sie sie einmal in Word als Datei (Sendungen › Empfänger auswählen › Vorhandene Liste verwenden). Danach bietet „Seriendruckfeld einfügen“ alle Felder an.
+ltr_field_list#:#Feldliste für Word (.xlsx)
+ltr_field_list_file#:#Feldliste_Seriendruck
+ltr_fields_of#:#Felder der aktiven Vorlage „%s“ und woher sie gefüllt werden:
+ltr_origin_data#:#aus den Daten (Spalte „%s“)
+ltr_origin_auto#:#automatisch
+ltr_origin_auto_accounts#:#automatisch – bleibt hier leer: nur im Modus „Zugangsdaten im Brief“
+ltr_origin_auto_codes#:#automatisch – bleibt hier leer: nur im Modus mit Registrierungscode
+ltr_origin_auto_old#:#automatisch – alter Name, bitte durch «%s» ersetzen
+ltr_origin_suggested#:#unbekannt – Vorschlag: Spalte „%s“ (unter Erweitert › Spalten aus Excel zuordnen speichern)
+ltr_origin_unknown#:#unbekannt – bleibt leer
+ph_room_word#:#Raum
+ph_col_field#:#Seriendruckfeld
+ph_col_en#:#Englischer Name
+ph_col_example#:#Beispiel
+ph_col_notes#:#Hinweis
+ph_note_accounts#:#Nur im Modus „Zugangsdaten im Brief“.
+ph_note_codes#:#Nur im Modus mit Registrierungscode.
+ph_note_multiline#:#Mehrzeilig: eine Zeile je Team; am besten in einen eigenen Absatz oder eine Tabellenzelle setzen.
+ph_fields_info#:#Diese Felder füllt das Plugin selbst. In Word fügen Sie sie als Seriendruckfeld ein (z. B. «Benutzername», über die Feldliste unter 4. Brief › Vorlage) oder schreiben sie als Platzhalter in eckigen Klammern ([Benutzername]). Groß-/Kleinschreibung, Leerzeichen, „-“ und „_“ spielen keine Rolle; der englische Name und ältere Namen (z. B. [Sprechtag-Datum], [Zeitfenster], [Räume]) funktionieren weiter. Alle Beispiele sind erfunden. Teams, Lehrkräfte und Räume sind die der Klassen der Azubis dieses Briefs (1. Termin, Feld „Klassen“).
+ph_block_info#:#%s umschließt den Teil, der je Azubi wiederholt wird. Diese beiden Marken schreiben Sie als Text in eckigen Klammern, nicht als Seriendruckfeld.
+tcd_team_classes#:#Klassen
+tcd_team_classes_info#:#Für welche Klassen ist das Team da? Leer lassen = alle Klassen. Ein Brief nennt nur die Teams der Klassen seiner Azubis.
+tcd_team_classes_none#:#Noch keine Klassen in den Daten. Laden Sie zuerst unter 2. Daten die Daten hoch; bis dahin ist das Team für alle Klassen zuständig.
+cfg_school_name#:#Name der Schule
+cfg_school_name_info#:#Wird in allen Briefen in das Feld «Schule» eingesetzt. Leer: Das Feld bleibt leer.
+cfg_school_saved#:#Die Angaben sind gespeichert.
+step_1#:#1. Termin
+step_2#:#2. Daten
+step_3#:#3. Zugang
+step_4#:#4. Brief
+step_5#:#5. Buchungen
+tcd_tab_advanced#:#Erweitert
+tcd_sub_overview#:#Übersicht
+tcd_sub_bookings#:#Liste & Export
+tcd_sub_entry#:#Einstellungen
+step_checklist#:#So weit sind Sie
+step_done#:#✓ erledigt
+step_missing#:#Es fehlt noch:
+step_unknown#:#Der Stand konnte nicht ermittelt werden.
+step1_no_date#:#Das Datum des Sprechtags.
+step1_no_team#:#Mindestens ein Team.
+step1_no_teacher#:#Eine Lehrkraft in mindestens einem Team.
+step2_no_file#:#Eine Datei mit den Azubis und Betrieben.
+step2_unchecked#:#%d Dateien noch nicht geprüft.
+step3_not_created#:#Der Zugang ist noch nicht eingerichtet (ILIAS-Gruppe und Buchungsliste).
+step3_without#:#%d Briefe haben noch keinen Zugang. Mit „Aktualisieren …“ bekommen sie ihn.
+step4_no_template#:#Eine Word-Vorlage für den Brief.
+step4_empty#:#Diese Felder der Vorlage bleiben leer: %s.
+step5_count#:#%1$d von %2$d Betrieben haben gebucht.
+step_to_upload#:#Datei hochladen
+step_to_check#:#Fehler prüfen
+step_to_template#:#Vorlage hochladen
+step_to_mapping#:#Felder zuordnen
+tcd_set_start_info#:#Ab dieser Uhrzeit gibt es Gesprächstermine.
+tcd_set_end_info#:#Bis zu dieser Uhrzeit gehen die Gespräche.
+tcd_set_slot_minutes#:#%d Minuten
+tcd_team_name_info#:#So heißt das Team bei der Buchung, z. B. „Team 1“. Die Teams stehen nach diesem Namen sortiert.
+tcd_team_remove#:#Entfernen
+tcd_team_added#:#Ein neues Team ist angelegt. Tragen Sie Raum und Lehrkräfte ein und speichern Sie.
+tcd_team_delete_booked#:#Achtung: Bei diesem Team sind schon %d Termine gebucht.
+bks_advanced#:#Zugang (Feineinstellungen)
+bks_advanced_info#:#Selten nötig: wo die Konten in ILIAS liegen, wohin Ausbildende nach der Anmeldung kommen, wie viele Termine ein Betrieb buchen darf, dazu Gruppe und Buchungsliste direkt in ILIAS. Ganz unten: Buchungsliste löschen.
+bks_advanced_form_info#:#Vorbelegt aus der Plugin-Administration. Ändern Sie hier nur etwas, wenn es für diesen Sprechtag anders sein soll.
+tcd_team_save_add#:#Speichern und weiteres Team
+more_info#:#Mehr erfahren
+step_next#:#Weiter zu %s ›
+src_state_clean#:#✓ %d Dateien, keine Fehler
+src_state_clean_one#:#✓ %d Datei, keine Fehler
+src_state_unchecked#:#%d Dateien noch nicht geprüft – jetzt prüfen ›
+src_info_more#:#Alle Dateien müssen dieselben Spalten haben und werden zu einem Datenbestand zusammengeführt; Ausbildende mit Azubis in mehreren Klassen bekommen so nur einen Brief. ILIAS-Dateien lassen sich nach einer Änderung in ILIAS (neue Version) neu einlesen. Nach jedem Hochladen und Neu-Einlesen prüft das Plugin die Daten automatisch (Spalte „Prüfung“).
+bks_info_more#:#Die Buchungsliste ist ein ILIAS-Buchungspool. Ausbildende buchen in der übersichtlichen Buchungsansicht des Plugins; bestehende Buchungen bleiben beim Aktualisieren immer erhalten.
+acc_table_info_more#:#Die Liste sehen nur Personen mit Schreibrecht. Nutzen Sie die Daten nur für den Sprechtag (Datenschutz).
+ltr_info_more#:#Die Liste enthält die Schulvorlagen aus der Administration, eigene hochgeladene Vorlagen und ILIAS-Dateien. Felder fügen Sie als Word-Seriendruckfeld ein oder schreiben sie in eckigen Klammern, z. B. [Benutzername].
+ltr_fields_howto_more#:#Die Feldliste enthält die Spalten Ihrer Daten und die automatisch gefüllten Felder wie «Benutzername» oder «Teams», nur mit erfundenen Beispielwerten. Speichern Sie die Vorlage vor dem Hochladen am besten als normales Word-Dokument (Sendungen › Seriendruck starten › Normales Word-Dokument), damit Word beim Öffnen nicht nach der Feldliste fragt; gefüllt wird sie in jedem Fall.
+map_info_more#:#Gelesen werden Word-Seriendruckfelder und [Platzhalter]. Beim Speichern werden Empfänger, Briefe, Prüfung und noch unbenutzte Zugänge automatisch aktualisiert. Vorschläge nach Regeln: gleiche Namen, bekannte Abkürzungen und Präfixe (z. B. „Betr1Name“ → [Betrieb], „Betr1Anspr“ → [Ansprechpartner]), sonst der Inhalt (5 Ziffern → PLZ, @ → E-Mail, Straße mit Hausnummer, GmbH/KG/AG → Betrieb, „Herr/Frau …“ → Ansprechpartner). Gespeicherte Zuordnungen werden nie überschrieben. „E-Mail (Versand)“ steht nicht im Brief: Diese Adresse bekommt die Buchungs-Mails und wird im vorab angelegten Zugang gespeichert. Hat die Vorlage auch ein E-Mail-Feld, füllt dieselbe Spalte beides.
+tcd_recipients_info_more#:#Zusammengefasst wird über die E-Mail-Adresse, sonst über Betrieb, Name und PLZ.
+staff_manager_info_more#:#Oben gibt es Excel, CSV und Türschilder. Wie Ausbilder:innen die Seite sehen, zeigt der Knopf „Ausbilder-Ansicht“.
+acc_info_more#:#Auch jeder neue Brief bekommt automatisch ein Konto (ein Brief pro Wert von „Ein Brief für jeden“). Vorhandene Konten bleiben unverändert; das Startpasswort wird nirgends gespeichert.
+bks_codes_info_more#:#Auch jeder neue Brief bekommt automatisch einen Code; vorhandene Codes bleiben unverändert. Wer sich registriert, bekommt die Rolle der Betriebe. In Briefen und Mails stehen die Codes über [Registrierungscode], dazu [Registrierungslink] und [Login-Adresse].
+step_to_access#:#Zum Zugang
+chk_list_info_more#:#Ergebnis der Prüfung für „%s“ (feste Regeln, keine KI). „muss“ heißt: Der Brief sieht sonst falsch aus (leere Spalte „Ein Brief für jeden“, leeres Feld der Anschrift, ungültige E-Mail-Adresse, PLZ ohne 5 Ziffern, falscher Inhalt, unvollständige Zusatzzeilen). Alles andere ist ein Hinweis. Gesperrt wird nichts: Briefe und Konten entstehen für alle Datensätze; ignorierte Werte bleiben wie in der Datei, Korrekturen ersetzen sie. Jede Entscheidung bleibt sichtbar und lässt sich mit „Ändern“ oder „Rückgängig“ jederzeit ändern. Korrekturen gelten in diesem Eintrag, bis Sie sie als neue Version in ILIAS speichern oder die Datei selbst korrigieren.
+chk_auto_info_more#:#Bereinigt werden Leerzeichen, Tabulatoren und Zeilenumbrüche in einer Zelle, die fehlende führende Null bei 4-stelliger PLZ, E-Mail-Adressen (klein geschrieben) und Trennzeichen in Telefonnummern (Ziffern unverändert). Die Bereinigung gilt für Empfänger und Briefe und ist in der korrigierten Datei bzw. der neuen Version in ILIAS enthalten. ␣ = Leerzeichen, ⍽ = geschütztes Leerzeichen, ⇥ = Tabulator, ⏎ = Zeilenumbruch.
+event_date_missing#:#Bitte ein gültiges Datum eintragen.
+tcd_step1_invalid#:#Bitte prüfen Sie die markierten Felder. Es wurde nichts gespeichert.
+cfg_letter_address#:#ILIAS-Adresse im Brief
+cfg_letter_address_info#:#Kurz und lesbar, z. B. „ilias.schule.de“; steht im Brief bei «LoginAdresse» und «Registrierungslink». Leer: die Server-Adresse von ILIAS ohne „https://“.
+step4_to_preview#:#Weiter zur Vorschau ›
+del_notify#:#Betroffene per E-Mail benachrichtigen
+del_notify_info#:#Zum Testen abwählen, dann wird keine E-Mail verschickt.
+entry_deleted_no_mail#:#Der Eintrag wurde gelöscht (keine Nachricht).
+acc_deleted_no_mail#:#%d Konten gelöscht (keine Nachricht).
+cfg_templates_default#:#Standard
+cfg_templates_make_default#:#Als Standard festlegen
+cfg_templates_default_set#:#„%s“ ist jetzt die Standardvorlage.
+cfg_templates_saved_default#:#Vorlage hochgeladen. Sie ist die Standardvorlage.
+cfg_templates_delete_default#:#Vorlage „%s“ wirklich löschen? Sie ist die Standardvorlage; danach wird „%s“ Standard.
+cfg_templates_delete_last_default#:#Vorlage „%s“ wirklich löschen? Sie ist die letzte Vorlage; danach gibt es keine Standardvorlage mehr.
+cfg_templates_deleted_new_default#:#Vorlage gelöscht. „%s“ ist jetzt die Standardvorlage.
+ltr_default_mark#:#(Standard)
+bks_path_missing#:#Die Betriebe dürfen diese Kategorie(n) oberhalb des Sprechtags nicht lesen: %s. Dann öffnet ILIAS nach der Anmeldung nicht „Termine buchen“.
+bks_path_fix#:#„Lesezugriff erteilen“ gibt der Rolle der Betriebe dort „Sichtbar“ und „Lesen“; andere Inhalte bleiben verborgen.
+bks_path_ask_admin#:#Für mindestens eine Kategorie fehlt Ihnen das Recht, Rechte zu ändern: Bitte die ILIAS-Administration, der Rolle der Betriebe dort „Sichtbar“ und „Lesen“ zu geben.
+bks_path_grant#:#Lesezugriff erteilen
+bks_path_granted#:#Die Betriebe dürfen die Kategorien oberhalb des Sprechtags jetzt lesen.
+acc_def_title#:#Vorgaben für die Konten
+acc_def_info#:#Gilt für die Konten, die das Plugin für die Briefe anlegt. Regeln der ILIAS-Administration (Passwortregeln, Pflichtfelder im Profil, Nutzungsbedingungen) gelten weiter.
+acc_def_skip_password#:#Passwortwechsel beim ersten Anmelden überspringen
+acc_def_skip_password_info#:#Dann bleibt das Startpasswort aus dem Brief gültig. Wer will, ändert es später unter „Einstellungen“.
+acc_def_skip_profile#:#Profilabfrage überspringen
+acc_def_skip_profile_info#:#ILIAS fragt dann nicht nach Vor- und Nachnamen; das Plugin trägt „Betrieb“ und den Firmennamen ein. Weitere Pflichtfelder der ILIAS-Administration fragt ILIAS trotzdem ab.
+acc_def_hide_profile#:#Profil verbergen
+acc_def_hide_profile_info#:#Kein öffentliches Profil, keine Kontaktanfragen, keine Chat-Nachrichten.
+acc_def_mail#:#ILIAS-Mails an die E-Mail-Adresse weiterleiten
+acc_def_mail_info#:#Buchungsbestätigungen und Erinnerungen kommen dann auch per E-Mail an (nur bei Konten mit E-Mail-Adresse).
+acc_def_lang#:#Sprache
+acc_def_lang_info#:#Sprache der Oberfläche für neue Konten.
+acc_def_delete_mail_info#:#Gilt, wenn eine Schulverwaltung in den Papierkorb kommt (dann wird sofort alles gelöscht), und als Vorauswahl in den Lösch-Bestätigungen.
+acc_def_delete_mail#:#Beim Löschen von Konten eine E-Mail schicken
+acc_def_lang_de#:#Deutsch
+acc_def_lang_en#:#Englisch
+acc_def_apply#:#Auf vorhandene Konten anwenden
+acc_def_apply_info#:#Neue Konten bekommen die Vorgaben automatisch, noch nie benutzte auch beim Drucken der Briefe.
+acc_def_applied#:#Vorgaben auf %d Konten angewendet.
+acc_default_firstname#:#Betrieb
+cron_result_mails#:#%d Termine geprüft, %d Mails verschickt.
+cron_result_deleted#:#%d Dateien gelöscht.
+cron_result_retention_off#:#Läuft, löscht aber nichts: automatisches Löschen ist in Datenschutz › Aufbewahrung ausgeschaltet.
+cron_last_error#:#Fehler beim letzten Lauf: %s
+cfg_templates_info_more#:#Zum Beispiel eine Vorlage je Bildungsgang. Der Briefkopf (Name, Adresse, Logo der Schule) gehört in die Vorlage. Platzhalter stehen in eckigen Klammern, z. B. [Betrieb]. Lehrkräfte können auch eine eigene Vorlage hochladen.
+cfg_tab_letterdetails#:#Angaben im Brief
+cfg_intro_letterdetails#:#Diese Angaben gelten für die Briefe aller Module.
+cfg_patterns_add#:#Muster anlegen
+cfg_patterns_name#:#Name
+cfg_patterns_columns#:#Spalten aus Excel
+cfg_patterns_columns_info#:#Eine Spaltenüberschrift pro Zeile, genau wie in der Datei der Schule.
+cfg_patterns_sample#:#Oder Beispieldatei
+cfg_patterns_sample_info#:#CSV, XLSX, XLS oder ODS. Nur die Spaltenüberschriften werden gelesen, die Datei wird nicht gespeichert.
+cfg_patterns_next#:#Weiter
+cfg_patterns_map_info#:#Wählen Sie für jede Spalte aus Excel das Feld der Standard-Briefvorlage. „nicht verwenden“ = bleibt im Brief leer.
+cfg_patterns_no_columns#:#Bitte geben Sie Spalten ein oder laden Sie eine Beispieldatei hoch.
+cfg_patterns_file_error#:#Die Datei konnte nicht gelesen werden: %s
+cfg_patterns_no_template#:#Für die Zuordnung braucht das Modul eine Standard-Briefvorlage. Laden Sie zuerst unter „Briefvorlagen“ eine hoch.
+cfg_patterns_template_error#:#Die Standard-Briefvorlage konnte nicht gelesen werden: %s
+cfg_patterns_saved#:#Das Muster wurde gespeichert.
+cfg_patterns_duplicate#:#Ein gleiches Muster gibt es schon: „%s“.
+cfg_patterns_fits#:#Passt zu Dateien mit den Spalten
+tcd_team_first#:#Zuerst ein Team anlegen.
+bks_objects#:#Gruppe und Buchungsliste in ILIAS
+bks_open_group_info#:#Die ILIAS-Gruppe des Sprechtags, z. B. um Mitglieder oder Rechte direkt in ILIAS zu prüfen. Öffnet in einem neuen Tab.
+bks_open_pool_info#:#Der ILIAS-Buchungspool mit allen Terminen und Buchungen, z. B. zur Kontrolle. Öffnet in einem neuen Tab.
+cfg_group_system#:#System
+cfg_tab_system#:#System
+sys_check_heading#:#Ist alles installiert?
+sys_check_info#:#Diese Seite prüft bei jedem Aufruf, ob der Server und ILIAS alles haben, was das Plugin braucht. Rot fehlt und wird gebraucht, orange ist optional.
+sys_check_info_more#:#Ohne LibreOffice (soffice) gibt es die Briefe nur als Word-Datei, nicht als PDF. Ohne externe Mails landen Buchungsbestätigungen und Erinnerungsmails nur im ILIAS-Postfach. Die Cron-Jobs werden unter Administration › Systemeinstellungen und Wartung › Cron-Jobs aktiviert; der Cron-Dienst des Servers muss dafür laufen.
+sys_all_found#:#Alles vorhanden.
+sys_optional_missing#:#Alles Nötige ist vorhanden. Optionale Teile fehlen (orange).
+sys_required_missing#:#Es fehlt etwas, das das Plugin braucht (rot).
+sys_install_debian#:#Unter Debian oder Ubuntu installiert dieser Befehl die fehlenden Pakete (auf dem Webserver als Administrator ausführen):
+sys_install_docker#:#Läuft ILIAS in Docker, gehört der Befehl als RUN-Zeile (ohne sudo) in das Dockerfile, sonst fehlen die Pakete nach dem nächsten Neuaufbau des Containers wieder.
+sys_found#:#vorhanden
+sys_missing#:#fehlt
+sys_optional#:#optional
+sys_group_server#:#Server
+sys_group_ilias#:#ILIAS-Einstellungen
+sys_col_name#:#Name
+sys_col_where_server#:#Paket (Debian/Ubuntu)
+sys_col_where_ilias#:#Wo einstellen
+sys_col_purpose#:#Wofür
+sys_where_cron#:#Administration › Systemeinstellungen und Wartung › Cron-Jobs
+sys_where_mail#:#Administration › Kommunikation › Mail › Externe E-Mails
+sys_purpose_zip#:#Briefvorlagen (Word/ODT) und Feldliste
+sys_purpose_mbstring#:#Verarbeitung von Texten und Namen
+sys_purpose_iconv#:#Umlaute in Anmeldenamen ersetzen (ä → ae)
+sys_purpose_spreadsheet#:#Klassenlisten lesen (CSV, XLSX, XLS, ODS); kommt mit ILIAS
+sys_purpose_proc_open#:#Darf LibreOffice aufrufen (für PDF-Briefe)
+sys_purpose_soffice#:#Briefe als PDF (ohne: nur Word-Datei)
+sys_purpose_cron_booking#:#Buchungsbestätigungen aus der Buchungspool-Liste und Erinnerung vor dem Sprechtag
+sys_purpose_cron_delete#:#Löscht Klassenlisten nach der eingestellten Frist (Datenschutz)
+sys_purpose_external_mail#:#Mails gehen auch an die E-Mail-Adresse (ohne: nur ILIAS-Postfach)
+sys_demo_heading#:#Demo-Daten
+sys_demo_info#:#Eine erfundene Klassenliste (18 Auszubildende, 10 Betriebe) mit denselben Spalten wie ein Schulexport. Damit kann man einen Ausbildungssprechtag gefahrlos ausprobieren, schulen oder vorführen.
+sys_demo_info_more#:#So geht es: einen Ausbildungssprechtag anlegen, die Datei in Schritt 1 hochladen und alle Schritte durchgehen. Alle E-Mail-Adressen sind gültig; die Plausibilitätsprüfung zeigt absichtlich nur zwei Hinweise zum Ansprechpartner (einer fehlt, einer ist nur „Personalabteilung“). Mehrere Auszubildende teilen sich einen Betrieb, so sieht man „ein Brief pro Betrieb“. Alle Namen, Betriebe, Adressen und Nummern sind ausgedacht; die Mailadressen enden auf .example und kommen nie an. Danach das Objekt einfach löschen.
+sys_demo_download#:#Demo-Klassenliste herunterladen
+sys_demo_filename#:#Demo-Klassenliste
+sys_demo_missing#:#Die Demo-Datei fehlt im Plugin-Ordner.

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>{TITLE}</title>
+<style>
+/* print view (missing letter data for the office), standalone page */
+@page { size: A4 landscape; margin: 12mm; }
+body { font-family: Arial, Helvetica, sans-serif; color: #1f2933; margin: 24px; font-size: 13px; }
+.hint { background: #eef2f7; border-left: 5px solid #4c6586; padding: 8px 12px; margin-bottom: 24px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.date { color: #56606b; margin: 0 0 12px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { border: 1px solid #aeb8c5; padding: 4px 6px; text-align: left; vertical-align: top; }
+th { background: #edf0f3; }
+tr { break-inside: avoid; page-break-inside: avoid; }
+td.fix { width: 22%; }
+@media print { .hint { display: none; } body { margin: 0; } }
+</style>
+</head>
+<body>
+<p class="hint">{HINT}</p>
+<h1>{TITLE}</h1>
+<p class="date">{DATE}</p>
+<table>
+<thead><tr><th>{COL_CLASS}</th><th>{COL_LAST}</th><th>{COL_FIRST}</th><th>{COL_COMPANY}</th><th>{COL_OPEN}</th><th>{COL_DONE}</th><th>{COL_FIX}</th></tr></thead>
+<tbody>
+<!-- BEGIN row -->
+<tr><td>{CLASS}</td><td>{LAST}</td><td>{FIRST}</td><td>{COMPANY}</td><td>{OPEN}</td><td>{DONE}</td><td class="fix"></td></tr>
+<!-- END row -->
+</tbody>
+</table>
+</body>
+</html>

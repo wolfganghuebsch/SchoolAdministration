@@ -1,0 +1,247 @@
+/*
+ * SchoolAdministration – booking view ("Termine buchen"), loaded only there.
+ * Only what the ILIAS UI framework does not offer: a calm but clear
+ * timetable (plain table from tpl.timetable.html), touch targets, the
+ * "Your appointments" card and the time cards of the list view.
+ *
+ * Colours follow ILIAS Delos (primary #4c6586; Delos has no CSS
+ * variables). Contrast ratios (WCAG 2.x, AA = 4.5 for text):
+ *   white on #56708f ("Book")              5.11
+ *   white on #4c6586 ("Book" hover)        5.98
+ *   #1f2933 on #edf0f3 (team header)      12.90
+ *   #56606b on #edf0f3 (header line)       5.60
+ *   #5f6b78 on #f5f7f9 ("taken", zebra)    5.06
+ *   #1e5a23 on #e3f1e0 (own booking, row)  7.05
+ *   #1f2933 on #f5f7f9 (time, zebra)      13.74
+ *   #4c6586 on #eef2f7 (link in card)      5.32
+ */
+
+.xsa-booking {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+/* --- "Your appointments": tinted card, primary border on the left ------ */
+.xsa-mine {
+    border: 1px solid #d3dae3;
+    border-left: 5px solid #4c6586;
+    border-radius: 6px;
+    padding: 4px 14px;
+    margin-bottom: 22px;
+    background: #eef2f7;
+    color: #1f2933;
+}
+
+/* --- buttons ----------------------------------------------------------- */
+.xsa-booking .btn:focus-visible,
+.xsa-booking .btn-link:focus-visible {
+    outline: 2px solid #1f2933;
+    outline-offset: 2px;
+}
+
+/* "Book": primary, a bit lighter; "Book" + small team line, ~44 px high */
+.xsa-tt td.xsa-free .btn:not(.btn-link),
+.xsa-free-list .btn:not(.btn-link) {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    background: #56708f;
+    border: 1px solid #56708f;
+    color: #fff;
+    font-weight: normal;
+    font-size: .85rem;
+    border-radius: 4px;
+    width: 140px;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 4px 10px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+}
+.xsa-book-team {
+    display: block;
+    font-size: .72rem;
+    color: #f0f4f8;
+}
+.xsa-tt td.xsa-free .btn:not([disabled]):hover,
+.xsa-tt td.xsa-free .btn:not([disabled]):focus,
+.xsa-free-list .btn:not([disabled]):hover,
+.xsa-free-list .btn:not([disabled]):focus {
+    background: #4c6586;
+    border-color: #4c6586;
+    color: #fff;
+}
+.xsa-booking .btn[disabled] {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+/* team filter: outlined, filled when selected; 44 px touch target */
+.xsa-chips .btn:not(.btn-link) {
+    min-height: 44px;
+    background: #fff;
+    color: #4c6586;
+    border: 1px solid #4c6586;
+    border-radius: 4px;
+    font-weight: 600;
+    white-space: normal;
+    line-height: 1.2;
+    margin: 0 6px 8px 0;
+    padding: 6px 14px;
+}
+.xsa-chips .btn[aria-pressed="true"],
+.xsa-chips .btn.engaged,
+.xsa-chips .btn:hover {
+    background: #4c6586;
+    color: #fff;
+}
+.xsa-layout {
+    margin: 4px 0 14px;
+}
+
+/* --- states ------------------------------------------------------------ */
+/* my booking: soft green over the whole cell, green left border, dark green text */
+.xsa-tt td.xsa-own,
+.xsa-timelist .xsa-own {
+    background: #e3f1e0 !important;
+    color: #1e5a23;
+    border-left: 4px solid #2e7d32;
+}
+.xsa-own-team {
+    display: block;
+    font-size: .75rem;
+    color: #1e5a23;
+}
+/* the row of an own appointment: green tint on the time cell */
+.xsa-tt tr.xsa-row-own .xsa-tt-time {
+    background: #e3f1e0 !important;
+    color: #1e5a23;
+    box-shadow: inset 4px 0 0 #2e7d32;
+}
+.xsa-timelist .xsa-own {
+    border: 1px solid #b9dab2;
+    border-radius: 4px;
+    padding: 8px 12px;
+    margin-bottom: 8px;
+}
+.xsa-own-label {
+    display: block;
+    font-weight: 600;
+}
+.xsa-own .btn-link,
+.xsa-own .btn-link:hover,
+.xsa-own .btn-link:focus {
+    color: #1e5a23;
+    text-decoration: underline;
+    font-size: .8rem;
+    padding: 2px 0 0;
+    min-height: 0;
+}
+/* booked by others: muted grey text, no button look */
+.xsa-tt td.xsa-taken,
+.xsa-timelist .xsa-taken {
+    color: #5f6b78;
+}
+.xsa-timelist .xsa-taken {
+    padding: 6px 0;
+}
+.xsa-tt td.xsa-info,
+.xsa-tt td.xsa-none {
+    color: #5f6b78;
+}
+
+/* --- timetable --------------------------------------------------------- */
+.xsa-tt-wrap {
+    overflow: auto;
+    max-height: 75vh;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+}
+.xsa-tt {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .875rem;
+}
+.xsa-tt th,
+.xsa-tt td {
+    padding: 6px 10px;
+    border-bottom: 1px solid #dde3ea;
+    vertical-align: middle;
+    text-align: left;
+    background: #fff;
+}
+.xsa-tt tbody tr:nth-child(even) th,
+.xsa-tt tbody tr:nth-child(even) td {
+    background: #f5f7f9;
+}
+/* sticky header row (primary at ~10 %) and time column */
+.xsa-tt thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #edf0f3;
+    color: #1f2933;
+    vertical-align: bottom;
+    border-top: 3px solid #edf0f3;
+    border-bottom: 1px solid #d0d7e0;
+}
+.xsa-tt thead th strong {
+    font-size: 1rem;
+}
+.xsa-tt thead small {
+    display: block;
+    color: #56606b;
+    font-size: .75rem;
+    font-weight: normal;
+}
+.xsa-tt .xsa-tt-time {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 1%;
+    white-space: nowrap;
+    font-weight: 600;
+    color: #1f2933;
+    border-right: 1px solid #dde3ea;
+}
+.xsa-tt thead .xsa-tt-time {
+    z-index: 3;
+}
+/* thin coloured top line per team for orientation */
+.xsa-tt thead th.xsa-c0 { border-top-color: #4c6586; }
+.xsa-tt thead th.xsa-c1 { border-top-color: #5b8c4a; }
+.xsa-tt thead th.xsa-c2 { border-top-color: #c27c2c; }
+.xsa-tt thead th.xsa-c3 { border-top-color: #8a5a9e; }
+.xsa-tt thead th.xsa-c4 { border-top-color: #2f8f95; }
+.xsa-tt thead th.xsa-c5 { border-top-color: #b25459; }
+
+/* --- list view: one card per time -------------------------------------- */
+.xsa-timelist .panel {
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    overflow: hidden;
+}
+.xsa-free-list .btn:not(.btn-link) {
+    margin: 0 8px 8px 0;
+}
+
+/* --- staff overview ------------------------------------------------------ */
+.xsa-tt td.xsa-booked {
+    background: #edf0f3 !important;
+}
+.xsa-tt td.xsa-booked .btn-link {
+    font-weight: 600;
+    text-align: left;
+    white-space: normal;
+}
+.xsa-figure {
+    font-size: 1.6rem;
+    font-weight: 600;
+    margin: 0;
+    color: #1f2933;
+}
