@@ -6,12 +6,64 @@
  *   #56606b on #fff     6.4    #3d526e on #eef2f7  7.1
  *   #7a4a00 on #fdf1dc  6.7    #1e5a23 on #e3f1e0  7.05
  */
-.xsa-fb-open .btn,
 .xsa-fb .btn:not(.btn-link) {
     min-height: 44px;
 }
-.xsa-fb-open .btn {
+
+/* --- the buttons at the right of the title: one group with the name of the
+   plugin in front, quieter than the buttons of ILIAS ----------------------- */
+.xsa-fb-open {
+    display: inline-flex;
+    flex-wrap: wrap;
+    max-width: 100%;
+    overflow: hidden;
+    border: 1px solid #b5bfca;
+    border-radius: 6px;
+    background: #fff;
+}
+.xsa-fb-name {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    font-size: .875rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    background: #eef2f7;
+    color: #3d526e;
+}
+.xsa-fb-open .btn,
+.xsa-fb-open .btn:visited {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 12px;
     white-space: nowrap;
+    border: 0;
+    border-left: 1px solid #d0d7e0;
+    border-radius: 0;
+    background: #fff;
+    color: #3d526e;
+}
+.xsa-fb-open .btn:hover {
+    background: #eef2f7;
+    color: #1f2933;
+}
+.xsa-fb-open .btn:focus-visible {
+    outline: 2px solid #1f2933;
+    outline-offset: -3px;
+}
+/* phone: the name on a line of its own above the buttons */
+@media (max-width: 767px) {
+    .xsa-fb-name {
+        flex: 1 0 100%;
+        min-height: 28px;
+    }
+    .xsa-fb-open .btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        padding: 0 9px;
+    }
 }
 
 /* --- form ---------------------------------------------------------------- */

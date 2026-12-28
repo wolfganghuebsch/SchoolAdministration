@@ -117,6 +117,8 @@ Der Sprechtag ist ein Ablauf in fünf Schritten für Lehrkräfte:
 
 Weitere Module, in der Administration einzeln einzuschalten: **Brief schreiben** (einzelne Briefe, auch mit Verfahren bei Schulversäumnissen), **Notenabfrage** (Noten oder Einschätzungen der Lehrkräfte einer Klasse sammeln), **Klassenbuch** (je Stunde Anwesenheit, Bemerkungen, Fach und Inhalt, dazu eine Statistik) und **Gefährdung der Versetzung** (Stufen je Fach in einer Matrix eintragen, Mitteilungen als Serienbrief aus der Word-Vorlage des Bildungsgangs, an Erziehungsberechtigte oder volljährige Schülerinnen und Schüler).
 
+**Hilfe:** Auf jeder Seite stehen die Knöpfe „Hilfe“ (erklärt diese Seite, mit Suche) und „Beispielszenarien“ (typische Aufgaben Schritt für Schritt mit Bildern), auch in der Administration.
+
 Details für Administratoren (Englisch): [docs/FEATURES.md](docs/FEATURES.md). Empfohlene Login-Seite für Betriebe und Eltern: [docs/LOGIN_PAGE.md](docs/LOGIN_PAGE.md).
 
 ## Datenschutz

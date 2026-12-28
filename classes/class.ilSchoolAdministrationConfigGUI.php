@@ -13,6 +13,8 @@ use SchoolAdministration\Config\Gui\ModulesTab;
 use SchoolAdministration\Config\Gui\RegistrationTab;
 use SchoolAdministration\Config\Gui\RolesTab;
 use SchoolAdministration\Config\Gui\SystemTab;
+use SchoolAdministration\Help\Gui\HelpButtons;
+use SchoolAdministration\Help\Gui\HelpPage;
 use SchoolAdministration\Module\ModuleConfigProvider;
 use SchoolAdministration\Module\ModuleInterface;
 use SchoolAdministration\Module\ModuleRegistry;
@@ -38,6 +40,7 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
     /** Query parameter of the CSRF token of the session (see performCommand()). */
     private const TOKEN_PARAM = 'xsa_ct';
     private const TOKEN_SESSION = 'xsa_cfg_token';
+    private const CMD_HELP = 'help_show';
     /** Only opens a form; hints on other pages link to it without a token. */
     private const FORM_COMMANDS = ['areas_create'];
 
@@ -174,6 +177,12 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
             $ctrl->redirect($this, $tabId . '_show');
         }
 
+        // "Hilfe" and "Beispielszenarien", with the topics for the administration
+        if ($cmd === self::CMD_HELP) {
+            $DIC->ui()->mainTemplate()->setContent((new HelpPage($this, $cmd, $plugin, true))->render($ctrl->getLinkTarget($this, 'roles_show')));
+            return;
+        }
+
         // module settings: own tabs with back tab "‹ Modules", like core
         // opens a plugin configuration from the plugin list
         foreach (ModuleRegistry::all($plugin) as $module) {
@@ -268,6 +277,9 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
             ? \SchoolAdministration\Config\Gui\SetupBox::html($this, $plugin)
             : '';
         $intro = $active->getIntroKey();
+        $DIC->ui()->mainTemplate()->setHeaderActionMenu(HelpButtons::bar(
+            HelpButtons::html($this, self::CMD_HELP, $plugin, [...($intro !== null ? [$intro] : []), 'cfg:' . $active->getId()])
+        ));
         $DIC->ui()->mainTemplate()->setContent(
             $setup . ($intro !== null ? '<p>' . htmlspecialchars($plugin->txt($intro), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>' : '')
             . $content

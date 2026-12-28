@@ -707,7 +707,6 @@ acc_list_title#:#Alle Konten des Plugins
 acc_origin_found#:#gefunden
 acc_refresh#:#Aus Datenbank aktualisieren
 acc_refresh_info#:#Holt die Betriebsnamen neu aus den aktuellen Daten, entfernt Einträge ohne Konto und sucht Konten ohne Zuordnung.
-acc_refresh_info_more#:#Der Betrieb jedes Kontos wird aus den aktuell eingelesenen Daten seines Sprechtags übernommen (gleicher Schlüssel wie beim Anlegen); das Profil des ILIAS-Kontos bleibt unverändert. Einträge, deren ILIAS-Konto, Sprechtag oder {NAME}-Objekt es nicht mehr gibt, verschwinden aus der Liste. Konten mit der Betriebsrolle und einem Anmeldenamen nach dem Schema des Plugins, die in keiner Liste stehen, werden nur vorgeschlagen; Sie übernehmen sie selbst.
 acc_refresh_done#:#%1$d Namen aktualisiert, %2$d Einträge entfernt, %3$d Konten gefunden.
 acc_found#:#Gefundene Konten ohne Zuordnung
 acc_found_info#:#Diese Konten haben die Betriebsrolle und einen Anmeldenamen nach dem Schema des Plugins, stehen aber in keiner Liste. Markieren und „Übernehmen“ wählen.
@@ -784,15 +783,8 @@ bks_advanced#:#Zugang (Feineinstellungen)
 bks_advanced_info#:#Hier müssen Sie normalerweise nichts ändern.
 bks_advanced_form_info#:#Vorbelegt aus der Plugin-Administration.
 tcd_team_save_add#:#Speichern und weiteres Team
-more_info#:#Mehr erfahren
 step_next#:#Weiter zu %s ›
-ltr_info_more#:#Die Liste enthält die Schulvorlagen aus der Administration, eigene hochgeladene Vorlagen und ILIAS-Dateien. Felder fügen Sie als Word-Seriendruckfeld ein oder schreiben sie in eckigen Klammern, z. B. [Benutzername].
-ltr_fields_howto_more#:#Die Feldliste enthält die Spalten Ihrer Daten und die automatisch gefüllten Felder wie «Benutzername» oder «Teams», nur mit erfundenen Beispielwerten. Speichern Sie die Vorlage vor dem Hochladen am besten als normales Word-Dokument (Sendungen › Seriendruck starten › Normales Word-Dokument), damit Word beim Öffnen nicht nach der Feldliste fragt; gefüllt wird sie in jedem Fall.
-map_info_more#:#Gelesen werden Word-Seriendruckfelder und [Platzhalter]. Beim Speichern werden Empfänger, Briefe, Prüfung und noch unbenutzte Zugänge automatisch aktualisiert. Vorschläge nach Regeln: gleiche Namen, bekannte Abkürzungen und Präfixe (z. B. „Betr1Name“ → [Betrieb], „Betr1Anspr“ → [Ansprechpartner]), sonst der Inhalt (5 Ziffern → PLZ, @ → E-Mail, Straße mit Hausnummer, GmbH/KG/AG → Betrieb, „Herr/Frau …“ → Ansprechpartner). Gespeicherte Zuordnungen werden nie überschrieben. „E-Mail (Versand)“ steht nicht im Brief: Diese Adresse bekommt die Buchungs-Mails und wird im vorab angelegten Zugang gespeichert. Hat die Vorlage auch ein E-Mail-Feld, füllt dieselbe Spalte beides.
-tcd_recipients_info_more#:#Zusammengefasst wird über die E-Mail-Adresse, sonst über Betrieb, Name und PLZ.
 tcd_recipients_info_more_parents#:#Zusammengefasst wird über die E-Mail-Adresse, sonst über Namen und PLZ.
-staff_manager_info_more#:#Oben gibt es Excel, CSV und Türschilder. Wie Ausbilder:innen die Seite sehen, zeigt der Knopf „Ausbilder-Ansicht“.
-bks_codes_info_more#:#Auch jede neue Einladung bekommt automatisch einen Code; vorhandene Codes bleiben unverändert. Wer sich registriert, bekommt die Rolle der Betriebe. In Briefen und Mails stehen die Codes über [Registrierungscode], dazu [Registrierungslink] und [Login-Adresse].
 step_to_access#:#Zum Zugang
 event_date_missing#:#Bitte ein gültiges Datum eintragen.
 tcd_step1_invalid#:#Bitte prüfen Sie die markierten Felder. Es wurde nichts gespeichert.
@@ -841,7 +833,6 @@ cron_result_deleted#:#%d Dateien gelöscht.
 cron_result_absent_deleted#:#Absentismus: %d Verfahren und %d Klassen gelöscht.
 cron_result_retention_off#:#Läuft, löscht aber nichts: automatisches Löschen ist in Datenschutz › Aufbewahrung ausgeschaltet.
 cron_last_error#:#Fehler beim letzten Lauf: %s
-cfg_templates_info_more#:#Zum Beispiel eine Vorlage je Bildungsgang. Der Briefkopf (Name, Adresse, Logo der Schule) gehört in die Vorlage. Platzhalter stehen in eckigen Klammern, z. B. [Betrieb]. Lehrkräfte können auch eine eigene Vorlage hochladen.
 cfg_tab_letterdetails#:#Angaben im Brief
 cfg_intro_letterdetails#:#Diese Angaben gelten für die Briefe aller Module.
 tcd_team_first#:#Zuerst ein Team anlegen.
@@ -850,7 +841,6 @@ cfg_group_system#:#System
 cfg_tab_system#:#System
 sys_check_heading#:#Ist alles installiert?
 sys_check_info#:#Diese Seite prüft bei jedem Aufruf, ob der Server und ILIAS alles haben, was das Plugin braucht. Rot fehlt und wird gebraucht, orange ist optional.
-sys_check_info_more#:#Ohne LibreOffice (soffice) gibt es die Briefe nur als Word-Datei, nicht als PDF. Ohne externe Mails landen Buchungsbestätigungen und Erinnerungsmails nur im ILIAS-Postfach. Die Cron-Jobs werden unter Administration › Systemeinstellungen und Wartung › Cron-Jobs aktiviert; der Cron-Dienst des Servers muss dafür laufen.
 sys_all_found#:#Alles vorhanden.
 sys_optional_missing#:#Alles Nötige ist vorhanden. Optionale Teile fehlen (orange).
 sys_required_missing#:#Es fehlt etwas, das das Plugin braucht (rot).
@@ -878,7 +868,6 @@ sys_purpose_cron_delete#:#Löscht Klassenlisten nach der eingestellten Frist (Da
 sys_purpose_external_mail#:#Mails gehen auch an die E-Mail-Adresse (ohne: nur ILIAS-Postfach)
 sys_demo_heading#:#Demo-Daten
 sys_demo_info#:#Erfundene Daten zum Ausprobieren, Schulen und Vorführen: zwei Klassenlisten, Stundenplan, Fächer und fertige Einstellungen mit Bildungsgängen und Word-Briefen.
-sys_demo_info_more#:#Am schnellsten geht es so: In einer Testinstallation die Datei „demo_settings.zip“ unter System › „Einstellungen sichern“ hochladen, ein leeres Objekt anlegen, den Bildungsgang „Demo: Berufsfachschule“ wählen und in den Einstellungen des Objekts „Mit Demodaten füllen“ klicken. Die Excel-Listen sind zum Üben: Man liest sie im Reiter „Schüler*innen“ unter „Liste einlesen“ selbst ein. Alles Weitere steht in der Datei README.md im Paket. Alle Namen, Betriebe, Adressen und Nummern sind ausgedacht; die Mailadressen enden auf .example und kommen nie an.
 sys_demo_download#:#Demo-Datensatz herunterladen
 sys_demo_filename#:#Demo-Datensatz
 sys_demo_missing#:#Die Demo-Dateien fehlen im Plugin-Ordner.
@@ -890,7 +879,6 @@ cfg_tab_abstexts#:#Textbausteine
 cfg_tab_abscontacts#:#Ansprechpersonen
 cfg_tab_absaccess#:#Zugriff
 abs_cfg_general_info#:#Grundeinstellungen für alle Klassen: Erinnerungen und Aufbewahrung.
-abs_cfg_general_info_more#:#Die Erinnerungen verschickt der Cron-Job „Absentismus: Erinnerungen“ als ILIAS-Mail. Sie nennen nur Klasse und Anzahl, nie Schülerinnen oder Schüler. Jede Lehrkraft kann für ihre Klassen eigene Abstände wählen; die Werte hier sind die Vorgaben.
 abs_cfg_reminders#:#Erinnerungen
 abs_cron#:#Erinnerungen per ILIAS-Mail
 abs_cron_info#:#An Briefe im Entwurf, fällige nächste Verfahrensschritte und Wiedervorlagen erinnern (ILIAS-Mail mit Klasse und Anzahl, nie mit Namen).
@@ -904,7 +892,6 @@ abs_keep_case_days_info#:#Gezählt ab „Abgeschlossen“, bei abgelegten Briefe
 abs_keep_class_days#:#Klassen ohne Aktivität löschen nach … Tagen
 abs_keep_class_days_info#:#Mit allen Daten der Klasse. Gilt auch für die Klassenstammdaten (Reiter „Schüler*innen“), die so lange nicht aktualisiert wurden. Standard 730.
 abs_cfg_forms_info#:#Die Verfahrensschritte jedes Bildungsgangs, getrennt für Minderjährige und Volljährige. Die Bildungsgänge selbst legen Sie unter Allgemein › Bildungsgänge an.
-abs_cfg_forms_info_more#:#Ein Verfahrensschritt ist ein Schreiben im Verfahren, z. B. eine Mahnung oder eine Meldung an den Landkreis. Jeder Brief-Schritt hat eine Word-Vorlage und eine Feldzuordnung. Die Reihenfolge bestimmt, welcher Schritt als nächster vorgeschlagen wird. „Exportieren“ speichert einen Bildungsgang mit allen Schritten, Feldzuordnungen und Word-Dateien als ZIP; „Bildungsgang importieren“ legt daraus an einer anderen Schule einen neuen Bildungsgang an. Die Vorlagen werden nur gelesen, nie verändert.
 abs_school_forms#:#Bildungsgänge
 abs_forms_none#:#Noch kein Bildungsgang angelegt.
 abs_form_add#:#Bildungsgang hinzufügen
@@ -937,7 +924,6 @@ abs_fields_saved#:#gespeichert
 abs_fields_open#:#Vorschlag
 abs_fields_heading#:#Feldzuordnung
 abs_fields_info#:#Jedes Feld der Word-Vorlage bekommt einen Inhalt. Der Vorschlag ist meist richtig; prüfen Sie ihn mit „Vorschau mit Beispieldaten“.
-abs_fields_info_more#:#„Datum“ heißt je nach Vorlage Briefdatum oder Datum eines früheren Briefs; deshalb wird es hier pro Verfahrensschritt festgelegt. Datumsfelder folgen dem Formatschalter der Vorlage; einen Schalter, den Word nicht versteht (z. B. „DD.MM.YYYY“), liest das Plugin als TT.MM.JJJJ.
 abs_fields_suggested#:#Die Zuordnung ist ein Vorschlag aus den Feldnamen. Bitte prüfen und speichern.
 abs_fields_no_template#:#Für diesen Verfahrensschritt gibt es noch keine Word-Vorlage.
 abs_fields_only_docx#:#Die Feldzuordnung liest Word-Vorlagen (DOCX).
@@ -967,7 +953,6 @@ abs_special_class_teacher_email#:#E-Mail der Klassenlehrkraft
 abs_special_absences#:#Fehltage (unentschuldigt)
 abs_special_partial#:#Teilweise anwesend
 abs_cfg_texts_info#:#Alle Texte, die in Briefen und Mails landen. Solange niemand etwas ändert, gilt der Standardtext.
-abs_cfg_texts_info_more#:#Platzhalter in geschweiften Klammern werden beim Schreiben gefüllt, z. B. {Vorname}, {Nachname}, {Klasse}, {Kuerzel}, {Anzahl}, {Link}. „Zurücksetzen“ stellt den Standardtext wieder her.
 abs_tb_col_title#:#Baustein
 abs_tb_col_text#:#Text
 abs_tb_col_state#:#Stand
@@ -977,7 +962,6 @@ abs_tb_reset#:#Zurücksetzen
 abs_tb_reset_done#:#Der Standardtext gilt wieder.
 abs_tb_default_is#:#Standard: „%s“
 abs_cfg_contacts_info#:#Ansprechpersonen (z. B. Schulsozialarbeit, Vertrauenslehrkraft), die ein Verfahrensschritt nennen kann.
-abs_cfg_contacts_info_more#:#Sie werden im Verfahren nur dokumentiert: Sie bekommen keine Mail und keinen Zugriff auf das Verfahren. Wer nicht mehr an der Schule ist, wird auf „inaktiv“ gesetzt statt gelöscht.
 abs_contacts#:#Ansprechpersonen
 abs_contacts_none#:#Noch keine Ansprechpersonen.
 abs_contact_add#:#Ansprechperson hinzufügen
@@ -1002,7 +986,6 @@ abs_contact_confirm_delete#:#Diese Ansprechperson löschen?
 abs_all_forms#:#alle
 abs_deleted#:#Gelöscht.
 abs_cfg_access_info#:#Wer das Modul nutzen darf, zusätzlich zu den ILIAS-Rechten am Objekt. Ohne gewählte Rollen gelten nur die ILIAS-Rechte.
-abs_cfg_access_info_more#:#Eine Klasse sieht nur, wer sie angelegt hat oder in ihrer Zugriffsliste steht und die Rollenprüfung besteht. „Schreiben“ am Objekt allein reicht nicht.
 abs_roles_required#:#Pflichtrollen (alle nötig)
 abs_roles_required_info#:#Wer alle diese Rollen hat, darf das Modul nutzen.
 abs_roles_extra#:#Zusätzliche Rollen (eine genügt)
@@ -1081,7 +1064,6 @@ abs_tb_mail_resubmit_body#:#In der Klasse {Klasse} ist heute {Anzahl} Wiedervorl
 abs_tb_title_mail_resubmit_body#:#Mail Wiedervorlage: Text
 abs_tb_info_mail_resubmit_body#:#Platzhalter: {Klasse}, {Anzahl}, {Link}. Nie Namen von Schülerinnen oder Schülern.
 abs_class_info#:#Titel dieses Eintrags und Klassenlehrkraft für die Briefe. Klasse und Bildungsgang gelten für die ganze Klasse.
-abs_class_info_more#:#Name und Kürzel der Klassenlehrkraft stehen in den Briefen (Felder „Name_L“ und „ZEI“). Die Klasse sehen nur Sie und die Personen, die Sie unter „Zugriff“ eintragen.
 abs_class_no_forms#:#Es gibt noch keinen Bildungsgang. Die Administration legt ihn unter Allgemein › Bildungsgänge an.
 abs_class_name#:#Titel
 abs_class_name_info#:#Nur der Name dieses Eintrags, z. B. „Briefe 2026/27“. Er steht nie in den Briefen.
@@ -1094,7 +1076,6 @@ abs_class_teacher_info#:#Name, wie er im Brief stehen soll.
 abs_class_initials#:#Kürzel
 abs_class_initials_info#:#Kürzel der Klassenlehrkraft für das Zeichen im Brief.
 abs_data_info#:#Die Schülerinnen und Schüler kommen automatisch aus dem Reiter „Schüler*innen“.
-abs_data_info_more#:#Das Plugin liest die Spalten nach dem Format des Bildungsgangs. Neue Schülerinnen und Schüler kommen von selbst dazu, Änderungen werden übernommen; niemand wird entfernt. Wer die Klasse verlassen hat, wird hier von Hand archiviert. Von Hand ergänzte Werte (z. B. ein Geburtstag) wirken sofort.
 abs_data_status#:#%d Schülerinnen und Schüler aus den Klassenstammdaten.
 abs_upload#:#Schülerliste hochladen
 abs_upload_info#:#Export der Klasse als Excel- oder CSV-Datei.
@@ -1112,7 +1093,6 @@ abs_data_no_birth#:#Bei %d fehlt ein lesbarer Geburtstag; dort wählen Sie die L
 abs_data_skipped#:#%d Zeilen ohne Namen wurden übersprungen.
 abs_columns#:#Spalten zuordnen
 abs_columns_info#:#Welche Spalte der Datei wohin gehört. Pflicht sind Name, Vorname und Geburtstag.
-abs_columns_info_more#:#Ihre Zuordnung gilt nur für diese Klasse und ändert das Format nicht. Passt die Datei grundsätzlich nicht, kann die Administration das Format des Bildungsgangs anpassen.
 abs_columns_no_file#:#Bitte zuerst eine Schülerliste übernehmen.
 abs_columns_save#:#Zuordnung speichern
 abs_columns_saved#:#Die Zuordnung ist gespeichert.
@@ -1180,12 +1160,6 @@ abs_del_students#:#%d Schülerdatensätze dieser Klasse
 abs_access_sees#:#Sieht die Klasse?
 abs_access_sees_yes#:#Ja
 abs_access_sees_no#:#Nein: %s
-abs_access_rules#:#Eine Person sieht die Klasse, wenn alles zutrifft:
-abs_access_rule_list#:#Sie steht in dieser Liste. Wer die Klasse angelegt hat, steht immer darin und verwaltet die Liste.
-abs_access_rule_write#:#Sie hat das Recht „Bearbeiten“ an diesem Objekt.
-abs_access_rule_roles#:#Sie hat die Rollen, die die Administration für „Brief schreiben“ verlangt (falls eingestellt).
-abs_access_rule_column#:#Die Spalte „Sieht die Klasse?“ zeigt für jede Person, ob das zutrifft, und sonst, was fehlt.
-abs_access_rule_see_all#:#Ausnahme: Hat die Administration „Zusätzliche Rollen sehen alle Klassen“ eingeschaltet, sehen Personen mit diesen Rollen die Klasse auch ohne Eintrag und dürfen die Liste ebenfalls verwalten.
 abs_stage_file#:#Word-Datei hochladen
 abs_stage_file_info#:#DOCX mit Seriendruckfeldern. Sie kommt in die Briefvorlagen und gilt sofort für diesen Schritt; die Datei wird nie verändert.
 abs_stage_file_invalid#:#Bitte eine Word-Datei (DOCX) hochladen.
@@ -1226,7 +1200,6 @@ abs_form_import_invalid#:#Das ist keine gültige Export-Datei eines Bildungsgang
 abs_form_imported#:#Bildungsgang „%s“ mit %d Verfahrensschritten importiert. Bitte Feldzuordnungen prüfen.
 cfg_tab_absprofiles#:#Schulverwaltungsprogramm
 sis_info#:#Aus welchem Programm die Klassenstammdaten kommen und wie sie ins Plugin kommen. Darunter die Formate der Dateien.
-sis_info_more#:#Eine Schule hat ein Schulverwaltungsprogramm. Die Daten kommen als Datei (Excel/CSV), die eine Lehrkraft im Reiter „Schüler*innen“ hochlädt; jedes Format beschreibt, welche Spalte der Datei wohin gehört. Jeder Bildungsgang nutzt ein Format.
 sis_program#:#Schulverwaltungsprogramm
 sis_program_info#:#Das Programm, aus dem die Klassenstammdaten exportiert werden.
 sis_program_bbsv#:#BBS-Verwaltung
@@ -1239,7 +1212,6 @@ sis_import_info#:#Eine direkte Datenbankverbindung zu Untis kommt später.
 abs_cfg_profiles_info#:#So sind die Klassenstammdaten aufgebaut, die Sie aus Ihrem Schulverwaltungsprogramm exportieren: welche Spalte wohin gehört. Ein Format kann von mehreren Bildungsgängen genutzt werden; verknüpft wird unter „Bildungsgänge“.
 cfg_tab_tracks#:#Bildungsgänge
 cfg_tracks_info#:#Die Bildungsgänge der Schule, z. B. Berufsfachschule oder Berufsschule, mit ihrem Format der Klassenstammdaten, ihrer Notenskala und ihren Gefährdungsstufen. Jede Klasse wählt ihren Bildungsgang.
-cfg_tracks_info_more#:#Das Format beschreibt die Datei aus dem Schulverwaltungsprogramm. Der Upload im Reiter „Schüler*innen“ nimmt das Format des Bildungsgangs der Klasse. Notenskala und Gefährdungsstufen erscheinen nur, wenn das Modul Notenabfrage bzw. Gefährdung der Versetzung eingeschaltet ist. Die Verfahrensschritte des Absentismus und die Word-Vorlagen der Module stehen unter Module.
 cfg_tracks_classes#:#Klassen
 abs_forms_none_steps#:#Noch kein Bildungsgang angelegt. Die Bildungsgänge legen Sie unter Allgemein › Bildungsgänge an.
 abs_form_steps#:#Schritte bearbeiten
@@ -1249,7 +1221,6 @@ hub_track_info#:#Bestimmt das Format der Klassenstammdaten und im Absentismus di
 cls_format_of_track#:#%s (Format des Bildungsgangs „%s“)
 cls_format_track_info#:#Das Format kommt aus dem Bildungsgang der Klasse. Passt es nicht, ändert die Administration das Format des Bildungsgangs.
 abs_class_form_of_object#:#Der Bildungsgang ist für die ganze Klasse eingestellt.
-abs_cfg_profiles_info_more#:#Ein Format entsteht aus einer Datei Ihres Schulverwaltungsprogramms: Gelesen wird nur die Kopfzeile, die Datei selbst und ihre Zeilen werden nicht gespeichert. Das Plugin schlägt die Zuordnung vor; jede Zeile lässt sich ändern. Ein Format, das Sie löschen, kommt nicht wieder.
 abs_profiles#:#Formate der Klassenstammdaten
 abs_profile_add#:#Neues Format aus einer Datei
 abs_profile_edit#:#Format der Klassenstammdaten
@@ -1269,7 +1240,6 @@ abs_profile_copy#:#Kopieren
 abs_profile_copy_title#:#%s (Kopie)
 abs_profile_copied#:#Die Kopie ist angelegt.
 abs_profile_confirm_delete#:#Dieses Format löschen? Bildungsgänge, die es nutzen, haben danach kein Format mehr.
-abs_profile_edit_info_more#:#Aus der Datei wird nur die Kopfzeile gelesen; Datei und Zeilen werden nicht gespeichert. Die Beispielwerte tippen Sie selbst ein (erfunden, nie echte Schülerdaten); sie dienen nur der Vorschau. Die Seriendruckfelder der Word-Vorlagen ordnen die Module selbst den Spalten zu. Fehlt einer Datei eine Spalte, ergänzt man den Wert von Hand im Reiter „Schüler*innen“.
 abs_profile_unused#:#– nicht verwendet –
 abs_profile_example_of#:#Beispielwert für %s
 abs_profile_field_of#:#Feld im Plugin für %s
@@ -1319,7 +1289,6 @@ abs_tab_settings#:#Einstellungen
 abs_tab_class#:#Klasse
 abs_tab_access#:#Zugriff
 abs_cases_info#:#Wählen Sie, um wen es geht. Danach sehen Sie alle Briefe, die zum Bildungsgang passen.
-abs_cases_info_more#:#Absentismus-Briefe gehören zu einem Verfahren. Es beginnt mit dem ersten Brief. Jeder Brief ist zuerst ein Entwurf; nach dem Versand markieren Sie ihn als verschickt. Danach zeigt die Liste, wann der nächste Brief fällig ist. Beim Brief der Klassenlehrkraft schreiben Sie den Text selbst in Word; er wird nicht gespeichert.
 abs_cases_setup#:#Zuerst die Klasse einrichten: 1. Bildungsgang und Klassenlehrkraft wählen, 2. die Schülerliste hochladen.
 abs_cases_setup_class#:#Klasse einrichten
 abs_cases_setup_list#:#Schülerliste hochladen
@@ -1363,7 +1332,6 @@ abs_del_cases#:#%d Verfahren mit ihren Briefen
 abs_letter_new#:#Neuer Brief
 abs_letter_edit#:#Angaben ändern
 abs_letter_info#:#Verfahrensschritt, Briefdatum und Fehltage angeben und den Empfänger wählen. Auf der nächsten Seite prüfen Sie alle Felder des Briefs.
-abs_letter_info_more#:#Der Empfänger steht fest: Bei Minderjährigen Erziehungsberechtigte/r 1, bei Volljährigen die Schülerin oder der Schüler. Maßgeblich ist das Alter am Briefdatum; es wird bei jedem Aufruf neu berechnet, ein Geburtstag zählt also sofort. Der Brief ist ein Entwurf, bis Sie ihn als verschickt markieren.
 abs_letter_no_stages#:#Für den Bildungsgang dieser Klasse gibt es noch keine Verfahrensschritte. Die Administration legt sie unter Module › Brief schreiben › Verfahrensschritte an.
 abs_letter_stage_info#:#Nur Schritte, die zum Alter passen; vorgeschlagen ist der nächste.
 abs_letter_date#:#Briefdatum
@@ -1385,7 +1353,6 @@ abs_salutation_female#:#Frau
 abs_salutation_male#:#Herr
 abs_letter_to_check#:#Weiter zur Prüfung ›
 abs_check_info#:#Oben sehen Sie den Brief. Stimmt etwas nicht, ändern Sie es unter „Angaben im Brief ändern“; die Schülerliste bleibt dabei unverändert.
-abs_check_info_more#:#Korrekturen gelten auch für spätere Briefe dieses Verfahrens, außer Datumsfeldern und Fehltagen. Die Schülerdaten selbst bleiben unverändert. Hinweise blockieren nie; der Brief lässt sich immer erstellen.
 abs_check_sent_info#:#Dieser Brief ist verschickt; die Werte lassen sich nicht mehr ändern. Sie können ihn erneut herunterladen.
 abs_check_fields#:#Felder des Briefs
 abs_check_fields_info#:#Unter jedem Feld steht, woher der Wert kommt.
@@ -1428,12 +1395,10 @@ abs_stage_salutation_neutral#:#immer neutral
 abs_letter_salutation_fixed#:#Anrede: %s
 abs_preview#:#Vorschau
 abs_preview_info#:#So sieht der Text des Briefs aus. Markiert ist, was das Plugin einsetzt; mit der Maus darauf sehen Sie, woher es kommt.
-abs_preview_info_more#:#Die Vorschau zeigt nur den Text, nicht das Layout (Briefkopf, Schrift, Abstände). Rot markiert ist ein Feld ohne Wert. Das genaue Aussehen zeigt der Word-Download.
 abs_preview_failed#:#Die Vorschau konnte nicht erstellt werden. Der Word-Download funktioniert trotzdem.
 abs_preview_button#:#Vorschau mit Beispieldaten
 abs_preview_docx#:#Vorschau herunterladen (Word)
 abs_preview_admin_info#:#Der Brief dieses Verfahrensschritts mit einer erfundenen Schülerin (nie echte Daten). Markiert ist, was das Plugin einsetzt; mit der Maus darauf sehen Sie, woher es kommt.
-abs_preview_admin_info_more#:#Rot markiert ist ein Feld ohne Wert: Prüfen Sie dann die Zuordnung. Die Vorschau zeigt nur den Text; das genaue Aussehen zeigt der Word-Download.
 abs_sample_class#:#Beispielklasse
 abs_sample_teacher#:#Beispiel-Lehrkraft
 abs_grp_recipient#:#Empfänger (Anschrift)
@@ -1655,7 +1620,6 @@ abs_letter_note_section_info#:#Notiz und Anlagen gehören zu diesem Brief und la
 abs_next_section_info#:#Jeder Schritt des Bildungsgangs für die Altersgruppe, dazu Gespräch und sonstiger Schritt.
 cfg_tab_teachers#:#Lehrkräfte
 cfg_teachers_info#:#Die Lehrkräfte dieser Klasse; tragen Sie sich auch selbst ein, wenn Sie in dieser Klasse unterrichten. Klassenlehrkräfte dürfen alles; die anderen sehen den Sprechtag und tragen Noten ein, wenn sie eingeladen sind.
-cfg_teachers_info_more#:#Namen oben eintippen, aus der Liste wählen und „Hinzufügen“ klicken. Der Schieberegler „Klassenlehrkraft“ speichert sofort. Aufgenommen werden kann nur, wer über die ILIAS-Rolle Bearbeitungsrechte an diesem {NAME}-Objekt hat. Den Absentismus sehen nur Klassenlehrkräfte und die Schulleitung. Die Schulleitung darf immer alles. Solange niemand eingetragen ist, gilt wie bisher: Wer über die ILIAS-Rolle Bearbeitungsrechte hat, darf alles.
 cfg_teachers_none#:#Noch keine Lehrkräfte. Fügen Sie oben Lehrkräfte hinzu.
 cfg_teachers_name#:#Name
 cfg_prompt_copy#:#Prompt für die KI kopieren
@@ -1681,7 +1645,6 @@ grd_cron_info#:#Wer noch nicht alles eingetragen hat, bekommt eine ILIAS-Mail mi
 grd_remind_days#:#Tage vor „Noten eintragen bis“
 grd_keep_days#:#Tage nach „Noten eintragen bis“
 grd_scales_info#:#Die Notenskalen der Schule, jeweils mit der Zahl für den Mittelwert. Jeder Bildungsgang kann mit einer Notenskala verknüpft werden.
-grd_scales_info_more#:#Eine Liste kann als CSV oder xlsx hochgeladen werden. Eine Skala mit demselben Namen bekommt die Noten aus der Datei, neue Skalen kommen dazu, gelöscht wird nichts. Danach lässt sich alles von Hand ändern.
 grd_scales_none#:#Es gibt noch keine Notenskala.
 grd_scale_add#:#Notenskala hinzufügen
 grd_scales_upload#:#Notenskalen hochladen
@@ -1732,7 +1695,6 @@ mng_tab_teachers#:#Lehrkräfte
 mng_tab_classes#:#Schüler*innen
 mng_teacher_no_write#:#%s hat über die ILIAS-Rolle keine Bearbeitungsrechte an diesem {NAME}-Objekt und kann nicht aufgenommen werden.
 cls_info#:#Alle Schüler*innen der Klasse auf einen Blick. Ändern können Sie die Angaben unter „Daten“ oder mit „Alle Angaben“.
-cls_info_more#:#Eine neue Datei ergänzt und aktualisiert Schülerinnen und Schüler, sie löscht niemanden. Wer in der neuen Datei fehlt, wird unter „Daten“ oben genannt und bei Bedarf als ausgeschieden markiert (Unterreiter „Ausgeschieden“). Erkannt wird eine Schülerin an der Schülernummer, ohne Nummer an Nachname, Vorname und Geburtsdatum. Mehrere Dateien, z. B. die Listen mehrerer Klassen eines Bildungsgangs, werden zu einer Gruppe zusammengeführt.
 cls_upload#:#Liste einlesen
 cls_none#:#Für die Gruppe %s sind noch keine Schülerdaten eingelesen.
 cls_upload_form_info#:#Für die Gruppe %s, Datei aus %s. Die ganze Datei wird übernommen; weitere Dateien (z. B. weitere Klassen) werden zusammengeführt. Vor dem Speichern sehen Sie, was sich ändert.
@@ -1775,7 +1737,6 @@ grd_q_missing_teachers#:#Es ist noch keine Lehrkraft eingeladen.
 grd_q_missing_teachers_button#:#Lehrkräfte einladen
 grd_q_not_ready#:#Die Abfrage ist noch nicht fertig eingerichtet. Bitte später noch einmal öffnen.
 grd_q_enter_info#:#Tragen Sie die Noten ein und klicken Sie auf „Speichern“. In grau hinterlegte Felder können Sie nichts eintragen.
-grd_q_enter_info_more#:#Erlaubt sind nur die Noten der Notenskala; andere Zeichen nimmt das Feld nicht an. Ein leeres Feld löscht Ihre Note. Eine kleine graue Ecke in einem Feld zeigt Noten der anderen Lehrkräfte; sie erscheinen, wenn Sie mit der Maus darüberfahren. Geänderte Felder sind leicht gelb, bis Sie speichern.
 grd_q_view_info#:#Sie können in dieser Abfrage keine Noten eintragen, nur ansehen.
 grd_q_fact_class#:#Klasse %s
 grd_q_fact_deadline#:#Noten eintragen bis %s
@@ -1792,7 +1753,6 @@ grd_q_export#:#Als Excel-Datei herunterladen
 grd_q_progress#:#Stand der Lehrkräfte
 grd_q_progress_line#:#%s: %d von %d Noten
 grd_q_setup_info#:#Legen Sie fest, wer was einträgt, und bis wann.
-grd_q_setup_info_more#:#Eine Spalte behält ihre Noten, solange es sie gibt: bei „Einschätzung“ die Spalte einer Lehrkraft, bei „Fächer“ ein Fach mit demselben Namen. Mit „Als eigene Vorlage speichern“ steht die Abfrage bei Ihrer nächsten Abfrage zur Auswahl.
 grd_q_template_info#:#Übernimmt Art, Fächer mit ihren Lehrkräften, Notenskala und Anzeige. Danach können Sie alles anpassen.
 grd_q_template_select#:#Eigene Vorlage
 grd_q_columns#:#Spalten und Noten
@@ -1839,7 +1799,6 @@ grd_q_save_own_title#:#Name der Vorlage
 grd_q_saved#:#Die Einstellungen sind gespeichert.
 grd_q_saved_own#:#Die Einstellungen sind gespeichert, auch als eigene Vorlage „%s“.
 grd_q_teachers_page_info#:#Wählen Sie, wer Noten einträgt. Die Personen kommen aus dem Reiter „Lehrkräfte“; tragen Sie sich dort auch selbst ein, wenn Sie in dieser Klasse unterrichten.
-grd_q_teachers_page_info_more#:#Eingeladene Lehrkräfte sehen die Abfrage in der Liste und tragen ihre Noten ein. Einrichten können sie nichts. Die Schulleitung sieht jede Abfrage.
 grd_q_teachers#:#Eingeladene Lehrkräfte
 grd_q_teachers_info#:#Jede eingeladene Lehrkraft gibt in jeder Spalte eine Note.
 grd_q_teachers_info_subjects#:#Jede eingeladene Lehrkraft trägt nur in den Fächern ein, die Sie bei ihr ankreuzen.
@@ -1877,8 +1836,6 @@ cls_format_info#:#Wie die Datei aufgebaut ist (Administration › Allgemein › 
 cls_format_auto#:#Automatisch erkennen
 cls_preview_format#:#Gelesen mit dem Format „%s“
 cls_preview_usual#:#Gelesen mit den üblichen Spaltennamen (kein Format passt)
-cfg_areas_info_more#:#Eltern und Betriebe arbeiten nicht im normalen ILIAS der Schule; die Module legen ihre Gruppen im Bereich für Externe an. Lehrkräfte und Schüler*innen stehen hier nicht. Das Plugin ändert keine vorhandenen Rechte; die vergibt die ILIAS-Administration. Nur beim Anlegen des Ordners für {NAME}-Objekte wählen Sie, wer ihn öffnen darf. „Nur als Registerkarte“ schaltet in ILIAS dieselbe Einstellung wie „Magazin › Module“. Solange sie gilt, zeigt ILIAS das Recht zum Anlegen in den Rollen nicht an; wer in dieser Zeit die Rechte einer Rolle speichert, muss es ihr für das Magazin später neu geben.
-cfg_intro_cron_more#:#Ein- und ausgeschaltet werden die Cron-Jobs unter Administration › Systemeinstellungen und Wartung › Cron-Jobs. Der Lösch-Job löscht für alle Module, auch wenn ein Modul ausgeschaltet ist.
 cfg_privacy_files#:#Hochgeladene Dateien
 cfg_privacy_accounts#:#Konten
 cfg_privacy_accounts_enabled#:#Konten automatisch löschen
@@ -1916,15 +1873,12 @@ cfg_tab_prtexts#:#Textbausteine
 cfg_tab_prgeneral#:#Aufbewahrung
 pr_tab_matrix#:#Gefährdungen
 pr_cfg_general_info#:#Wie lange ein Eintrag mit seinen Stufen und Briefen nach dem Konferenzdatum aufbewahrt wird.
-pr_cfg_general_info_more#:#Der tägliche Datenschutz-Cronjob löscht danach den Eintrag mit allen Stufen, Rückmeldungen und gespeicherten Briefen. Die automatische Löschung kann ausgeschaltet werden; dann löscht die Klassenlehrkraft selbst.
 pr_keep_on#:#Automatisch löschen
 pr_keep_on_info#:#Aus: Nichts wird automatisch gelöscht.
 pr_keep_days#:#Tage nach dem Konferenzdatum
 pr_keep_days_info#:#Standard: 365 Tage.
 pr_cfg_texts_info#:#Texte, die im Brief stehen und nicht in der Word-Vorlage: Anrede, Kreuze, Fächerliste.
-pr_cfg_texts_info_more#:#Bis zur ersten Änderung gilt der Standardtext; „Zurücksetzen“ stellt ihn wieder her. Die Texte des Bildungsgangs („Bildungsgang (im Brief)“, „Kombination“) stehen im Reiter „Bildungsgänge“.
 pr_cfg_tracks_info#:#Hier hinterlegen Sie die Word-Vorlagen der Briefe, je Bildungsgang eine für Minderjährige und eine für Volljährige.
-pr_cfg_tracks_info_more#:#Die Bildungsgänge selbst und ihre Gefährdungsstufen legen Sie unter Allgemein › Bildungsgänge fest. Jede Klasse wählt ihren Bildungsgang unter „Klasse einrichten“ (im Magazin: „Einstellungen“); danach richten sich Stufen und Vorlagen.
 pr_no_tracks#:#Es gibt noch keine Bildungsgänge. Legen Sie sie unter Allgemein › Bildungsgänge an.
 pr_to_tracks#:#Zu den Bildungsgängen
 pr_file_name#:#Blauer Brief
@@ -1956,7 +1910,6 @@ pr_template_saved#:#Die Vorlage ist hinterlegt. Die Felder sind automatisch zuge
 pr_template_name#:#Gefährdung der Versetzung · %s · %s
 pr_template_download#:#Herunterladen
 pr_fields_info#:#Wählen Sie für jedes Seriendruckfeld der Vorlage, womit es gefüllt wird.
-pr_fields_info_more#:#Das Plugin schlägt die Zuordnung nach den Feldnamen vor (z. B. „Faecher“, „Konferenzdatum“, „Kreuz_gefaehrdet“). Kreuzfelder bekommen ☒ bei der höchsten Stufe der Schülerin oder des Schülers, sonst ☐. Datumsfelder folgen dem Format der Vorlage (Schalter \@).
 pr_fields_title#:#Felder der %s
 pr_fields_none#:#Die Vorlage enthält keine Seriendruckfelder.
 pr_fields_suggested#:#Diese Zuordnung gilt schon. Ändern Sie sie nur, wenn etwas nicht stimmt.
@@ -2024,7 +1977,6 @@ pr_fact_class#:#Klasse %s
 pr_fact_conference#:#Konferenz am %s
 pr_fact_letter#:#Briefdatum %s
 pr_matrix_info#:#Tragen Sie direkt nach dem Namen die Stufe ein und kreuzen Sie die betroffenen Fächer mit „x“ an; alle anderen Zellen bleiben leer.
-pr_matrix_info_more#:#Groß- und Kleinschreibung ist egal. Jede Zeile mit Stufe bekommt einen Brief; nach der Stufe richten sich der Satz und die Kreuze im Brief, die angekreuzten Fächer stehen im Feld „Faecher“. Die Schülerinnen und Schüler kommen automatisch aus dem Reiter „Schüler*innen“; archivierte werden ausgeblendet, ihre Einträge bleiben.
 pr_matrix_invalid#:#Einige Zellen sind ungültig (rot markiert): bei „Stufe“ nur ein Kürzel der Stufen, bei den Fächern nur „x“. Bitte korrigieren.
 pr_matrix_saved#:#Die Gefährdungen sind gespeichert.
 pr_matrix_errors#:#Nicht gespeichert (kein Kürzel einer Stufe): %s
@@ -2065,7 +2017,6 @@ pr_tpl_deleted#:#Die Vorlage ist gelöscht.
 pr_tab_letters#:#Briefe
 pr_letters#:#Briefe
 pr_letters_info#:#Laden Sie die Briefe herunter, drucken Sie sie und geben Sie sie in die Post. Danach klicken Sie auf „… als verschickt markieren“; von selbst wird nichts verschickt.
-pr_letters_info_more#:#Minderjährige: Der Brief geht an Erziehungsberechtigte 1; volljährige Schülerinnen und Schüler bekommen ihn selbst. Das entscheidet das Alter am Briefdatum. Fehlt das Geburtsdatum, wählen Sie selbst. Name und Kürzel im Brief sind Ihre eigenen. „Herunterladen“ gibt eine Word-Datei mit allen Briefen einer Gruppe, ein Brief pro Seite; die Vorlage selbst bleibt unverändert.
 pr_letters_facts#:#Konferenz %s · Briefdatum %s · Unterschreibt %s, Kürzel %s.
 pr_letters_none#:#Noch niemand ist gefährdet. Tragen Sie die Stufen im Reiter „Gefährdungen“ ein.
 pr_letters_choose#:#Bei %d Schülerinnen und Schülern fehlt das Geburtsdatum oder ist nicht lesbar. Bitte wählen Sie, dann sind ihre Briefe im Download.
@@ -2133,14 +2084,12 @@ pr_levels_change#:#Stufen ändern
 pr_fi_subject_cross#:#Kreuz, wenn das Fach „%s“ gefährdet ist
 pr_tab_subjects#:#Fächer
 pr_subjects_page_info#:#Die Fächer der Konferenz, in der Reihenfolge der Matrix und des Briefs. Eintragen, aus einer Vorlage übernehmen oder aus einer Datei laden.
-pr_subjects_page_info_more#:#Eine Vorlage enthält nur die Fächer, nie Schülerinnen und Schüler, Stufen oder Daten. Unten können Sie eine Fächerliste herunterladen, von Ihrer KI erstellen lassen und hochladen.
 pr_missing_conference#:#Bitte zuerst den Titel und das Datum der Konferenz eintragen.
 pr_missing_subjects#:#Bitte zuerst die Fächer eintragen oder aus einer Datei übernehmen.
 pr_to_setup#:#Zum Einrichten
 pr_to_subjects#:#Zu den Fächern
 pr_subjects_file_box#:#Fächer aus Datei
 pr_subjects_file_box_info#:#Laden Sie die Vorlage herunter oder lassen Sie Ihre KI die Liste erstellen, dann laden Sie die Datei hier hoch.
-pr_subjects_file_box_info_more#:#Die Datei hat eine Spalte „Fach“ mit einem Fach pro Zeile, in der Reihenfolge der Matrix und des Briefs. Die Fächer kommen in die Felder oben; gespeichert wird erst mit „Speichern“. Stufen tragen Sie in der Matrix ein. Die Datei wird nicht aufbewahrt.
 pr_subjects_template#:#Vorlage herunterladen
 pr_subjects_file_info#:#CSV oder xlsx mit der Spalte „Fach“, ein Fach pro Zeile.
 pr_subjects_file_none#:#In der Datei wurden keine Fächer gefunden.
@@ -2166,7 +2115,6 @@ cls_archived_none#:#Niemand ist ausgeschieden.
 mng_tab_parents#:#Eltern
 mng_tab_companies#:#Betriebe
 par_info#:#Die Erziehungsberechtigten Ihrer Schüler*innen. Sie können allen oder ausgewählten eine E-Mail schreiben.
-par_info_more#:#Die Angaben kommen aus den Schülerdaten. „Bearbeiten“ ändert sie; jede Änderung steht danach unter „Schüler*innen › Fürs Sekretariat“. Die E-Mail öffnet sich im ILIAS-Mail-Editor; alle Adressen stehen in Bcc, so sieht niemand die anderen. Wer keine E-Mail-Adresse hat, wird vorher genannt.
 par_none#:#Es gibt noch keine Erziehungsberechtigten in den Schülerdaten.
 par_mail_all#:#E-Mail an alle Eltern
 par_col_name#:#Name
@@ -2174,7 +2122,6 @@ par_col_child#:#Kind
 par_col_phone#:#Telefon
 par_col_email#:#E-Mail
 cmp_info#:#Die Ausbildungsbetriebe Ihrer Schüler*innen. Ein Betrieb mit mehreren Azubis steht einmal da und bekommt eine E-Mail.
-cmp_info_more#:#Die Angaben kommen aus den Schülerdaten. „Bearbeiten“ ändert sie für alle Azubis des Betriebs; jede Änderung steht danach unter „Schüler*innen › Fürs Sekretariat“. Die E-Mail öffnet sich im ILIAS-Mail-Editor; alle Adressen stehen in Bcc, so sieht niemand die anderen. Wer keine E-Mail-Adresse hat, wird vorher genannt.
 cmp_none#:#Es gibt noch keine Betriebe in den Schülerdaten.
 cmp_mail_all#:#E-Mail an alle Betriebe
 cmp_col_name#:#Betrieb
@@ -2226,7 +2173,6 @@ cmp_field_c_phone#:#Telefon
 cmp_field_c_email#:#E-Mail
 mng_sub_office#:#Fürs Sekretariat
 off_info#:#Was von Hand geändert wurde und noch in den Schulcomputer muss. Geben Sie die Liste dem Sekretariat und haken Sie ab, was übernommen ist.
-off_info_more#:#Je Schüler*in steht nur das Ergebnis: der Wert im Schulcomputer und der neue Wert. Wer ein Feld zweimal ändert, steht einmal da; wer den alten Wert wieder einträgt, verschwindet. Nichts wird von selbst gelöscht.
 off_none#:#Es gibt keine offenen Änderungen.
 off_mode_open#:#Offen
 off_mode_done#:#Übernommen
@@ -2269,7 +2215,6 @@ off_doc_subtitle#:#Stand: %s
 off_doc_file#:#Änderungen fürs Sekretariat
 mng_sub_gaps#:#Lücken finden
 gap_info#:#Hier sehen Sie, was in den Schülerdaten fehlt oder falsch aussieht. Vorschläge übernehmen Sie mit einem Klick; jede Änderung steht danach unter „Fürs Sekretariat“.
-gap_info_more#:#Ein leeres Feld zählt nur als „fehlt“, wenn es bei mindestens einer anderen Person gefüllt ist, der Schulcomputer es also liefert. Betriebsfelder werden nur bei Schüler*innen mit Betrieb geprüft, Elternfelder nur, wenn es die Person gibt; Mobilnummern fehlen nie. Vorschläge kommen von anderen Azubis desselben Betriebs (nur wenn alle denselben Wert haben) oder aus der Adresse der Schüler*in. Was in Ordnung ist, blenden Sie aus; es bleibt ausgeblendet, solange sich der Wert nicht ändert.
 gap_no_students#:#Es gibt noch keine Schüler*innen. Lesen Sie zuerst eine Liste ein.
 gap_mode_all#:#Alle (%d)
 gap_mode_suggestion#:#Mit Vorschlag (%d)
@@ -2319,7 +2264,6 @@ gap_taken_all#:#%d Vorschläge übernommen. Die Änderungen stehen unter „Für
 cls_preview_classes#:#Klassen in der Datei: %s.
 tcd_school_source#:#Schüler*innen
 tcd_school_info#:#Die Daten kommen aus dem Reiter „Schüler*innen“ dieses Objekts. Was dort fehlt oder falsch ist, korrigieren Sie unter „Lücken finden“.
-tcd_school_info_more#:#Der Sprechtag nimmt immer alle aktiven Schüler*innen; neue erscheinen sofort, ausgeschiedene fallen weg. „Lücken finden“ zeigt nur, was für die Einladung gebraucht wird: bei Briefen die Adresse und die Felder der Vorlage, bei E-Mails die E-Mail-Adresse. Alle Lücken stehen im Reiter „Schüler*innen“ des Objekts. Ändern sich die Daten vor dem Versand, werden nie benutzte Konten in „3. Zugang“ mit „Aktualisieren“ neu erstellt. Nach dem Sperren bleibt der Stand des Versands.
 tcd_school_data#:#Schülerdaten
 tcd_school_from#:#Aus der Gruppe %s.
 tcd_school_counts#:#%d Schüler*innen · %d Betriebe · %d Einladungen · %d ohne E-Mail
@@ -2335,7 +2279,6 @@ tcd_school_group_company#:#Betrieb
 tcd_school_group_company_info#:#Jeder Betrieb bekommt eine Einladung mit allen seinen Azubis.
 tcd_school_group_saved#:#Gespeichert.
 grid_info#:#Alle Schüler*innen der Klasse, wie in Excel: Sie können direkt in die Zellen tippen und mit „Speichern“ alles auf einmal speichern. Jede Änderung steht danach unter „Fürs Sekretariat“.
-grid_info_more#:#Mit den Pfeiltasten wechseln Sie die Zelle, Enter geht eine Zeile tiefer. Mehrere Zellen aus Excel fügen Sie mit Strg+V ab der aktiven Zelle ein. Welche Spalten Sie sehen, wählen Sie oben mit „Spalten wählen“; die Auswahl gilt nur für Sie. Schülernummer und Klasse erkennen die Schüler*innen und werden nicht geändert. Ein Klick auf den Namen öffnet alle Angaben einer Person. Mit den Häkchen links wählen Sie Zeilen für „E-Mail schreiben“ oder „Als ausgeschieden markieren“; geänderte Zellen werden dabei zuerst gespeichert.
 grid_columns#:#Spalten wählen
 grid_columns_info#:#Wählen Sie die Spalten, die Sie in der Übersicht sehen und ändern wollen. Die Auswahl gilt nur für Sie.
 grid_group_student#:#Schüler*in
@@ -2378,7 +2321,6 @@ cron_polls#:#Umfragen: Erinnerung und Löschen
 cron_polls_info#:#Erinnert bei Umfragen im Reiter „Lehrkräfte“ einmal vor dem Ablaufdatum alle, die noch nicht abgestimmt haben, und löscht Umfragen mit Löschfrist nach Ablauf dieser Frist.
 cron_result_polls#:#%d Erinnerungen verschickt, %d Umfragen gelöscht.
 poll_info#:#Fragen Sie die Lehrkräfte der Klasse, z. B. nach einem Termin. Alle Lehrkräfte stimmen ab und sehen das Ergebnis mit Namen.
-poll_info_more#:#Anlegen, ändern, erinnern und löschen dürfen die Klassenlehrkräfte und die Schulleitung; alle anderen Lehrkräfte der Klasse stimmen ab und können ihre Stimme bis zum Ablaufdatum ändern. Die Einladung geht als ILIAS-Mail von Ihrem Konto an alle Lehrkräfte der Klasse. Wer noch nicht abgestimmt hat, bekommt automatisch eine Erinnerung (einstellbar pro Umfrage) oder mit „Jetzt erinnern“. Eine Umfrage wird von Hand gelöscht oder nach der Löschfrist, die Sie angeben.
 poll_add#:#Neue Umfrage
 poll_edit#:#Umfrage bearbeiten
 poll_none#:#Es gibt noch keine Umfrage.
@@ -2443,7 +2385,6 @@ poll_not_asked#:#Sie sind bei dieser Umfrage nicht gefragt.
 poll_saved_invited#:#Die Umfrage ist gespeichert; %d Lehrkräfte haben jetzt die Einladung bekommen.
 mng_sub_accounts#:#ILIAS-Konten
 acc_link_info#:#Hier legen Sie fest, welches ILIAS-Konto zu welcher Schülerin oder welchem Schüler gehört. Das Plugin macht Vorschläge, Sie bestätigen sie.
-acc_link_info_more#:#Gesucht wird nur unter den Mitgliedern der Kurse oder Gruppen, die Sie wählen: zuerst nach der gleichen E-Mail, sonst nach gleichem Vor- und Nachnamen, und nur wenn genau ein Mitglied passt. Erst eine bestätigte Zuordnung wird benutzt (z. B. für Erinnerungen bei Abgaben). Wer kein Konto hat, bekommt keine Mail; die Zuordnung kann später nachgeholt werden. Jeden Tag wird neu gesucht; gibt es etwas Neues zu prüfen, bekommen die Klassenlehrkräfte eine ILIAS-Mail und sehen eine Meldung auf der Startseite. Bestätigen und ändern dürfen nur die Klassenlehrkräfte und die Schulleitung; jede Änderung wird gespeichert.
 acc_no_source#:#Wählen Sie zuerst den ILIAS-Kurs oder die Gruppe, in der die Schüler*innen dieser Klasse Mitglied sind.
 acc_choose_source#:#Kurs oder Gruppe wählen
 acc_change_source#:#Kurs oder Gruppe ändern
@@ -2506,7 +2447,6 @@ sbm_tb_mail_remind_body#:#Hallo,\n\nbei „{Titel}“ fehlt noch: {Fehlt}\nBitte
 sbm_tab_list#:#Abhaken
 sbm_tab_setup#:#Einrichten
 sbm_list_info#:#Haken Sie an oder tragen Sie ein, was abgegeben ist, und klicken Sie auf „Speichern“. Wer noch etwas schuldet, wird erinnert.
-sbm_list_info_more#:#Bedienung wie in Excel: Pfeiltasten wechseln die Zelle, die Leertaste setzt oder entfernt einen Haken, aus Excel kopierte Zellen lassen sich einfügen. Fährt man mit der Maus über einen Haken, sieht man, wer ihn wann gesetzt hat. Die Erinnerung ist eine ILIAS-Mail von Ihrem Konto an alle, bei denen noch etwas fehlt (ein Haken oder ein Text; nur Schüler*innen mit bestätigtem ILIAS-Konto, siehe Schüler*innen › ILIAS-Konten) und, wenn eingestellt, an die E-Mail der Eltern; alle in Bcc, der Zettel hängt an. Sie nennt, was fehlt, nie Namen. Texte sehen nur Lehrkräfte. Nichts wird automatisch gelöscht.
 sbm_not_announced#:#Dieses Klassengeschäft ist noch nicht angekündigt. Stellen Sie „Abgeben bis“ ein und benachrichtigen Sie die Schüler*innen.
 sbm_to_setup#:#Zu „Einrichten“
 sbm_deadline#:#Abgeben bis
@@ -2623,7 +2563,6 @@ sbm_kind_info#:#Text ohne Erinnerung
 sbm_mail_failed#:#ILIAS hat die Mail nicht angenommen. Bitte später noch einmal versuchen oder die Administration fragen (Mail-Einstellungen).
 cfg_tab_transfer#:#Einstellungen sichern
 tr_info#:#Laden Sie alle Einstellungen der Plugin-Administration als eine Datei herunter, z. B. als Sicherung oder für eine andere Schule oder einen Testserver. Eine solche Datei können Sie hier wieder hochladen.
-tr_info_more#:#In der Datei stehen nur Einstellungen der Administration: Rollen, Bereiche, Vorgaben, Bildungsgänge, Formate, Notenskalen, Gefährdungsstufen, Verfahrensschritte, Mailtexte und Textbausteine, Briefvorlagen und Zettel. Niemals Schüler*innen, Klassen, Einträge, Konten oder Noten. Word-Vorlagen werden bereinigt (keine alten Seriendruck-Werte); .doc- und .odt-Dateien lassen sich nicht bereinigen und kommen nicht mit. Das Hochladen geschieht ganz oder gar nicht: Bei einem Fehler bleibt alles, wie es war. Rollen und Bereiche werden mit ihrem Namen gespeichert und beim Hochladen über den Namen gesucht, weil ihre Nummern nur auf diesem Server gelten.
 tr_export#:#Einstellungen herunterladen
 tr_export_info#:#Eine ZIP-Datei mit allen Einstellungen der Administration.
 tr_contacts#:#Ansprechpersonen mitnehmen
@@ -2663,7 +2602,6 @@ tr_warn_user#:#Den ILIAS-Benutzer „%s“ (Ansprechperson) gibt es hier nicht; 
 tr_warn_unresolved#:#%d Verweise (z. B. eine Vorlage eines Verfahrensschritts) zeigen auf etwas, das es hier nicht gibt oder das nicht mit übernommen wird; dort bleibt der jetzige Wert.
 cfg_tab_check#:#Konfiguration prüfen
 chk_info#:#Hier sehen Sie, was in der Administration noch fehlt, dazu Hinweise und Tipps. Ein Klick auf „Öffnen“ führt an die Stelle, wo Sie es einstellen.
-chk_info_more#:#„Fehlt“ bedeutet: Ohne diese Einstellung funktioniert etwas nicht. „Hinweis“: Es geht, aber wahrscheinlich nicht so, wie gewünscht. „Tipp“: Es geht, könnte aber bequemer sein. Die Prüfung ändert nichts.
 chk_all_good#:#Alles eingerichtet. Es fehlt nichts.
 chk_summary#:#Es fehlt: %d · Hinweise: %d · Tipps: %d
 chk_level_missing#:#Fehlt
@@ -2741,7 +2679,6 @@ mng_tab_events#:#Termine
 mng_sub_events#:#Termine
 mng_sub_evset#:#Einstellungen
 ev_info#:#Die Termine dieser Klasse. Jede Lehrkraft kann einen Termin hinzufügen und wählen, in welchen Kalendern er erscheint.
-ev_info_more#:#Gehört die Klasse zu einer ILIAS-Gruppe, ist deren Kalender schon angehakt; alle Mitglieder sehen den Termin dort. Ohne Haken steht der Termin nur in dieser Liste. Für den Kalender einer Gruppe oder eines Kurses braucht man dort in ILIAS das Recht, Termine anzulegen; fehlt es, ist das Kästchen ausgegraut. Ändern und Löschen wirken in allen Kalendern, in die der Termin eingetragen ist. Ändern und löschen dürfen die Person, die ihn angelegt hat, die Klassenlehrkräfte und die Schulleitung. Mit Erinnerung bekommen alle Mitglieder der angehakten Gruppen und Kurse die gewählte Zahl Tage vorher eine ILIAS-Mail.
 ev_add#:#Termin hinzufügen
 ev_edit#:#Termin bearbeiten
 ev_form_info#:#Titel und Datum genügen; alles andere ist freiwillig.
@@ -2782,7 +2719,6 @@ ev_not_yours#:#Diesen Termin dürfen nur die Person, die ihn angelegt hat, die K
 ev_delete_confirm#:#Wollen Sie diesen Termin wirklich löschen?
 ev_delete_confirm_cal#:#Wollen Sie diesen Termin wirklich löschen? Er wird auch aus allen Kalendern gelöscht, in die er eingetragen ist.
 ev_set_info#:#Wählen Sie die ILIAS-Gruppen und -Kurse dieser Klasse. In ihren Kalendern können Termine erscheinen, und ihre Mitglieder können Erinnerungen bekommen.
-ev_set_info_more#:#Die eigene Gruppe der Klasse gehört immer dazu. Angeboten werden Ihre eigenen Gruppen und Kurse, in denen Sie Termine anlegen dürfen; jede andere wählen Sie unter „Gruppe oder Kurs hinzufügen“ aus dem ILIAS-Baum. Ob ein Termin in einem Gruppenkalender erscheint, wählt man bei jedem Termin; dafür braucht die Lehrkraft das Recht in dieser Gruppe.
 ev_groups#:#Verbundene Gruppen und Kurse
 ev_group_own#:#%s: Gruppe dieser Klasse, immer dabei
 ev_groups_info#:#Ihre Gruppen und Kurse, in denen Sie Termine anlegen dürfen.
@@ -2864,7 +2800,6 @@ ov_office_dep#:#Stellvertretung
 ov_office_none#:#noch niemand
 ov_sub_summary#:#Zusammenfassung
 sum_info#:#Eine Tabelle wie in Excel: links die Schüler*innen, vorne die grauen Spalten mit dem aktuellen Stand aus den Modulen, dahinter eigene Spalten; in jedes eigene Feld darf jede Lehrkraft dieser Klasse Text schreiben. Wer ein Feld zuletzt geändert hat, sehen Sie, wenn Sie mit der Maus darauf zeigen.
-sum_info_more#:#Gespeichert werden nur die Felder, die Sie auf dieser Seite geändert haben; was eine Kollegin inzwischen geschrieben hat, bleibt erhalten. Mit den Pfeiltasten springen Sie von Feld zu Feld. Spalten anlegen, umbenennen, verschieben und löschen dürfen die Klassenlehrkräfte und die Schulleitung.
 sum_add_col#:#Spalte hinzufügen
 sum_edit_cols#:#Spalten bearbeiten
 sum_cols_info#:#Die Spalten der Zusammenfassung, von links nach rechts.
@@ -2882,7 +2817,6 @@ sum_no_columns_manage#:#Es gibt noch keine Spalten. Legen Sie die erste an, zum 
 sum_saved#:#%d Felder gespeichert.
 rep_title#:#Bericht
 rep_info#:#Alles, was über diese Person in den Modulen steht. Nur Klassenlehrkräfte sehen diese Seite.
-rep_info_more#:#Der Bericht wird bei jedem Öffnen neu zusammengestellt und nirgends gespeichert. Module ohne Eintrag zu dieser Person fehlen hier. Die PDF-Datei enthält persönliche Daten: nur sicher ablegen und nicht an externe E-Mail-Adressen schicken.
 rep_pdf#:#Als PDF herunterladen
 rep_data#:#Alle Angaben
 rep_person#:#Zur Person
@@ -2935,13 +2869,10 @@ tcd_invite_by_letter_info#:#Zum Ausdrucken in „4. Brief“.
 tcd_invite_by_mail#:#Per E-Mail
 tcd_invite_by_mail_info#:#Zum Senden in „4. E-Mail“.
 tcd_gap_info#:#Hier steht nur, was für die Einladung zu diesem Sprechtag fehlt oder falsch aussieht. Vorschläge übernehmen Sie mit einem Klick.
-tcd_gap_info_more#:#Bei Briefen zählen Name, Betrieb, Adresse und die Felder, die Ihre Briefvorlage nutzt; bei E-Mails die E-Mail-Adresse des Betriebs. Jede Änderung gilt für das ganze Objekt und steht unter „Schüler*innen › Fürs Sekretariat“. Alle anderen Lücken stehen dort unter „Lücken finden“. Was in Ordnung ist, blenden Sie aus.
 tcd_mail_invite#:#Einladung per E-Mail
 tcd_mail_invite_body_info#:#Text der Mail. [Zugangsdaten] setzt Benutzername und Passwort oder den Code ein, je nach „3. Zugang“.
 tcd_invite_text_info#:#Diese Mail bekommt jeder Betrieb mit seinen eigenen Daten. Den Text können Sie frei ändern.
-tcd_invite_text_info_more#:#Die Felder in eckigen Klammern füllt das Plugin; alle möglichen Felder stehen unter dem Formular. Die Vorgabe für alle Sprechtage steht in der Verwaltung des Plugins unter Module › Sprechtag › Mails.
 tcd_invite_info#:#Prüfen Sie die Vorschau und senden Sie dann die Einladungen.
-tcd_invite_info_more#:#Jede Einladung geht einzeln von Ihrer E-Mail-Adresse. Das Plugin merkt sich, wer schon eine hat; beim nächsten Senden bekommen sie nur die übrigen. Das Startpasswort steht nur in der Mail.
 tcd_invite_state#:#%1$d noch offen, %2$d schon verschickt, %3$d ohne E-Mail-Adresse
 tcd_invite_again#:#Auch an Betriebe, die schon eine Einladung haben
 tcd_invite_again_info#:#Wer sich noch nie angemeldet hat, bekommt dabei ein neues Startpasswort; die ältere Mail gilt dann nicht mehr.
@@ -2990,7 +2921,6 @@ grp_settings_title#:#Gruppe in ILIAS
 grp_settings_info#:#Dieses {NAME}-Objekt gehört zu „%s“. Wer dort Administrator*in und Lehrkraft ist, ist hier Klassenlehrkraft.
 grp_settings_gone#:#Die Gruppe dieses {NAME}-Objekts gibt es nicht mehr oder sie liegt im Papierkorb. Die Administration kann eine andere zuordnen.
 grp_teachers_info#:#Die Lehrkräfte kommen aus der Gruppe. Wer sie verwaltet, ist Klassenlehrkraft und darf alles.
-grp_teachers_info_more#:#Wer in der Gruppe ist und die Rolle für Lehrkräfte hat, steht automatisch hier. Mit dem Schieberegler machen Sie weitere Personen zur Klassenlehrkraft. Oben können Sie Lehrkräfte hinzufügen, die nicht in der Gruppe sind. Andere Lehrkräfte der Schule, die die Gruppe öffnen dürfen, sehen dasselbe wie eine Lehrkraft dieser Klasse, bekommen aber keine Mails. Den Absentismus sehen nur Klassenlehrkräfte und die Schulleitung.
 grp_teacher_admin#:#Ja, verwaltet die Gruppe
 grp_teacher_from_group#:#aus der Gruppe
 cfg_areas_classes#:#Ordner für {NAME}-Objekte
@@ -3063,7 +2993,6 @@ poll_tb_mail_feedback_body#:#Hallo,\n\nvielen Dank für Ihre Rückmeldung vom {D
 grp_exists#:#Die Administration ordnet es dieser Gruppe zu, danach sehen Sie hier alle Daten.
 cfg_tab_assign#:#Zuordnung
 cfg_assign_info#:#Jedes {NAME}-Objekt gehört fest zu einer Gruppe oder einem Kurs. Hier ordnen Sie vorhandene Objekte zu.
-cfg_assign_info_more#:#Was über die Registerkarte einer Gruppe entsteht, gehört automatisch zu ihr. „Noch nicht zugeordnet“ ist, was direkt im Magazin angelegt oder kopiert wurde. Beim Zuordnen bleiben alle Daten erhalten. Danach gelten die Lehrkräfte der Gruppe: Wer sie verwaltet, ist Klassenlehrkraft.
 cfg_assign_none#:#Es gibt noch kein {NAME}-Objekt.
 cfg_assign_object#:#Objekt
 cfg_assign_place#:#Liegt in
@@ -3086,7 +3015,6 @@ tcd_cls_classes#:#Klassen
 tcd_cls_open#:#Weitere Klassen einbeziehen …
 tcd_cls_open_info#:#Für einen gemeinsamen Sprechtag mehrerer Klassen.
 tcd_cls_info#:#Wählen Sie die Klassen, die auch zu diesem Sprechtag gehören. Ihre Klassenlehrkräfte bekommen eine Mail und stimmen in ILIAS zu.
-tcd_cls_info_more#:#Erst nach der Zustimmung kommen die Schüler*innen einer Klasse dazu. Sind Sie dort selbst Klassenlehrkraft, ist die Klasse sofort dabei. Ein Betrieb mit Azubis in mehreren Klassen bekommt nur eine Einladung. Die anderen Klassen sehen den Sprechtag mit ihren eigenen Schüler*innen und deren Terminen; ändern können ihn nur Sie. Eine Klasse steht zur Auswahl, sobald ihre Klassenlehrkraft in ihrer Gruppe einmal „{NAME}“ geöffnet hat.
 tcd_cls_back#:#‹ Zurück zu 1. Termin
 tcd_cls_chosen#:#Gewählte Klassen
 tcd_cls_choose#:#Klassen auswählen
@@ -3118,7 +3046,6 @@ tcd_guest_by#:#organisiert von %s
 tcd_guest_todo#:#Zustimmung zum Sprechtag geben oder ablehnen
 tcd_guest_ask#:#%1$s fragt: Darf %3$s am Sprechtag von %2$s teilnehmen?
 tcd_guest_ask_info#:#Wenn Sie zustimmen, bekommt die organisierende Klasse die Namen Ihrer Schüler*innen und die Angaben zu ihren Betrieben. Sie lädt damit die Betriebe ein.
-tcd_guest_ask_info_more#:#Zu den Angaben gehören Name, Klasse und Schülernummer sowie Name, Ansprechperson, Anschrift, Telefon und E-Mail des Betriebs. Bis die Einladungen verschickt sind, können Sie die Zustimmung zurücknehmen.
 tcd_guest_accept#:#Zustimmen
 tcd_guest_decline#:#Ablehnen
 tcd_guest_wait#:#Die Klassenlehrkraft hat noch nicht entschieden, ob die Klasse teilnimmt.
@@ -3285,10 +3212,7 @@ bks_show_codes#:#Codes und Konten ansehen
 bks_more#:#Erweitert
 bks_done_updated#:#Der Zugang ist auf dem neuesten Stand.
 bks_plan_nothing_new#:#Es ist schon alles angelegt. „Aktualisieren“ frischt nur die Texte der Termine auf.
-tcd_step1_more#:#Hochgeladene Dateien werden eine einstellbare Zahl von Tagen nach dem Sprechtag automatisch gelöscht. Die Teams stehen nach ihrem Namen sortiert. Lehrkräfte ohne ILIAS-Konto stehen im Brief und in der Buchung, bekommen aber keine eigene Übersicht „Meine Termine“. Ein Brief nennt nur die Teams der Klassen, aus denen die eigenen Azubis kommen.
 tcd_step1_more_parents#:#Hochgeladene Dateien werden eine einstellbare Zahl von Tagen nach dem Sprechtag automatisch gelöscht. Die Teams stehen nach ihrem Namen sortiert. Lehrkräfte ohne ILIAS-Konto stehen im Brief und in der Buchung, bekommen aber keine eigene Übersicht „Meine Termine“. Ein Brief nennt nur die Teams der Klassen, in die die eigenen Kinder gehen.
-tcd_notify_details#:#Die Benachrichtigungen kommen ins ILIAS-Postfach und werden je nach Mail-Einstellung der Person auch per E-Mail weitergeleitet. Buchungen in „Termine buchen“ werden sofort bestätigt, Buchungen direkt in der Buchungsliste nach spätestens 10 Minuten (Cron-Job „Buchungs-Mails“). Die Terminerinnerung geht einmal ab 8 Uhr hinaus, eine Mail je Konto mit allen eigenen Terminen. Die Absenderadresse ist immer die des ILIAS-Servers. Die neutrale Anrede steht in Briefen und in der Erinnerungsmail für [Anrede-Brief].
-bks_advanced_info_more#:#Wo Ausbildende (Rolle der Betriebe aus Verwaltung › Rollen) nach dem Login landen. Gesetzt über die ILIAS-Startseite pro Rolle beim Erstellen, Aktualisieren und beim Speichern hier. „Buchungsansicht des Plugins“ öffnet dieses {NAME}-Objekt und bei genau einem aktuellen Sprechtag direkt „Termine buchen“; die Rolle bekommt dafür Leserecht auf das Objekt. Hat ein anderes {NAME}-Objekt ebenfalls einen aktuellen Sprechtag, starten die Betriebe auf dem Dashboard. Die Gruppe können Sie in ILIAS selbst verschieben. Über „Gruppe öffnen“ prüfen Sie Mitglieder und Rechte direkt in ILIAS, über „Buchungsliste öffnen“ alle Termine und Buchungen. Die Höchstzahl der Buchungen wird beim Anlegen und Aktualisieren des Zugangs in die Buchungsliste geschrieben. Nach dem Löschen der Buchungsliste können Sie eine neue anlegen.
 bks_advanced_info_more_parents#:#Wo Eltern (Rolle der Eltern aus Verwaltung › Rollen) nach dem Login landen. Gesetzt über die ILIAS-Startseite pro Rolle beim Erstellen, Aktualisieren und beim Speichern hier. „Buchungsansicht des Plugins“ öffnet dieses {NAME}-Objekt und bei genau einem aktuellen Sprechtag direkt „Termine buchen“; die Rolle bekommt dafür Leserecht auf das Objekt. Hat ein anderes {NAME}-Objekt ebenfalls einen aktuellen Sprechtag, starten die Eltern auf dem Dashboard. Die Gruppe können Sie in ILIAS selbst verschieben. Über „Gruppe öffnen“ prüfen Sie Mitglieder und Rechte direkt in ILIAS, über „Buchungsliste öffnen“ alle Termine und Buchungen. Die Höchstzahl der Buchungen wird beim Anlegen und Aktualisieren des Zugangs in die Buchungsliste geschrieben. Nach dem Löschen der Buchungsliste können Sie eine neue anlegen.
 pr_no_track_ask#:#Eine Klassenlehrkraft oder die Schulleitung kann ihn wählen.
 pr_track_info#:#Gilt für die ganze Klasse.
@@ -3305,7 +3229,6 @@ stu_none_button#:#Liste einlesen
 return_to#:#‹ Zurück zu „%s“
 mng_tab_subjects#:#Fächer
 sub_info#:#Die Fächer dieser Klasse. Sie tragen sie hier einmal ein; neue Einträge bei „Gefährdung der Versetzung“ und „Notenabfrage“ beginnen damit.
-sub_info_more#:#In jedem Eintrag können Sie die Fächer für den Einzelfall ändern. Einträge, die schon Fächer haben, bleiben, wie sie sind. In dieser Reihenfolge stehen die Fächer auch in der Matrix und im Brief.
 sub_list_info#:#Eine Zeile pro Fach. Mit + und − fügen Sie Zeilen hinzu oder entfernen sie.
 sub_saved#:#Die Fächer der Klasse sind gespeichert.
 sub_other#:#Fächer übernehmen oder aus Datei laden
@@ -3478,7 +3401,6 @@ cb_tab_enter#:#Eintragen
 cb_tab_week#:#Woche
 cb_tab_excuse#:#Entschuldigen
 cb_excuse_info#:#Wer hat gefehlt und ist noch nicht entschuldigt? Ein Tipp auf ein Zeichen gilt für alle gefehlten Stunden des Tages.
-cb_excuse_info_more#:#Alles wird von selbst gespeichert. Ein zweiter Tipp auf dasselbe Zeichen macht den Tag wieder offen. Hat jemand mehrere offene Tage, gilt die Zeile beim Namen für alle zusammen. Ein Tipp auf den Namen, auch in „Eintragen“, „Woche“ und „Statistik“, zeigt alle Fehltage und Verspätungen dieser Person. Erledigte Tage finden Sie unter „Alle Fehltage“. Unter „Verspätungen“ entschuldigen Sie genauso, wer zu spät kam: Die Verspätung und die Minuten bleiben stehen. War jemand am selben Tag verspätet und hat Stunden gefehlt, gilt ein Tipp für beides. Diese Seite sehen nur Klassenlehrkräfte und die Schulleitung. „Auffällig häufig“ steht da ab drei Mal und bei mindestens 15 von 100 Gelegenheiten; bei Wochentag und Fach ab vier Mal, bei mindestens 25 von 100 und doppelt so oft wie sonst. Das ist nur gezählt, der Grund kann harmlos sein.
 cb_excuse_everybody#:#Alle Schüler*innen
 cb_excuse_open#:#Offene Fehltage: %d (%d Schüler*innen)
 cb_excuse_none_open#:#Keine offenen Fehltage
@@ -3528,7 +3450,6 @@ cb_pattern_unexcused#:#davon %d unentschuldigt
 cb_history#:#Änderungen
 cb_history_link#:#Änderungen an diesem Tag
 cb_history_info#:#Wer die Stunden dieses Tages eingetragen hat und was danach geändert wurde.
-cb_history_info_more#:#Solange eine Lehrkraft ihre Stunde noch einträgt, zählt eine Korrektur nicht als Änderung. Danach, und immer bei einer anderen Lehrkraft, steht hier, wer wann was geändert hat. Ändert jemand dasselbe innerhalb von zehn Minuten noch einmal, steht hier nur das Ergebnis. Aufgezeichnet wird ab dem Einspielen dieser Fassung. Die Änderungen werden zusammen mit dem Klassenbuch gelöscht. Alle Lehrkräfte der Klasse sehen diese Seite.
 cb_history_none#:#Seitdem wurde nichts geändert.
 cb_history_empty#:#An diesem Tag ist noch nichts eingetragen.
 cb_entered_by#:#Eingetragen von %s, %s Uhr
@@ -3541,16 +3462,12 @@ cb_empty_value#:#leer
 cb_user_gone#:#gelöschtes Konto
 cb_tab_stats#:#Statistik
 cb_show_info#:#Tippen Sie auf „Alle anwesend“ und ändern Sie dann nur, wer fehlt oder zu spät kommt.
-cb_show_info_more#:#„Alle anwesend“ füllt nur, was noch leer ist. „Fehlt“ heißt: der Grund ist noch offen. Später wird daraus „entschuldigt“, „mit Attest“ oder „unentschuldigt“. Jeder Tipp auf „verspätet“ zählt 5 Minuten dazu; im Feld daneben können Sie die Zahl auch genau eintragen. „Ignorieren“ ist zum Beispiel für jemanden, der nicht mehr in der Klasse ist. Das zählt nirgends mit und ist in den nächsten Stunden schon gewählt, bis Sie es ändern. Ein anderes Zeichen löscht die Minuten wieder. Bei allen anderen Zeichen nimmt ein zweiter Tipp das Zeichen weg. Alles wird von selbst gespeichert. Abschließen können Sie die Stunde, sobald alle ein Zeichen haben; erst dann zählt sie in der Statistik. Links neben den Knöpfen steht, was in der Stunde davor eingetragen wurde. Ein ✓ an der Stunde heißt: abgeschlossen, drei Punkte heißen: angefangen. Das Fach schlägt das Klassenbuch nach den Wochen davor vor, auch wenn es alle zwei Wochen wechselt; es wird mit dem ersten Eintrag der Stunde gespeichert, und Sie können es immer überschreiben. Alle Lehrkräfte der Klasse sehen und ändern die Einträge. Schüler*innen und Eltern sehen sie nicht. Die Klasse sieht in ILIAS nur Fach, Inhalt, Aufgabe und Material einer abgeschlossenen Stunde, wenn das unter „Einrichten“ eingeschaltet ist.
 cb_tap_info#:#Tippen Sie auf die Stunde, haken Sie an, wer da ist, und schließen Sie die Stunde ab.
-cb_tap_info_more#:#„Alle anwesend“ hakt alle an, die noch keinen Eintrag haben. Alles wird von selbst gespeichert. Wer beim Abschließen keinen Haken hat, gilt als fehlend. „Ignorieren“ ist zum Beispiel für jemanden, der nicht mehr in der Klasse ist; das zählt nirgends mit und bleibt in den nächsten Stunden, bis Sie es ändern. Einträge, die vorher mit Zeichen gemacht wurden, bleiben und stehen neben dem Haken. Das Fach schlägt das Klassenbuch nach den Wochen davor vor, auch wenn es alle zwei Wochen wechselt; es wird mit dem ersten Eintrag der Stunde gespeichert, und Sie können es immer überschreiben. Alle Lehrkräfte der Klasse sehen und ändern die Einträge. Schüler*innen und Eltern sehen sie nicht. Die Klasse sieht in ILIAS nur Fach, Inhalt, Aufgabe und Material einer abgeschlossenen Stunde, wenn das unter „Einrichten“ eingeschaltet ist.
 cb_week_info#:#Das Klassenbuch dieser Woche. Ein Tipp auf die Stunde öffnet sie zum Eintragen.
 cb_stats_info#:#Wie oft jede Schülerin und jeder Schüler da war oder gefehlt hat, gezählt in Tagen.
-cb_stats_info_more#:#Ein Tag zählt als „da“, wenn die Person in allen eingetragenen Stunden da war, und als „teilweise“, wenn sie nur in einem Teil da war. Fehlt sie den ganzen Tag mit verschiedenen Kürzeln, zählt der Tag als F, solange etwas offen ist, sonst als U, E oder A, in dieser Reihenfolge. Verspätungen zählen als anwesend. V zählt, wie oft jemand zu spät kam. Tage ohne Eintrag und Stunden mit I zählen nicht. „Auffällig häufig“ steht da ab drei Mal und bei mindestens 15 von 100 Gelegenheiten; bei Wochentag und Fach ab vier Mal, bei mindestens 25 von 100 und doppelt so oft wie sonst. Das ist nur gezählt, der Grund kann harmlos sein.
 cb_setup_general#:#Zeiträume
 cb_timetable#:#Stundenplan
 cb_tt_info#:#Tragen Sie das Fach jeder Stunde ein. Beim Eintragen ins Klassenbuch steht es dann schon da und lässt sich immer überschreiben.
-cb_tt_info_more#:#Der Stundenplan macht nur Vorschläge: Erst wenn jemand in einer Stunde etwas einträgt, wird das Fach gespeichert. Für leere Felder schlägt das Klassenbuch wie bisher das Fach der letzten Wochen vor. Stunden mit geplantem Inhalt kommen aus einer Datei mit Datum, Stunde, Fach und Inhalt.
 cb_tt_two#:#Der Plan wechselt alle zwei Wochen
 cb_week_odd#:#Ungerade Kalenderwochen
 cb_week_even#:#Gerade Kalenderwochen
@@ -3576,7 +3493,6 @@ cb_tt_content#:#Inhalt
 cb_tt_guess_info#:#So steht es im Stundenplan. Sie können es überschreiben.
 cb_col_date#:#Datum
 cb_setup_info#:#Für welchen Zeitraum führen Sie das Klassenbuch? Weitere Zeiträume können Sie jederzeit hinzufügen.
-cb_setup_info_more#:#Tage außerhalb der Zeiträume und ausgeblendete Wochentage werden beim Blättern übersprungen. Ein Tag mit Einträgen bleibt sichtbar, auch wenn sein Wochentag später ausgeblendet wird. Die Stunden und ihre Uhrzeiten legt die Administration fest.
 cb_day_1#:#Montag
 cb_day_2#:#Dienstag
 cb_day_3#:#Mittwoch
@@ -3618,7 +3534,6 @@ cb_exc_no_due#:#ohne festen Termin
 cb_exc_only_link#:#Keine davon, nur die Übung als Material verlinken
 cb_exc_take#:#Übernehmen
 cb_exc_info#:#Titel und Termin kommen aus der Übung. Die Aufgabe steht so nur einmal in den To-Dos.
-cb_exc_info_more#:#Geändert wird die Aufgabe nur in der Übung, das Klassenbuch zeigt immer den aktuellen Stand. In die To-Dos kommt sie beim Abschließen der Stunde: Liegt die Übung in der Gruppe der Klasse und dürfen Sie sie bearbeiten, wird die Klasse dort als Teilnehmer eingetragen. Nehmen Sie die Aufgabe hier wieder heraus, bleibt die Übung unverändert.
 cb_exc_replaces#:#Titel und Termin kommen aus der Übung. Bisher steht hier „%s“, das wird ersetzt.
 cb_exc_elsewhere#:#Übung an anderer Stelle in ILIAS wählen
 cb_exc_none#:#In der Gruppe der Klasse gibt es keine Übung mit einer offenen Aufgabe.
@@ -3641,7 +3556,6 @@ cb_material_opened_settings#:#Einstellungen öffnen
 cb_material_recent#:#Zuletzt verwendet
 cb_material_remove#:#Material entfernen
 cb_material_info#:#Eine Datei hochladen oder etwas auswählen, das schon in ILIAS liegt, zum Beispiel ein Lernmodul.
-cb_material_info_more#:#Im Klassenbuch steht nur der Verweis. Hochgeladene Dateien liegen in der Gruppe im Ordner „%s“ und bleiben dort, auch wenn Sie sie hier wieder entfernen. Etwas aus ILIAS kann die Klasse nur öffnen, wenn sie es dort sehen darf.
 cb_material_folder#:#Material aus dem Klassenbuch
 cb_material_source#:#Woher kommt das Material?
 cb_material_upload#:#Datei hochladen
@@ -3717,12 +3631,10 @@ cb_del_days#:#%d Tage mit Einträgen
 cfg_tab_cbhours#:#Stunden
 cfg_tab_cbsymbols#:#Zeichen
 cb_cfg_symbols_info#:#Diese Zeichen stehen auf den Knöpfen beim Eintragen und in den Dateien. Sie gelten für alle Klassenbücher.
-cb_cfg_symbols_info_more#:#Höchstens zwei Buchstaben oder Zeichen, jedes nur einmal. Ein leeres Feld nimmt wieder das übliche Zeichen. Schon gemachte Einträge bleiben erhalten und erscheinen sofort mit dem neuen Zeichen.
 cb_symbol_usual#:#Üblich: %s
 cb_symbol_twice#:#Nicht gespeichert: Zwei Zeichen sind gleich.
 cfg_tab_cbformat#:#Excel-Format
 cb_cfg_format_info#:#Die Excel-Datei des Klassenbuchs gibt es immer im Standard. Braucht die Schule zusätzlich eine eigene Form, laden Sie hier eine Excel-Datei mit Platzhaltern hoch.
-cb_cfg_format_info_more#:#Lehrkräfte finden die Datei dann im Klassenbuch unter „Sichern“ neben „Excel“, und in der Sicherung mit Passwort liegt sie ebenfalls. Farben, Rahmen und Formeln Ihrer Datei bleiben. Eine Zeile mit Angaben zur Person wird für jede Person wiederholt, eine Zeile mit Angaben zur Stunde für jede Stunde. Für eine Summe darunter schließen Sie die leere Zeile nach der Zeile mit den Platzhaltern in die Formel ein, dann zählt Excel alle mit.
 cb_format_add#:#Eigenes Format hochladen
 cb_format_replace#:#Eigenes Format ersetzen
 cb_format_title#:#Bezeichnung
@@ -3744,7 +3656,6 @@ cb_format_hour#:#Zeile für jede Stunde
 cb_format_across#:#Überschriften über den Zeichen, laufen nach rechts weiter
 cfg_tab_cbkeep#:#Aufbewahrung
 cb_cfg_hours_info#:#Die Stunden eines Schultags für alle Klassenbücher. Eine Doppelstunde wird einmal eingetragen.
-cb_cfg_hours_info_more#:#Die Uhrzeiten sind freiwillig. Sind sie eingetragen, öffnet das Klassenbuch am selben Tag gleich die laufende Stunde. Einträge, die es schon gibt, behalten ihre Stunde, auch wenn Sie die Stunden hier ändern.
 cb_blocks_now#:#Jetzt: %s
 cb_hour_count#:#Stunden pro Tag
 cb_hour#:#Stunde
@@ -3753,7 +3664,6 @@ cb_hour_end#:#Ende
 cb_hour_double#:#Doppelstunde
 cb_hour_join#:#zusammen mit der %d.
 cb_cfg_keep_info#:#Wie lange die Klassenbücher bleiben, nachdem die Klasse die Schule verlassen hat.
-cb_cfg_keep_info_more#:#Als Abgang gilt das Schuljahr (bis 31. Juli), in dem der letzte Zeitraum der Klasse endet. Solange eine Klasse ein neueres Klassenbuch hat, bleiben auch die alten. Danach löscht der tägliche Datenschutz-Cronjob alle Klassenbücher der Klasse. So lange bleibt auch die Schülerliste der Klasse, weil das Klassenbuch die Namen braucht.
 cb_keep_days#:#Tage nach dem Ende dieses Schuljahres
 cb_keep_days_info#:#Standard: 366 Tage.
 cron_result_cb_deleted#:#Klassenbuch: %d Klassenbücher gelöscht.
@@ -3765,7 +3675,6 @@ demo_cb_note_late#:#Bus verspätet
 demo_cb_note_left#:#früher gegangen
 cfg_tab_cbdue#:#Frist
 cb_cfg_due_info#:#Bis wann ein Fehltag entschuldigt sein muss. Danach wird aus „noch offen“ von selbst „unentschuldigt“.
-cb_cfg_due_info_more#:#Gezählt wird ab dem Fehltag. Für Fehltage, die beim Einschalten schon offen sind, beginnt die Frist erst an diesem Tag. Macht eine Lehrkraft einen Tag wieder offen, beginnt sie neu. Ein unentschuldigter Tag kann danach trotzdem noch entschuldigt werden. In den Änderungen des Tages steht „automatisch (Frist)“. Verspätungen sind nicht betroffen. Die Umstellung macht der tägliche Cronjob.
 cb_due_on#:#Offene Fehltage nach einer Frist unentschuldigt setzen
 cb_due_days#:#Frist in Tagen
 cb_due_days_info#:#Kalendertage, zum Beispiel 14.
@@ -3791,7 +3700,6 @@ cron_cb_deadline_info#:#Setzt offene Fehltage nach der eingestellten Frist auf u
 cron_result_cb_deadline#:#%d Fehltage unentschuldigt gesetzt, %d Mails verschickt.
 cb_tab_backup#:#Sichern
 cb_backup_info#:#Das ganze Klassenbuch als PDF und Excel. Beides lässt sich auch ohne ILIAS öffnen.
-cb_backup_info_more#:#Jede Sicherung enthält alles, was bis dahin eingetragen ist: Statistik, Fehltage, Unterricht, Anwesenheit, Bemerkungen und Änderungen. Eine neue Sicherung ersetzt also die alte. Die ZIP-Datei ist mit AES-256 verschlüsselt. Windows öffnet sie nicht von selbst, dafür braucht es ein Programm wie 7-Zip (kostenlos). Die Namen der Dateien in der ZIP-Datei sind auch ohne Passwort lesbar. Bitte bewahren Sie die Dateien so auf wie ein Klassenbuch aus Papier und löschen Sie sie, wenn die Aufbewahrungsfrist vorbei ist.
 cb_backup_empty#:#Es ist noch nichts eingetragen.
 cb_backup_now#:#Jetzt sichern
 cb_backup_zip#:#Als ZIP mit Passwort herunterladen
@@ -3831,7 +3739,6 @@ cb_backup_new#:#nachher
 cb_backup_file#:#Klassenbuch-Sicherung
 cfg_tab_cbbackup#:#Sicherung
 cb_cfg_backup_info#:#Jede Klassenlehrkraft bekommt einmal im Monat ihr ganzes Klassenbuch als PDF und Excel per ILIAS-Mail, in einer ZIP-Datei mit ihrem eigenen Passwort.
-cb_cfg_backup_info_more#:#Das Passwort legt jede Klassenlehrkraft selbst im Klassenbuch auf der Seite „Sichern“ fest. Ohne Passwort bekommt sie keine Mail, sondern einen Hinweis auf der Übersicht. Es wird verschlüsselt gespeichert, der Schlüssel liegt als Datei im Datenverzeichnis von ILIAS (xsa/backup_key.txt), nicht in der Datenbank. Verschickt wird nur, wenn sich seit der letzten Mail etwas geändert hat. Herunterladen geht immer, auch wenn die monatliche Mail hier ausgeschaltet ist. Die verschickten Dateien liegen in den Postfächern und werden vom Plugin nicht gelöscht.
 cb_backup_on#:#Monatliche Sicherung per Mail
 cb_backup_subject#:#Betreff
 cb_backup_body#:#Mailtext
@@ -3847,7 +3754,6 @@ cron_result_cb_backup#:#Verschickte Sicherungen: %d, nicht möglich: %d.
 uninstall_blocked#:#Nicht deinstalliert: Dabei gingen alle Klassen mit ihren Klassenbüchern, Noten und Briefen verloren. Wenn Sie das wirklich wollen, erlauben Sie es zuerst in der Plugin-Administration unter „System“, ganz unten. Deaktivieren löscht nichts.
 uninstall_heading#:#Plugin deinstallieren
 uninstall_info#:#Deinstallieren löscht alle Klassen mit allen Daten endgültig. Deshalb geht es nur, wenn Sie es hier vorher erlauben.
-uninstall_info_more#:#Deaktivieren löscht dagegen nichts: Nach dem Aktivieren ist alles wieder da. Die Erlaubnis gilt eine Stunde. Ist noch keine Klasse angelegt, braucht es keine.
 uninstall_sure#:#Ja, beim Deinstallieren sollen alle Daten gelöscht werden
 uninstall_allow#:#Eine Stunde lang erlauben
 uninstall_until#:#Deinstallieren ist erlaubt bis %s Uhr.
@@ -3856,7 +3762,6 @@ uninstall_not_ticked#:#Bitte erst den Haken setzen.
 uninstall_allowed#:#Deinstallieren ist jetzt eine Stunde lang erlaubt.
 uninstall_forbidden#:#Deinstallieren ist wieder gesperrt.
 cb_cfg_share_info#:#Schließt eine Lehrkraft eine Stunde ab, sieht die Klasse Fach, Inhalt, Aufgabe und Material in ILIAS.
-cb_cfg_share_info_more#:#Neuigkeiten und Aufgaben gibt es nur für Klassen, die zu einer ILIAS-Gruppe oder einem Kurs gehören, und nicht für Demodaten. Darin stehen nie Fehlzeiten, Bemerkungen oder Namen von Schüler*innen, und „öffentlich“ wird nie gewählt. Wird die Stunde später geändert, ändert sich auch, was die Klasse sieht. Neuigkeiten und Aufgaben sind gewöhnliche ILIAS-Daten: Sie bleiben, wenn das Klassenbuch gelöscht wird. Jede Klasse kann beides in ihrem Klassenbuch unter „Einrichten“ ausschalten. „Meine Fehlzeiten“ zeigt abgeschlossene Stunden: Tage, Stunden und ob sie entschuldigt sind, nie Bemerkungen.
 cfg_tab_cbshare#:#Für die Klasse
 cb_share_news#:#Neuigkeit in der Gruppe
 cb_share_news_info#:#Steht auf dem Dashboard der Schüler*innen im Block „Neuigkeiten“.
@@ -3930,3 +3835,13 @@ tr_warn_folder#:#Den Ordner „%s“ für {NAME}-Objekte gibt es hier nicht. Nac
 tr_warn_folder_many#:#Den Ordner „%s“ für {NAME}-Objekte gibt es hier mehrfach. Bitte unter „Allgemein › Bereiche“ wählen.
 chk_open_roles_mail#:#Mail-Rechte öffnen
 chk_cron_off#:#Die Cron-Jobs des Plugins sind noch aus, deshalb gibt es keine Erinnerungen und kein automatisches Löschen. ILIAS schaltet sie beim nächsten Cron-Lauf ein; bleiben sie aus, läuft der Cron auf dem Server nicht.
+help_button#:#Hilfe
+help_scenarios#:#Beispielszenarien
+help_scenarios_info#:#Typische Aufgaben Schritt für Schritt, mit Bildern. Alle Namen darin sind erfunden.
+help_all_scenarios#:#Alle Beispielszenarien
+help_to_scenario#:#Beispiel mit Bildern: %s
+help_topics#:#Themen
+help_search#:#In der Hilfe suchen
+help_results#:#Treffer für „%s“
+help_no_results#:#Nichts gefunden. Versuchen Sie ein anderes oder kürzeres Wort.
+help_note#:#Gut zu wissen:

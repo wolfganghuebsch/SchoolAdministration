@@ -1,0 +1,133 @@
+= Example scenarios
+
+# start | Set up a new class
+From the empty group to the first module. It only takes a few minutes.
+## Open the group
+Open the ILIAS group of your class and tap **{NAME}**.
+[start-1.webp] Group in ILIAS, the tab of the plugin is marked
+## Choose the programme
+Choose the education programme and save. Letters, grades and lists follow it.
+[start-2.webp] Choice of the programme with the button Save
+## Upload the class list
+Go to **Students** › **Read in a list**, choose the file from the school computer and click **Read in a list**.
+[start-3.webp] Form with the chosen file
+## Apply the preview
+You see how many people are new. Nothing is saved before **Apply**.
+[start-4.webp] Preview: 20 new students
+## Check the teachers
+The teachers come from the group. The slider makes somebody a class teacher.
+[start-5.webp] List of teachers with the slider
+## Add a module
+Under **Modules** › **Add module** choose what you need, for example the class book.
+[start-6.webp] Choice of modules, the class book is chosen
+
+# students | Add missing details and pass them to the office
+The contact person of Mia Schulz's company is missing. You add it, the office enters it in the school computer.
+## Take over the suggestion
+**Students** › **Find gaps** shows what is missing. Here the plugin already knows the contact person from another trainee of the same company. Click **Take over**.
+[students-1.webp] Missing contact person with a suggestion
+## Go to the office list
+Every change is then listed under **For the office**.
+[students-2.webp] Message that the suggestion was taken over
+## Pass on the list
+Download the list and give it to the office.
+[students-3.webp] Open changes with old and new value
+## Tick it off
+Once the detail is in the school computer, click **Taken over into the school computer**. Then it is done.
+[students-4.webp] Button Taken over into the school computer
+
+# classbook | Enter attendance and excuse days missed | classbook
+Lina Braun is missing, Marie Hartmann is 10 minutes late.
+## Set everybody to present
+Choose the lesson at the top and tap **All present**.
+[classbook-1.webp] Class book of a lesson, All present is marked
+## Change the exceptions
+Tap “missing” for Lina. For Marie tap “late” twice, that is 10 minutes. It is saved by itself.
+[classbook-2.webp] Lina Braun is missing, Marie Hartmann is 10 minutes late
+## Enter subject and content
+Enter subject and content below the list. Then tap **Close lesson**.
+[classbook-3.webp] Subject and content of the lesson, Close lesson is marked
+## Excuse a day missed
+When Lina brings a note, open **Excuse** and tap “excused” at the day.
+[classbook-4.webp] Open days missed, the mark for excused is marked
+## Keep an overview
+**Statistics** shows for everybody how often they were missing or late.
+[classbook-5.webp] Statistics of the class
+
+# absent | Write a letter about days missed | absent
+Noah Klein missed three days without an excuse. The parents are to get a letter.
+## Choose the person
+In the module **Write a letter** choose whom it is about and click **Next**.
+[absent-1.webp] Choice of the person, Next is marked
+## Choose the letter
+You see all letters that fit. Tap the first letter to the parents.
+[absent-2.webp] Choice of letters for Noah Klein
+## Enter the days missed
+Enter the days missed, separated by commas. If you keep the class book, the unexcused days are already there.
+[absent-3.webp] Form with three days missed
+## Check and download the letter
+Below you see the whole letter. If everything is right, download and print it.
+[absent-4.webp] Finished letter with the button to download it
+## Mark as sent
+Once the letter is in the post, click **Mark as sent**. The plugin reminds you of the next step later.
+[absent-5.webp] Button Mark as sent
+
+# trainerday | Invite companies to a consultation day | trainerday
+The companies get an e-mail with their login and book their appointment themselves.
+## Set the date
+Enter the day, times and teams. At **Invitation** choose whether you print letters or send e-mails.
+[trainerday-1.webp] Step 1 with times, By e-mail is chosen
+## Check the data
+The companies come from the student list. If something is missing, **Find gaps** leads straight there.
+[trainerday-2.webp] Step 2: 18 students, 10 companies, 10 invitations
+## Create access
+Click **Create access …** and confirm. Every invitation gets its own account. Nothing is sent yet.
+[trainerday-3.webp] Step 3, Create access is marked
+## Send the invitations
+Check the preview and click **Send invitations …**.
+[trainerday-4.webp] Preview of the e-mail with the button to send it
+## The company books
+This is what the companies see: they log in and tap a free appointment.
+[trainerday-5.webp] Table with free appointments of two teams
+## See the bookings
+**5. Bookings** shows who has booked. From here you also remind the others.
+[trainerday-6.webp] Overview: 6 of 18 appointments booked
+
+# grades | Collect grades from colleagues | grades
+At the half-year all subject teachers are to enter their grades.
+## Choose the kind
+Add the module **Grade query** and choose **Subjects**.
+[grades-1.webp] New grade query, Subjects is chosen
+## Set subjects and teachers
+Choose the teacher for each subject and, further down, until when the grades are needed.
+[grades-2.webp] Four subjects with their teachers
+## Invite
+Under **Set up** › **Teachers** click **Send invitation**. Everybody gets a mail with the link.
+[grades-3.webp] List of teachers, Send invitation is marked
+## Enter grades
+Every teacher enters the grades in the table and saves.
+[grades-4.webp] Table with the grades of the class
+## Follow up
+The **Overview** shows whose grades are missing. **Remind now** only writes to these teachers.
+[grades-5.webp] State of the teachers, Remind now is marked
+
+# promorisk | Make warning letters | promorisk
+After the conference all students at risk get a letter.
+## Enter level and subjects
+Enter the level after the name and cross the subjects with “x”. Then **Save**.
+[promorisk-1.webp] Table of the conference with levels and subjects
+## Download the letters
+Under **Letters** you download all letters at once, separately for parents and adults. Print them and then mark them as sent.
+[promorisk-2.webp] List of letters with the buttons to download them
+
+# submissions | Collect money and forms for the class trip | submissions
+Everybody is to hand in the consent form and 15 €.
+## Set up
+Set until when and what is handed in: one column for each thing. When you save, the class gets a mail.
+[submissions-1.webp] Three columns: consent, costs paid, remark
+## Tick off
+Tick what you have received or enter the amount. Then **Save**.
+[submissions-2.webp] List of the class with ticks and amounts
+## Remind
+**Remind now** only writes to those with something missing.
+[submissions-3.webp] Button Remind now

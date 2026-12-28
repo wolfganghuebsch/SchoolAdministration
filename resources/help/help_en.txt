@@ -1,0 +1,467 @@
+= Getting started
+
+# start | First steps
+{NAME} helps you with everything around your class: class book, letters, consultation day, grades, lists. You enter the data once and all modules use it.
+## How to begin | setup:track
+1. Open the group of your class and tap **{NAME}**.
+2. Choose the **Education programme** of the class. Letters, grades and the format of the student list follow it.
+3. Read in the class list under **Students** › **Read in a list**.
+4. Check under **Teachers** who teaches in the class.
+5. Add what you need under **Modules**.
+## What the words mean
+- **Class:** everything that belongs to one group: students, teachers, subjects.
+- **Module:** one task, for example the class book or a consultation day.
+- **Class teacher:** whoever manages the ILIAS group and has the role for teachers. May do everything in the class.
+- **Teacher of the class:** sees the class and makes entries, but sets nothing up.
+## Help and feedback
+**Help** always opens the explanation of the page you are on. **Example scenarios** shows typical tasks with pictures. With **Idea or problem?** you write to the administration.
+
+# overview | Overview
+The start page of the class: what there is to do, what is coming up and who holds which office.
+## To do now and dates | tab:overview cmd:showOverview
+It only shows what concerns you, for example missing grades or invitations not sent yet. Tap a row to go straight there.
+## Class offices | cmd:editOffices
+With **Edit** class teachers choose the class representatives from the student list and the parents' representatives from the parents. Phone and e-mail are taken over and can be changed.
+## Summary | sum_info sum_cols_info tab:summary
+A sheet like in Excel for notes on the class. The modules fill the grey columns themselves.
+- All teachers of the class write in the own columns. Only what you changed is saved.
+- The arrow keys move from field to field.
+- Class teachers and the school management add, rename, move and delete columns.
+
+= The class
+
+# students | Students
+The student list is the basis for everything else. It comes from the school administration program.
+## Upload a list | cls_upload_info cls_prompt_info
+1. Export the class list from the school administration program as an Excel or CSV file.
+2. Upload the file under **Read in a list**. You see a preview first.
+3. Click **Apply**.
+- A new file adds and updates, it deletes nobody.
+- Several files, for example of three classes, are merged.
+- Everybody is recognised by the student number, otherwise by name and date of birth.
+! Your list looks different? **Copy prompt for the AI** gives you a text with which your AI turns the file into the right form.
+## Overview and all details | cls_info
+A tap on the name opens **All details** of a person. With **Save and next ›** you go through the class.
+Who is missing in the new file is named at the top of **Data**. You decide whether the person has left.
+## Change data like in Excel | grid_info
+- Arrow keys change the cell, Enter goes down.
+- Paste several cells from Excel with Ctrl+V.
+- **Choose columns** only applies to you.
+- With the ticks on the left you choose people for **Write e-mail** or **Mark as left**.
+- Student number and class cannot be changed, they identify the person.
+## Find gaps | gap_info
+Here you see what is missing or looks wrong. You take over suggestions with one click.
+- A field only counts as missing if it is filled for somebody else.
+- Suggestions come from other trainees of the same company or from the address of the student.
+- Hide what is fine. It stays hidden until the value changes.
+## For the office | off_info off_done_info off_history_info
+Everything changed by hand that still has to go into the school computer is collected here.
+1. Download the list as PDF or Word and give it to the office.
+2. Tick what has been taken over.
+- Each field shows only the result: old value and new value.
+- Nothing is deleted by itself. Every single change is under **History**.
+## Left | cls_archived_info
+Students are never deleted, only marked as left. They are then hidden in all modules. **Bring back** undoes it.
+## Assign ILIAS accounts | acc_link_info
+The plugin has to know the ILIAS accounts of the students so that they can get reminders.
+1. Choose the group or course of the class.
+2. Check the proposals and confirm them.
+- It looks for the same e-mail, otherwise the same name, and only among the members.
+- Only confirmed accounts are used. Who has none gets no mail.
+- It searches again every day. If there is something to check, the class teachers get a mail.
+## Report about one person | rep_info
+**Report** under **All details** collects what the modules know about a person. Only class teachers see it.
+- It is put together anew each time and stored nowhere.
+! The PDF file contains personal data. Keep it in a safe place and do not send it to outsiders.
+
+# teachers | Teachers
+Who teaches in the class and what the person may do.
+## Add teachers | grp_teachers_info cfg_teachers_info
+If the class belongs to an ILIAS group, its teachers are already there. Add others at the top by name.
+- The slider **Class teacher** saves at once.
+- Class teachers and the school management may do everything. The other teachers see the class and make entries.
+- Only class teachers and the school management see letters about absences.
+- Teachers of the school who may only open the group see the same as a teacher of the class, but get no mails.
+- Without an ILIAS group: as long as nobody is entered, everybody with the right to edit may do everything.
+## Polls | poll_info
+Ask the teachers of the class, for example about a date.
+- The invitation goes out as an ILIAS mail from your account.
+- Everybody sees the result with names and can change the vote until the end.
+- Who has not voted is reminded automatically or with **Remind now**.
+- Polls are deleted by hand or after the period you enter.
+
+# subjects | Subjects
+Enter the subjects of the class once. New conferences and grade queries start with them.
+## Enter subjects | sub_info
+- Add or remove rows with + and −.
+- The order here is also the order in tables and letters.
+- Existing entries keep their subjects. In each entry you can change them for that case.
+
+# parents | Parents and companies
+Both tabs only appear if the student list contains parents or companies.
+## Parents | par_info
+**Edit** changes the details, **Write e-mail** opens the ILIAS mail editor.
+- All addresses are in Bcc, nobody sees the others.
+- Who has no e-mail address is named beforehand.
+## Companies | cmp_info
+A company with several trainees appears once. A change applies to all its trainees.
+- If the salutation of a trainer is missing, choose Mr, Ms or neutral at the top. It applies to all letters.
+- Every change is then listed under **Students** › **For the office**.
+## Free letter
+**Write letter** gives you a letter with address and salutation filled in. Download it and write subject and text in Word.
+
+# events | Dates
+Common dates of the class, for example a class trip or a parents' evening.
+## Add a date | ev_info
+1. Click **Add date**.
+2. Tick the calendars in which it appears. Without a tick it is only in this list.
+- The whole class sees the calendar of its own group.
+- If a box is grey, you may not add appointments there in ILIAS.
+- With a reminder, all members of the chosen groups get a mail some days before.
+- You, the class teachers and the school management can change and delete it. That applies to all calendars.
+## Link groups and courses | ev_set_info
+Under **Settings** class teachers link further groups or courses with the class. The own group always belongs to it.
+Whether a date appears there is chosen for each date.
+
+= Modules
+
+# modules | Add a module
+Every task is an entry of its own under **Modules**, for example a class book or a consultation day.
+## Make an entry | tab:content cmd:showContent cmd:addEntry cmd:createEntry
+1. Click **Add module**.
+2. Choose the module and enter a title.
+- Past dates are collapsed at the end of the page.
+- If a module is missing, it is switched off in the administration or does not fit the programme.
+
+# classbook | Class book | classbook
+Attendance, subject and content of every lesson, like in a class book on paper.
+## Enter attendance | cb_show_info cb_tap_info module:classbook
+1. Tap the lesson at the top.
+2. Tap **All present**.
+3. Change who is missing or late.
+4. Enter subject and content below and tap **Close lesson**.
+- Every tap on “late” adds 5 minutes. The field beside it is for the exact number.
+- “Missing” means: the reason is still open.
+- “Ignore” is for people who are no longer there. It counts nowhere.
+- A second tap takes a mark away.
+- Everything is saved by itself. A lesson only counts in the statistics once it is closed.
+- The lesson before is shown left of the buttons. A tick at the lesson means closed, three dots mean begun.
+- Do you only tick who is there? Then everybody without a tick counts as missing when you close the lesson.
+- The class book proposes the subject from the last weeks. You can always overwrite it.
+! All teachers of the class see and change the entries, students and parents do not. The class sees subject, content, task and material at most.
+## Task and material | cb_material_info cb_exc_info
+Below subject and content you enter a task with a date and add material.
+- Material is a file or something in ILIAS. The class book only holds the link.
+- Uploaded files are in the group in the folder “Material of the class book” and stay there.
+- The class can only open what it may see in ILIAS.
+- With **Choose from an exercise** you take an existing ILIAS exercise. You then change title and date only there.
+- When you close the lesson, the task goes into the to-dos of the class.
+## Week | cb_week_info
+The whole week at a glance, by lessons or by attendance. A tap on a lesson opens it.
+## Excuse | cb_excuse_info
+All days missed that are still open.
+1. Tap excused, with certificate or unexcused at the day. It applies to all lessons missed that day.
+2. With several days, the row with the name applies to all of them.
+- A second tap opens the day again.
+- You excuse **Late arrivals** in the same way. The minutes stay.
+- What is done is under **All days missed**.
+- A tap on the name shows all days of the person, also as text to copy.
+! Only class teachers and the school management see this page.
+## Statistics | cb_stats_info
+Days are counted, and only closed lessons count.
+- “Partly” means: the person missed only some of the lessons.
+- Late arrivals count as present and are counted separately.
+- If a day has different marks, it counts as open as long as something is open. Otherwise unexcused comes before excused before certificate.
+- **Strikingly often** appears from three times and at least 15 of 100 occasions. For weekday and subject it is four times, at least 25 of 100 and twice as often as otherwise.
+! “Strikingly often” is only counted. The reason may be harmless.
+## Changes of a day | cb_history_info
+Who made the entries and what was changed afterwards. All teachers of the class see it.
+- Corrections during the first entry do not count as a change.
+- If somebody changes the same thing again within ten minutes, only the result is shown.
+- The changes are deleted together with the class book.
+## Set up | cb_setup_info
+Enter from when to when you keep the class book and on which weekdays.
+- Days outside are skipped. A day with entries always stays visible.
+- The administration sets the lessons and times.
+## Timetable | cb_tt_info
+Enter the subjects of the week or upload a file. The subject is then already there when you make an entry.
+- The timetable only makes proposals. Nothing is saved before an entry.
+- For empty fields the subject of the last weeks applies as usual.
+- Planned content comes from a file with date, lesson, subject and content.
+## Backup | cb_backup_info
+The whole class book as PDF and Excel, to download at any time and once a month by mail.
+1. Set a password and remember it.
+2. Download the ZIP file or wait for the mail.
+- Every backup contains everything and replaces the old one.
+- Windows does not open the ZIP file by itself. The free program 7-Zip can.
+- The file names in the ZIP file can be read without the password.
+! Keep the files as carefully as a class book on paper and delete them when the retention period is over.
+
+# absent | Write a letter | absent
+A letter to a student, the parents or the company, for example about absences.
+## Write a letter | abs_cases_info module:absent
+1. Choose whom it is about.
+2. Tap the letter you need. Only what fits the programme is offered.
+3. Check the letter and download it.
+4. Mark it as sent after sending it.
+- For the **Letter of the class teacher** you write the text yourself in Word. It is not stored.
+- Letters about absences belong to a procedure. The list shows when the next one is due.
+## Details for the letter | abs_letter_info abs_letter_inputs_info
+- For minors the letter goes to the first parent, for adults to the student.
+- In the vocational school it always goes to the company.
+- The age on the letter date counts.
+- The letter stays a draft until you mark it as sent.
+## Check the letter | abs_check_info abs_check_sent_info abs_check_cancelled_info abs_preview_info
+What the plugin filled in is marked. Red means: a value is missing here.
+- If something is wrong, change it under **Change details in the letter**. It also applies to later letters of the procedure, except dates and days of absence.
+- The student list does not change.
+- Hints never stop you. The letter can always be made.
+- The Word file shows the exact look.
+## Procedure and summary | abs_summary_info
+The procedure holds all letters, talks and notes of a person. Under **More actions** you find follow-up, summary, pausing and closing.
+## Student list | abs_data_info abs_columns_info
+The students come from the tab **Students** by themselves. Nobody is removed; who has left the class is archived here by hand.
+- Values added by hand, for example a birthday, apply at once.
+- Your own assignment of columns only applies to this class. If the file does not fit at all, the administration helps.
+## Settings and access | abs_class_info abs_access_info abs_my_info
+- Name and initials of the class teacher are printed in the letter.
+- With the reminders you choose how often you get a mail.
+- If teachers are entered in the class, the class teachers and the school management see the letters.
+- Otherwise the list under **Access** applies: the person is on it, has the right to edit and the roles the administration asks for. The column **Sees the class?** shows what is missing.
+
+# trainerday | Consultation day | trainerday
+Invite companies or parents and let them book their appointments themselves. Five steps lead you through.
+## 1. Date | cmd:settings cmd:editDay cmd:saveTeamsNext module:trainerday
+Set the day, times and teams. Here you also choose whether you invite companies or parents, by letter or by e-mail.
+- A letter only names the teams of the classes the own trainees come from.
+- Teachers without an ILIAS account are in the letter but get no overview of their own.
+- Old uploaded lists are deleted automatically some days after the consultation day.
+## Include further classes | tcd_cls_info tcd_guest_ask_info
+The other class teacher gets a mail and has to agree. Only then are the students added.
+- If you are class teacher there yourself, the class is included at once.
+- A company with trainees in several classes gets one invitation only.
+- Passed on are name, class and student number as well as address, contact person, phone and e-mail of the company.
+- The consent can be withdrawn until the invitations are sent.
+- A class can be chosen once its class teacher has opened **{NAME}** there.
+- The other class only sees its own students and their appointments. Only you can change the consultation day.
+## 2. Data | tcd_school_info tcd_gap_info tcd_recipients_info
+The consultation day always takes all active students of the class.
+- **Find gaps** only shows what the invitation needs: for letters the address and the fields of the template, for e-mails the e-mail address.
+- If the data change before sending, click **Update** in step 3.
+- Old lists are grouped by e-mail address, otherwise by company, name and postcode.
+## 3. Access | bks_advanced_info bks_codes_info cmd:bookingSetup
+**Create access …** makes an ILIAS account for every invitation. Nothing is sent by this.
+- Normally there is nothing else to set here.
+- With registration by code every invitation gets its own code. Existing codes stay.
+- Under **Settings** › **Access (fine settings)** you choose where the companies land after login and how many appointments they may book. If two classes have a consultation day at the same time, they land on the dashboard.
+- Group and booking list can be opened in ILIAS. A deleted booking list can be made again.
+## 4. Letter | ltr_info ltr_preview_info ltr_fields_howto map_info
+1. Choose the template and check the preview.
+2. Click **Print**. This sets the start passwords.
+3. After sending, click **Mark as sent …**. The consultation day is then locked.
+- An own template needs merge fields or placeholders in square brackets, for example [Benutzername].
+- Connect the **Field list for Word (.xlsx)** once in Word as a file. Then save the template as a normal Word document, so that Word no longer asks for the list.
+- Under **Assign fields** you see which detail goes into which field. The plugin recognises most of them. It never overwrites stored assignments.
+- “E-mail (sending)” is not in the letter. The booking mails go to this address.
+## 4. E-mail | tcd_invite_info tcd_invite_text_info
+Check the preview and then send the invitations.
+- Every invitation goes out singly from your e-mail address.
+- Who already has one gets no second one.
+- The start password is only in the mail.
+- You can change the text freely. The plugin fills the fields in square brackets.
+## 5. Bookings | staff_manager_info
+Who has booked, who has not? A click on a company shows the details.
+- At the top there are Excel, CSV and door signs.
+- **Trainer view** shows the page as the companies see it.
+## Mails and placeholders | tcd_mail_placeholders
+Under **Settings** › **Mails** you change confirmations and the reminder.
+- Bookings on the booking page are confirmed at once, bookings made directly in the ILIAS booking list after 10 minutes at the latest.
+- The reminder goes out once from 8 a.m., one mail per account. The sender is the ILIAS server.
+- The mails arrive in the ILIAS mailbox and, depending on the person's settings, also in the e-mail mailbox.
+- [Benutzername] and [Startpasswort] are the login data. For accounts already used it says so instead.
+- [Registrierungscode] is the one-time code, [Registrierungslink] and [LoginAdresse] lead to ILIAS.
+- The text between [AZUBIS_ANFANG] and [AZUBIS_ENDE] is repeated for every trainee.
+- The neutral salutation is used where Mr or Ms is not known.
+
+# grades | Grade query | grades
+Collect grades or assessments from the teachers of the class.
+## Make a query | grd_q_start_page_info grd_q_setup_info grd_tpl_info module:grades
+1. Choose **Assessment** (every teacher gets a column) or **Subjects**.
+2. Set who enters what and until when.
+3. Send the invitation.
+- A column keeps its grades as long as it exists.
+- **Save as own template** keeps the query for the next time.
+## Enter grades | grd_q_enter_info grd_q_view_info grd_q_info
+Enter your grades and click **Save**.
+- Only the grades of the scale are allowed. An empty field deletes your grade.
+- Changed fields are yellow until you save.
+- A grey corner means: there are grades of other teachers. They appear when you point at it with the mouse.
+## Invite and remind | grd_q_teachers_page_info grd_q_teachers_page_info_columns
+Invited teachers get an ILIAS mail with a link and enter their grades. They cannot set anything up.
+- Who still has grades missing is reminded automatically or with **Remind now**.
+- The school management sees every query.
+## Overview | grd_q_overview_info
+All grades with the mean, also as an Excel file. If a cell has several grades, it shows their mean.
+
+# promorisk | Promotion at risk | promorisk
+Enter levels in a table and make the letters from it. Only for full-time classes.
+## Enter risks | pr_matrix_info module:promorisk
+1. Enter the level after the name.
+2. Cross the subjects concerned with “x”.
+3. Click **Save**.
+- Every row with a level gets a letter.
+- Archived students are hidden, their entries stay.
+## Subjects of the conference | pr_subjects_page_info pr_subjects_file_box_info pr_subjects_prompt_info pr_tpl_info
+The subjects come from the tab **Subjects** of the class. You can change them here for the conference.
+- A template only holds the subjects, never people or levels.
+- A file only needs one column “Fach” with one subject per row. Nothing is stored before **Save**, the file is not kept.
+## Letters | pr_letters_info
+1. Download the letters and print them.
+2. Mark them as sent after sending. Nothing is sent by itself.
+- For minors the letter goes to the first parent, otherwise to the student.
+- The age on the letter date counts. If the date of birth is missing, you choose.
+- One Word file holds all letters of a group, one per page.
+## Set up | pr_setup_page_info
+One entry is for one conference: title, date of the conference and letter date.
+
+# submissions | Class matters | submissions
+Copy money, consent forms and everything else you collect.
+## Tick off | sbm_list_info module:submissions
+Tick what has been handed in and click **Save**.
+- Arrow keys change the cell, the space bar sets the tick. You can paste cells from Excel.
+- Point at a tick with the mouse to see who set it.
+- Only teachers see texts.
+- Nothing is deleted automatically.
+## Remind
+Only people with something missing get a mail. It says what is missing, never names.
+- Students need a confirmed ILIAS account for this, see **Students** › **ILIAS accounts**.
+- If you wish, it also goes to the e-mail address of the parents. The sheet is attached.
+
+= For the administration | admin
+
+# admin-start | Setting up in five steps
+What you set once before teachers begin.
+## The five steps | cfg_intro_roles cfg:roles
+1. **General** › **Roles**: assign the ILIAS roles of teachers, school management, companies and parents.
+2. **General** › **Areas**: make the folder for {NAME} objects.
+3. **General** › **School administration program** and **Education programmes**: make the format and the programmes.
+4. **General** › **Letter details**: enter the school and the ILIAS address.
+5. **Modules**: switch on what your school uses.
+## Check that everything fits | chk_info cfg:check
+**System** › **Check configuration** shows what is still missing and **Open** leads to the right place. The check changes nothing.
+- **Missing:** something does not work without this setting.
+- **Hint:** it works, but probably not as you want.
+- **Tip:** it could be more convenient.
+
+# admin-general | General
+Settings that apply to all modules.
+## Areas and assignment | cfg_areas_info cfg_assign_info
+- Parents and companies only work in the **Area for externals**. The modules make their groups there.
+- The plugin never changes existing permissions. Only when you make the folder do you choose who may open it.
+- “Only as a tab” is the same setting as “Repository › Modules” in ILIAS. While it applies, ILIAS does not show the right to create in the roles. Who saves a role then has to give it that right again later.
+- What is made with the tab of a group belongs to it by itself. **Assignment** is for objects made or copied in the repository. Their data stay, afterwards the teachers of the group apply.
+## School administration program and formats | sis_info abs_cfg_profiles_info abs_profile_edit_info
+A format describes which column of the class list goes where.
+1. Upload a file from your program. Only the header row is read.
+2. Check the proposed assignment and type invented example values, never real data.
+3. Link the format under **Education programmes**.
+- If a column is missing, the teachers add the value by hand.
+- A deleted format does not come back.
+## Programmes and grade scales | cfg_tracks_info grd_scales_info
+The programme decides on format, grade scale, risk levels and letters of a class.
+- Grade scale and risk levels only appear if their module is switched on.
+- The Word templates are at the modules.
+- Upload a grade scale as CSV or Excel. The same name means: the grades are replaced. Nothing is deleted.
+## Mail texts | poll_cfg_texts_info
+Texts that all modules share. As long as you change nothing, the default applies.
+
+# admin-access | Accounts, data protection, system
+Accounts of companies and parents, automatic deletion and the technical side.
+## Refresh accounts | acc_refresh_info acc_found_info cfg:accounts
+Takes the company names anew from the current consultation days and removes entries whose account, consultation day or object no longer exists. The ILIAS accounts themselves do not change.
+Matching accounts without an assignment are only proposed, you take them over yourself.
+## Automatic deletion | cfg_intro_cron
+Every module sets its own periods. You switch the cron jobs on and off in ILIAS under **Administration** › **System Settings and Maintenance** › **Cron Jobs**.
+- The deletion job also works for modules that are switched off.
+## System check | sys_check_info cfg:system
+- Without LibreOffice letters are only available as Word files.
+- Without external mails confirmations and reminders stay in the ILIAS mailbox.
+- The cron service of the server must be running.
+## Demo data set | sys_demo_info
+Invented data to try things out, only for a test installation.
+1. Upload “demo_settings.zip” under **Back up settings**.
+2. Make an empty object and choose “Demo: Berufsfachschule”.
+3. Click **Fill with demo data** in the settings of the object.
+- Practise uploading with the Excel lists in the package. The file README.md explains the rest.
+## Back up settings | tr_info
+All settings as one file, as a backup or for another server.
+- Students, classes, accounts and grades are never in it.
+- Word templates are included in a cleaned form, .doc and .odt not at all.
+- When you upload it, you see a preview first. If something goes wrong, everything stays as it was.
+- Roles and areas are recognised by name, because their numbers only apply on this server.
+## Uninstall | uninstall_info
+Uninstalling deletes all classes for good. That is why you allow it here first, for one hour.
+! Deactivating deletes nothing. After activating everything is there again.
+
+# admin-letters | Set up letters
+Word templates and texts for the letters of the modules.
+## Write a letter: procedure steps | abs_cfg_forms_info abs_fields_info abs_preview_admin_info
+A procedure step is one letter of the procedure, for example a warning. The order decides what is proposed next.
+1. Make the step and upload the Word template.
+2. Check the assignment of the fields.
+3. Look at the preview. Red means: a value is missing here.
+- “Date” can be the letter date or the date of an earlier letter. You set that for each step.
+- Date fields follow the format of the template. An unknown format is read as DD.MM.YYYY.
+- **Export** saves a programme with all steps and templates for another school.
+- Your templates are only read, never changed.
+## Write a letter: texts, contact persons, access | abs_cfg_texts_info abs_cfg_contacts_info abs_cfg_access_info abs_cfg_general_info
+- The plugin fills fields in curly brackets. **Reset** brings back the default text.
+- Contact persons are only recorded. They get no mail and no access. Set who is no longer there to inactive.
+- You ask for additional roles under **Access**. Even then only people who belong to a class see it. Exception: “Additional roles see all classes”.
+- Reminders only name class and number, never names. Every teacher can choose own intervals.
+## Promotion at risk | pr_cfg_tracks_info pr_cfg_track_info pr_fields_info pr_cfg_texts_info pr_cfg_general_info
+Every programme has one template for minors and one for adults.
+- The plugin assigns the fields by their names. Check it with the preview.
+- A cross field is crossed at the level of the student.
+- Date fields follow the format of the template.
+- **Reset** brings back the default text. “Programme (in the letter)” and “Combination” are at the programme.
+- An entry is deleted with all letters after the period. If you switch that off, the class teacher deletes it.
+## Consultation day: templates | cfg_templates_info
+Store one template per programme, for example. The letterhead of the school belongs into the template.
+- Placeholders are in square brackets, for example [Betrieb].
+- Teachers can upload a template of their own.
+## Grade query and class matters | grd_cfg_general_info grd_cfg_texts_info sbm_cfg_texts_info sbm_cfg_sheets_info
+The defaults for invitations, reminders and sheets are here. A class matter gets a copy of the sheet, later changes have no effect there.
+
+# admin-classbook | Set up the class book
+Defaults for all class books of the school.
+## Lessons | cb_cfg_hours_info
+With times the class book opens the current lesson at once. Existing entries keep their lesson, even if you change something here.
+## Marks | cb_cfg_symbols_info
+At most two letters, every mark only once. An empty field takes the usual one again. Old entries show the new mark at once.
+## Deadline | cb_cfg_due_info
+After the deadline an open day missed becomes unexcused by itself.
+- It is counted from the day missed. If it was already open when you switched this on, the period only begins then.
+- It can still be excused afterwards. Late arrivals are not affected.
+- The history of the day says “automatic (deadline)”.
+## For the class | cb_cfg_share_info
+When a teacher closes a lesson, subject, content, task and material appear in ILIAS.
+- This only works for classes of a group or course, not for demo data.
+- Absences, remarks and names are never in it.
+- Every class can switch it off under **Set up**.
+- News and tasks stay when the class book is deleted.
+- “My absences” only shows everybody the own days, never remarks.
+## Backup | cb_cfg_backup_info
+Every class teacher sets the password. Without one the person only gets a hint.
+- It is only sent if something has changed. Downloading always works.
+- The password is encrypted. The key is in the data directory of ILIAS in xsa/backup_key.txt.
+- Files that were sent stay in the mailboxes, the plugin does not delete them there.
+## Own Excel format | cb_cfg_format_info
+Teachers find the file under **Backup** beside “Excel”.
+- Colours, borders and formulas of your file stay.
+- A row with details of a person or a lesson is repeated.
+- For a sum include the empty row below in the formula, then Excel counts everybody.
+## Retention | cb_cfg_keep_info
+It is counted from the end of the school year in which the last period of the class ends.
+- As long as there is a newer class book, the old ones stay too.
+- The student list stays just as long, because the class book needs the names.

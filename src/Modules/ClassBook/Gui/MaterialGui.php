@@ -13,6 +13,7 @@ use SchoolAdministration\Modules\ClassBook\Data\Plan;
 use SchoolAdministration\Modules\ClassBook\Share\ClassShare;
 use SchoolAdministration\Modules\ClassBook\Share\ExerciseTask;
 use SchoolAdministration\Modules\ClassBook\Share\ShareRepository;
+use SchoolAdministration\Help\PageHelp;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -114,9 +115,7 @@ final class MaterialGui
 
     private function page(\ilPropertyFormGUI $form, string $day, string $block): string
     {
-        $text = static fn(string $t): string => '<p>' . htmlspecialchars($t, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
-        return Intro::compose($this->plugin, $text($this->plugin->txt('cb_material_info')),
-            $text(sprintf($this->plugin->txt('cb_material_info_more'), $this->plugin->txt('cb_material_folder'))), 'cb_material_info')
+        return Intro::html($this->plugin, 'cb_material_info')
             . $this->recent($day, $block) . $form->getHTML();
     }
 
@@ -425,7 +424,8 @@ final class MaterialGui
         }
         $task = $this->repo->lessons($this->entryId, $day, $day)[$day][$block]['task'] ?? '';
         $line = $task === '' ? $this->plugin->txt('cb_exc_info') : sprintf($this->plugin->txt('cb_exc_replaces'), $task);
-        return Intro::compose($this->plugin, '<p>' . self::text($line) . '</p>', '<p>' . self::text($this->plugin->txt('cb_exc_info_more')) . '</p>', 'cb_exc_info')
+        PageHelp::shows('cb_exc_info');
+        return '<p>' . self::text($line) . '</p>'
             . $form->getHTML() . $elsewhere;
     }
 

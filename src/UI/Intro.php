@@ -4,24 +4,28 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\UI;
 
+use SchoolAdministration\Help\PageHelp;
+
 /**
- * Explanation on top of a page: at most two short sentences visible, the
- * rest in a collapsed "Learn more" (core accordion, all closed). The rest
- * comes from the language variable "<key>_more" if it exists.
+ * Explanation on top of a page: at most two short sentences. Everything else
+ * is in the help (resources/help, user decision 2026-12-28, replaces the
+ * collapsed "Mehr erfahren"); the key of the text tells the button "Hilfe"
+ * which section belongs to this page.
  */
 final class Intro
 {
     public static function html(\ilPlugin $plugin, string $key): string
     {
-        return self::compose($plugin, '<p>' . self::e($plugin->txt($key)) . '</p>', self::more($plugin, $key), $key);
+        PageHelp::shows($key);
+        return '<p>' . self::e($plugin->txt($key)) . '</p>';
     }
 
     /**
-     * Any visible HTML and any hidden HTML (e.g. several paragraphs).
-     * $id must be unique on the page, $label is the language key of the
-     * line to open it.
+     * Any visible HTML and any hidden HTML that is no explanation but a part
+     * of the page (e.g. technical details). $id must be unique on the page,
+     * $label is the language key of the line to open it.
      */
-    public static function compose(\ilPlugin $plugin, string $visible, string $hidden, string $id, string $label = 'more_info'): string
+    public static function compose(\ilPlugin $plugin, string $visible, string $hidden, string $id, string $label): string
     {
         if ($hidden === '') {
             return $visible;
@@ -31,14 +35,6 @@ final class Intro
         $accordion->setBehaviour(\ilAccordionGUI::ALL_CLOSED);
         $accordion->addItem(self::e($plugin->txt($label)), $hidden);
         return $visible . $accordion->getHTML();
-    }
-
-    /** "<p>…</p>" of "<key>_more", or '' if there is no such language variable. */
-    public static function more(\ilPlugin $plugin, string $key): string
-    {
-        $text = $plugin->txt($key . '_more');
-        // ILIAS returns "-<module>_<key>-" for a missing variable
-        return str_starts_with($text, '-') && str_ends_with($text, '_more-') ? '' : '<p>' . self::e($text) . '</p>';
     }
 
     private static function e(string $value): string

@@ -12,7 +12,7 @@ namespace SchoolAdministration\UI;
  */
 final class AccountRefresh
 {
-    /** Intro (byline, details in "Mehr erfahren") and the button. */
+    /** Intro (details in the help) and the button. */
     public static function button(\ilPlugin $plugin, string $formAction, string $cmd): string
     {
         $toolbar = new \ilToolbarGUI();

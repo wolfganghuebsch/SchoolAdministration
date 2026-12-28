@@ -240,7 +240,8 @@ final class GradesModule implements ModuleInterface, ModuleConfigProvider, Prote
         $labels = array_map(static fn(array $g): string => (string) $g[0], $query->scale);
         foreach ($repo->students($entry->id) as $i => $s) {
             foreach ([1, 2] as $col) {
-                $repo->setValue($entry->id, $s['id'], $col, $userId, $labels[($i * 3 + $col) % min(4, count($labels))]);
+                // one grade per cell: no teacher is stored in the kind "Fächer" (GradeAccess::valueUser())
+                $repo->setValue($entry->id, $s['id'], $col, 0, $labels[($i * 3 + $col) % min(4, count($labels))]);
             }
         }
     }

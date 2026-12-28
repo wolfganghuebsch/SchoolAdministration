@@ -1,0 +1,133 @@
+= Beispielszenarien
+
+# start | Eine neue Klasse einrichten
+Von der leeren Gruppe bis zum ersten Modul. Das dauert nur wenige Minuten.
+## Gruppe öffnen
+Öffnen Sie die ILIAS-Gruppe Ihrer Klasse und tippen Sie auf **{NAME}**.
+[start-1.webp] Gruppe in ILIAS, der Reiter des Plugins ist markiert
+## Bildungsgang wählen
+Wählen Sie den Bildungsgang und speichern Sie. Danach richten sich Briefe, Noten und Listen.
+[start-2.webp] Auswahl des Bildungsgangs mit der Schaltfläche Speichern
+## Klassenliste hochladen
+Gehen Sie zu **Schüler*innen** › **Liste einlesen**, wählen Sie die Datei aus dem Schulcomputer und klicken Sie auf **Liste einlesen**.
+[start-3.webp] Formular mit gewählter Datei
+## Vorschau übernehmen
+Sie sehen, wie viele Personen neu sind. Erst **Übernehmen** speichert.
+[start-4.webp] Vorschau: 20 neue Schüler*innen
+## Lehrkräfte prüfen
+Die Lehrkräfte kommen aus der Gruppe. Mit dem Schieberegler machen Sie jemanden zur Klassenlehrkraft.
+[start-5.webp] Liste der Lehrkräfte mit Schieberegler
+## Modul hinzufügen
+Wählen Sie unter **Module** › **Modul hinzufügen**, was Sie brauchen, zum Beispiel das Klassenbuch.
+[start-6.webp] Auswahl der Module, Klassenbuch ist gewählt
+
+# students | Fehlende Angaben ergänzen und ans Sekretariat geben
+Mia Schulz fehlt die Ansprechperson im Betrieb. Sie ergänzen sie, das Sekretariat trägt sie im Schulcomputer nach.
+## Vorschlag übernehmen
+Unter **Schüler*innen** › **Lücken finden** steht, was fehlt. Hier kennt das Plugin die Ansprechperson schon von einem anderen Azubi desselben Betriebs. Klicken Sie auf **Übernehmen**.
+[students-1.webp] Fehlende Ansprechperson mit Vorschlag
+## Zum Sekretariat wechseln
+Jede Änderung steht danach unter **Fürs Sekretariat**.
+[students-2.webp] Meldung, dass der Vorschlag übernommen ist
+## Liste weitergeben
+Laden Sie die Liste herunter und geben Sie sie dem Sekretariat.
+[students-3.webp] Offene Änderungen mit altem und neuem Wert
+## Abhaken
+Ist die Angabe im Schulcomputer, klicken Sie auf **Im Schulcomputer übernommen**. Damit ist sie erledigt.
+[students-4.webp] Schaltfläche Im Schulcomputer übernommen
+
+# classbook | Anwesenheit eintragen und Fehltage entschuldigen | classbook
+Lina Braun fehlt, Marie Hartmann kommt 10 Minuten zu spät.
+## Alle auf anwesend setzen
+Wählen Sie oben die Stunde und tippen Sie auf **Alle anwesend**.
+[classbook-1.webp] Klassenbuch einer Stunde, Alle anwesend ist markiert
+## Ausnahmen ändern
+Tippen Sie bei Lina auf „fehlt“. Bei Marie tippen Sie zweimal auf „verspätet“, das sind 10 Minuten. Gespeichert wird von selbst.
+[classbook-2.webp] Lina Braun fehlt, Marie Hartmann ist 10 Minuten zu spät
+## Fach und Inhalt eintragen
+Tragen Sie unter der Liste Fach und Inhalt ein. Dann tippen Sie auf **Stunde abschließen**.
+[classbook-3.webp] Fach und Inhalt der Stunde, Stunde abschließen ist markiert
+## Fehltag entschuldigen
+Bringt Lina eine Entschuldigung, öffnen Sie **Entschuldigen** und tippen beim Tag auf „entschuldigt“.
+[classbook-4.webp] Offene Fehltage, Zeichen für entschuldigt ist markiert
+## Überblick behalten
+Die **Statistik** zeigt für alle, wie oft sie gefehlt haben oder zu spät kamen.
+[classbook-5.webp] Statistik der Klasse
+
+# absent | Einen Brief wegen Fehltagen schreiben | absent
+Noah Klein hat an drei Tagen unentschuldigt gefehlt. Die Eltern sollen einen Brief bekommen.
+## Person wählen
+Wählen Sie im Modul **Brief schreiben**, um wen es geht, und klicken Sie auf **Weiter**.
+[absent-1.webp] Auswahl der Person, Weiter ist markiert
+## Brief wählen
+Sie sehen alle Briefe, die passen. Tippen Sie auf den ersten Brief an die Eltern.
+[absent-2.webp] Auswahl der Briefe für Noah Klein
+## Fehltage eintragen
+Tragen Sie die Fehltage ein, mit Komma getrennt. Führen Sie das Klassenbuch, stehen die unentschuldigten Tage schon da.
+[absent-3.webp] Formular mit drei Fehltagen
+## Brief prüfen und herunterladen
+Unten sehen Sie den ganzen Brief. Stimmt alles, laden Sie ihn herunter und drucken ihn.
+[absent-4.webp] Fertiger Brief mit der Schaltfläche zum Herunterladen
+## Als verschickt markieren
+Ist der Brief in der Post, klicken Sie auf **Als verschickt markieren**. Das Plugin erinnert Sie später an den nächsten Schritt.
+[absent-5.webp] Schaltfläche Als verschickt markieren
+
+# trainerday | Betriebe zum Sprechtag einladen | trainerday
+Die Betriebe bekommen eine E-Mail mit Zugangsdaten und buchen ihren Termin selbst.
+## Termin festlegen
+Tragen Sie Tag, Uhrzeiten und Teams ein. Wählen Sie bei **Einladung**, ob Sie Briefe drucken oder E-Mails senden.
+[trainerday-1.webp] Schritt 1 mit Uhrzeiten, Per E-Mail ist gewählt
+## Daten prüfen
+Die Betriebe kommen aus der Schülerliste. Fehlt etwas, führt **Lücken finden** direkt dorthin.
+[trainerday-2.webp] Schritt 2: 18 Schüler*innen, 10 Betriebe, 10 Einladungen
+## Zugang anlegen
+Klicken Sie auf **Zugang anlegen …** und bestätigen Sie. Jede Einladung bekommt ein eigenes Konto. Verschickt wird noch nichts.
+[trainerday-3.webp] Schritt 3, Zugang anlegen ist markiert
+## Einladungen senden
+Prüfen Sie die Vorschau und klicken Sie auf **Einladungen senden …**.
+[trainerday-4.webp] Vorschau der E-Mail mit der Schaltfläche zum Senden
+## Der Betrieb bucht
+So sehen es die Betriebe: Sie melden sich an und tippen auf einen freien Termin.
+[trainerday-5.webp] Tabelle mit freien Terminen zweier Teams
+## Buchungen ansehen
+Unter **5. Buchungen** sehen Sie, wer schon gebucht hat. Von hier aus erinnern Sie auch die anderen.
+[trainerday-6.webp] Übersicht: 6 von 18 Terminen gebucht
+
+# grades | Noten bei Kolleginnen und Kollegen einsammeln | grades
+Zum Halbjahr sollen alle Fachlehrkräfte ihre Noten eintragen.
+## Art wählen
+Fügen Sie das Modul **Notenabfrage** hinzu und wählen Sie **Fächer**.
+[grades-1.webp] Neue Notenabfrage, Fächer ist gewählt
+## Fächer und Lehrkräfte festlegen
+Wählen Sie zu jedem Fach die Lehrkraft und weiter unten, bis wann die Noten da sein sollen.
+[grades-2.webp] Vier Fächer mit ihren Lehrkräften
+## Einladen
+Unter **Einrichten** › **Lehrkräfte** klicken Sie auf **Einladung senden**. Alle bekommen eine Mail mit dem Link.
+[grades-3.webp] Liste der Lehrkräfte, Einladung senden ist markiert
+## Noten eintragen
+Jede Lehrkraft trägt ihre Noten in die Tabelle ein und speichert.
+[grades-4.webp] Tabelle mit den Noten der Klasse
+## Nachfassen
+Die **Übersicht** zeigt, wem noch Noten fehlen. **Jetzt erinnern** schreibt nur diesen Lehrkräften.
+[grades-5.webp] Stand der Lehrkräfte, Jetzt erinnern ist markiert
+
+# promorisk | Blaue Briefe erstellen | promorisk
+Nach der Konferenz bekommen alle gefährdeten Schüler*innen einen Brief.
+## Stufe und Fächer eintragen
+Tragen Sie hinter dem Namen die Stufe ein und kreuzen Sie die Fächer mit „x“ an. Dann **Speichern**.
+[promorisk-1.webp] Tabelle der Konferenz mit Stufen und Fächern
+## Briefe herunterladen
+Unter **Briefe** laden Sie alle Briefe auf einmal herunter, getrennt nach Eltern und Volljährigen. Drucken Sie sie und markieren Sie sie danach als verschickt.
+[promorisk-2.webp] Liste der Briefe mit den Schaltflächen zum Herunterladen
+
+# submissions | Geld und Zettel für die Klassenfahrt einsammeln | submissions
+Alle sollen die Einverständniserklärung und 15 € abgeben.
+## Einrichten
+Legen Sie fest, bis wann und was abgegeben wird: je Sache eine Spalte. Beim Speichern bekommt die Klasse eine Mail.
+[submissions-1.webp] Drei Spalten: Einverständnis, Kosten bezahlt, Bemerkung
+## Abhaken
+Haken Sie an, was Sie bekommen haben, oder tragen Sie den Betrag ein. Dann **Speichern**.
+[submissions-2.webp] Liste der Klasse mit Häkchen und Beträgen
+## Erinnern
+**Jetzt erinnern** schreibt nur denen, bei denen noch etwas fehlt.
+[submissions-3.webp] Schaltfläche Jetzt erinnern

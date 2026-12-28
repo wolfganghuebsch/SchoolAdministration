@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
 use SchoolAdministration\Feedback\Gui\FeedbackButton;
 use SchoolAdministration\Feedback\Gui\FeedbackPage;
+use SchoolAdministration\Help\Gui\HelpPage;
 use SchoolAdministration\Hub\Entry;
 use SchoolAdministration\Hub\EntryRepository;
 use SchoolAdministration\Hub\EntryService;
@@ -34,6 +35,8 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
 
     /** Name of the opened module for "Idee oder Problem?", '' on the pages of the object itself, null: no button. */
     private ?string $feedbackArea = '';
+    /** Id of the opened module for "Hilfe", '' on the pages of the object itself. */
+    private string $helpModule = '';
 
     /** Deleting an entry only through the confirmation form (ilCtrl checks the token). */
     public function getUnsafeGetCommands(): array
@@ -79,8 +82,8 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
     {
         $this->run($cmd);
         // "Idee oder Problem?" on every page, once its tabs are known
-        if ($this->feedbackArea !== null && !in_array($cmd, [FeedbackPage::CMD_SHOW, FeedbackPage::CMD_SEND], true)) {
-            (new FeedbackButton($this, $this->plugin))->show($this->feedbackArea);
+        if ($this->feedbackArea !== null && !in_array($cmd, [FeedbackPage::CMD_SHOW, FeedbackPage::CMD_SEND, FeedbackButton::CMD_HELP], true)) {
+            (new FeedbackButton($this, $this->plugin))->show($this->feedbackArea, $this->helpModule);
         }
         $this->frame()?->apply($this->ctrl->getLinkTarget($this, 'showOverview'), $this->inEntry());
     }
@@ -128,6 +131,7 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
             $this->ctrl->forwardCommand($entryGui);
             // the trainer preview shows exactly what trainers see
             $this->feedbackArea = $entryGui->isPreview() ? null : $this->txt($entryGui->getModule()->getTitleLangKey());
+            $this->helpModule = $entryGui->getModule()->getId();
             $this->frame()?->addToLocator($entryGui->getEntry()->title, $this->ctrl->getLinkTarget($entryGui, 'showEntry'));
             return;
         }
@@ -223,6 +227,14 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
                 }
                 $this->tabs->activateTab(self::TAB_CONTENT);
                 $this->tpl->setContent((new GuestDayPage($this, $this->plugin))->execute($cmd));
+                break;
+            case FeedbackButton::CMD_HELP:
+                $this->checkPermission('read');
+                if (!FeedbackButton::mayUse($this->getModuleRefId(), $this->getModuleObjId(), (int) $this->user->getId())) {
+                    $this->showContent();
+                    break;
+                }
+                $this->tpl->setContent((new HelpPage($this, $cmd, $this->plugin, false))->render($this->ctrl->getLinkTarget($this, $this->getStandardCmd())));
                 break;
             case FeedbackPage::CMD_SHOW:
             case FeedbackPage::CMD_SEND:

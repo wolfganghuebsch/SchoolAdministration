@@ -117,6 +117,8 @@ The consultation day is one workflow in five steps for teachers:
 
 Further modules, switched on one by one in the administration: **Brief schreiben** (single letters, also with procedures for absence from school), **Notenabfrage** (collect grades or assessments from the teachers of a class), **Klassenbuch** (class register: attendance, remarks, subject and content per lesson, statistics) and **Gefährdung der Versetzung** (promotion at risk: levels per subject in a matrix, notices as a mail merge from the Word template of the education programme, to parents or adult students).
 
+**Help:** every page has the buttons "Help" (explains this page, with search) and "Example scenarios" (typical tasks step by step, with pictures), in the administration too.
+
 Details for administrators: [docs/FEATURES.md](docs/FEATURES.md). Recommended login page for companies and parents: [docs/LOGIN_PAGE.md](docs/LOGIN_PAGE.md).
 
 ## Data protection

@@ -6,6 +6,7 @@ namespace SchoolAdministration\Config\Transfer;
 
 use ILIAS\Filesystem\Stream\Streams;
 use SchoolAdministration\Config\ConfigStakeholder;
+use SchoolAdministration\Config\ContainerCatalog;
 use SchoolAdministration\Config\ResourceFiles;
 use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Events\EventCalendar;
@@ -678,7 +679,8 @@ final class SettingsPackage
     // ---------------------------------------------------------------------
 
     /**
-     * What is not on this server keeps its current value (with a warning);
+     * What is not on this server keeps its current value (with a warning;
+     * for the folder only if none is chosen here yet);
      * what the file does not name is not touched.
      *
      * @param array<mixed> $places
@@ -700,12 +702,16 @@ final class SettingsPackage
         $named = static fn(mixed $value, array $types): bool => is_array($value) && in_array($value[0] ?? null, $types, true) && is_string($value[1] ?? null) && $value[1] !== '';
         $folder = $places['folder'] ?? null;
         if ($named($folder, ['cat'])) {
-            $refId = $this->refId('cat', $folder[1], 'tr_warn_folder');
-            if ($refId > 0) {
-                $current = $settings->getInt(GroupSetup::SETTING_FOLDER);
-                $count($current > 0, $current === $refId);
-                if ($write && $current !== $refId) {
-                    $settings->set(GroupSetup::SETTING_FOLDER, (string) $refId);
+            $current = $settings->getInt(GroupSetup::SETTING_FOLDER);
+            $chosen = $current > 0 && (new ContainerCatalog($this->db))->isCategory($current);
+            // a folder chosen here stays if the one of the file is not clear: nothing to do, no warning
+            if (!$chosen || count($this->refs('cat', $folder[1])) === 1) {
+                $refId = $this->refId('cat', $folder[1], 'tr_warn_folder');
+                if ($refId > 0) {
+                    $count($current > 0, $current === $refId);
+                    if ($write && $current !== $refId) {
+                        $settings->set(GroupSetup::SETTING_FOLDER, (string) $refId);
+                    }
                 }
             }
         }

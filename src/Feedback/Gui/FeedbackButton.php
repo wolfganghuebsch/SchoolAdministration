@@ -5,17 +5,21 @@ declare(strict_types=1);
 namespace SchoolAdministration\Feedback\Gui;
 
 use SchoolAdministration\Feedback\PageContext;
+use SchoolAdministration\Help\Gui\HelpButtons;
 use SchoolAdministration\School\Gui\EventsTab;
 use SchoolAdministration\School\Staff;
 
 /**
  * "Idee oder Problem?" (user decision 2026-12-26): one button on every page
  * of an object, at the right of the title (header action of the core
- * template, like the portfolio). Only for teachers and the school
- * management; companies, students and parents never see it.
+ * template, like the portfolio), beside "Hilfe" and "Beispielszenarien"
+ * (user message 2026-12-28). Only for teachers and the school management;
+ * companies, students and parents never see them.
  */
 final class FeedbackButton
 {
+    public const CMD_HELP = 'showHelp';
+
     public function __construct(private readonly \ilObjSchoolAdministrationGUI $gui, private readonly \ilSchoolAdministrationPlugin $plugin)
     {
     }
@@ -28,8 +32,11 @@ final class FeedbackButton
             || (!Staff::isSetUp($objId) && $DIC->access()->checkAccessOfUser($userId, 'write', '', $refId));
     }
 
-    /** @param string $area name of the module or page, '' if the active tab says it */
-    public function show(string $area = ''): void
+    /**
+     * @param string $area   name of the module or page, '' if the active tab says it
+     * @param string $module id of the module opened, for the help
+     */
+    public function show(string $area = '', string $module = ''): void
     {
         global $DIC;
         if (!self::mayUse($this->gui->getModuleRefId(), $this->gui->getModuleObjId(), (int) $DIC->user()->getId())) {
@@ -47,15 +54,33 @@ final class FeedbackButton
 
         $tpl = $DIC->ui()->mainTemplate();
         self::addCss($this->plugin);
-        $tpl->setHeaderActionMenu('<div class="xsa-fb-open">' . $DIC->ui()->renderer()->render(
+        $help = array_filter([
+            'cmd:' . $ctrl->getCmd(),
+            self::activeId($tabs->sub_target),
+            // an entry has tabs of its own with names other pages use too
+            $module !== '' ? '' : self::activeId($tabs->target),
+            $module !== '' ? 'module:' . $module : '',
+        ]);
+        $tpl->setHeaderActionMenu(HelpButtons::bar(HelpButtons::html($this->gui, self::CMD_HELP, $this->plugin, array_values($help)) . $DIC->ui()->renderer()->render(
             $DIC->ui()->factory()->button()->standard($this->plugin->txt('fb_button'), $link)
-        ) . '</div>');
+        )));
     }
 
     public static function addCss(\ilSchoolAdministrationPlugin $plugin): void
     {
         global $DIC;
         $DIC->ui()->mainTemplate()->addCss($plugin->getDirectory() . '/templates/css/feedback.css');
+    }
+
+    /** @param array<int, array<string, mixed>> $targets of ilTabsGUI */
+    private static function activeId(array $targets): string
+    {
+        foreach ($targets as $target) {
+            if ($target['activate'] ?? false) {
+                return 'tab:' . ($target['id'] ?? '');
+            }
+        }
+        return '';
     }
 
     /** @param array<int, array<string, mixed>> $targets of ilTabsGUI */

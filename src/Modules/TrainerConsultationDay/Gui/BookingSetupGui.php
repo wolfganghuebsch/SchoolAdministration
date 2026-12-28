@@ -746,8 +746,7 @@ final class BookingSetupGui
     {
         $accounts = $setup->usesAccounts();
         $recipients = $this->recipients();
-        $html = '<p>' . $this->e($this->txt($accounts ? 'acc_info' : 'bks_codes_info')) . '</p>'
-            . ($accounts ? '' : Intro::more($this->plugin, 'bks_codes_info'));
+        $html = '<p>' . $this->e($this->txt($accounts ? 'acc_info' : 'bks_codes_info')) . '</p>';
         $until = AccountAccess::accessUntil($this->gui->getEntry()->eventDate);
         if ($until !== null) {
             $html .= '<p>' . $this->e(sprintf($this->txt('bks_codes_until'), date('d.m.Y', (int) strtotime($until)))) . '</p>';

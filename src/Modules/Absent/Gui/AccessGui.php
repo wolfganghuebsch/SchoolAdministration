@@ -53,12 +53,12 @@ final class AccessGui extends AbsentPage
         if (!$this->mayManage()) {
             // only the creator (and roles that see all classes) manage the list
             $creator = \ilObjUser::_lookupFullname($this->schoolClass()->createdBy);
-            return $this->explanation()
+            return $this->intro('abs_access_info')
                 . $this->render($this->ui->messageBox()->info(sprintf($this->txt('abs_access_managed_by'), $this->e($creator))))
                 . $this->table(false);
         }
         $this->addToolbar();
-        return $this->explanation() . $this->table(true);
+        return $this->intro('abs_access_info') . $this->table(true);
     }
 
     private function mayManage(): bool
@@ -81,21 +81,6 @@ final class AccessGui extends AbsentPage
         ));
         $toolbar->addInputItem($login, true);
         $toolbar->addFormButton($this->txt('abs_access_add_button'), 'absAccessAdd');
-    }
-
-    /** Two visible sentences; the three conditions as a list under "Mehr erfahren". */
-    private function explanation(): string
-    {
-        $items = '';
-        foreach (['abs_access_rule_list', 'abs_access_rule_write', 'abs_access_rule_roles', 'abs_access_rule_column', 'abs_access_rule_see_all'] as $key) {
-            $items .= '<li>' . $this->e($this->txt($key)) . '</li>';
-        }
-        return \SchoolAdministration\UI\Intro::compose(
-            $this->plugin,
-            '<p>' . $this->e($this->txt('abs_access_info')) . '</p>',
-            '<p>' . $this->e($this->txt('abs_access_rules')) . '</p><ul>' . $items . '</ul>',
-            'abs_access_info'
-        );
     }
 
     private function table(bool $manage): string

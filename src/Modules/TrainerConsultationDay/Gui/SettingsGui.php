@@ -6,6 +6,7 @@ namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
 use SchoolAdministration\Accounts\AccountRepository;
+use SchoolAdministration\Help\PageHelp;
 use SchoolAdministration\Hub\ClassGroups\ClassGroupsGui;
 use SchoolAdministration\Hub\EntryRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedChange;
@@ -26,7 +27,6 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutati
 use SchoolAdministration\Hub\EventDate;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
-use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -169,8 +169,7 @@ final class SettingsGui
         }
         return $html
             . '<p><button type="submit" class="btn btn-primary" form="form_' . self::STEP_FORM . '" name="cmd[saveTeamsNext]">'
-            . $this->e($status->nextLabel(1)) . '</button></p>'
-            . Intro::compose($this->plugin, '', Intro::more($this->plugin, 'tcd_step1'), 'step1');
+            . $this->e($status->nextLabel(1)) . '</button></p>';
     }
 
     /** Step 1 of a locked day: date, times and teams to read, only the rooms can be changed. */
@@ -930,19 +929,12 @@ final class SettingsGui
             static fn($n) => '<code>[' . htmlspecialchars($n, ENT_QUOTES, 'UTF-8') . ']</code>',
             $names
         ));
-        // the list of placeholders visible, the explanations collapsed
-        return Intro::compose(
-            $this->plugin,
-            '<h3>' . $this->e($this->txt('tcd_mail_placeholders')) . '</h3>'
-            . '<p>' . $codes($this->names(DaySettings::MAIL_PLACEHOLDERS)) . '</p>',
-            '<p>' . $this->e($this->txt('tcd_notify_details')) . '</p>'
-            . '<p>' . $this->e($this->txt('ph_accounts_info')) . '</p>'
-            . '<p>' . $this->e($this->txt('ph_codes_info')) . '</p>'
+        // what each of them means is in the help
+        PageHelp::shows('tcd_mail_placeholders');
+        return '<h3>' . $this->e($this->txt('tcd_mail_placeholders')) . '</h3>'
+            . '<p>' . $codes($this->names(DaySettings::MAIL_PLACEHOLDERS)) . '</p>'
             . '<p>' . $this->e($this->txt('tcd_mail_booking_placeholders')) . ' ' . $codes($this->names(DaySettings::BOOKING_PLACEHOLDERS)) . '</p>'
-            . '<p>' . $this->e($this->txt('tcd_mail_reminder_only')) . ' ' . $codes([DaySettings::REMINDER_LIST_PLACEHOLDER]) . '</p>'
-            . '<p>' . $this->e($this->txt('tcd_mail_block_info')) . '</p>',
-            'mail_placeholders'
-        );
+            . '<p>' . $this->e($this->txt('tcd_mail_reminder_only')) . ' ' . $codes([DaySettings::REMINDER_LIST_PLACEHOLDER]) . '</p>';
     }
 
     // ---------------------------------------------------------------------

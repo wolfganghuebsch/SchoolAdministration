@@ -1,0 +1,183 @@
+/*
+ * SchoolAdministration – help and example scenarios (user message
+ * 2026-12-28). Only what the ILIAS UI framework does not offer: topics
+ * beside the text, numbered steps with pictures. Contrast (WCAG AA = 4.5):
+ *   #3d526e on #fff  8.0    #3d526e on #eef2f7  7.1    #56606b on #fff  6.4
+ */
+.xsa-help {
+    line-height: 1.55;
+}
+.xsa-help-search {
+    display: flex;
+    gap: 8px;
+    max-width: 620px;
+    margin: 0 0 18px;
+}
+.xsa-help-search .form-control {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    font-size: 16px;
+}
+.xsa-help .btn {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    white-space: normal;
+}
+.xsa-help-cols {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+}
+.xsa-help-nav h2 {
+    margin: 16px 0 4px;
+    font-size: .875rem;
+    font-weight: 600;
+    color: #56606b;
+}
+.xsa-help-nav h2:first-child {
+    margin-top: 0;
+}
+.xsa-help-nav ul,
+.xsa-help-cards,
+.xsa-help-hits {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.xsa-help-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-left: 3px solid transparent;
+    color: #3d526e;
+}
+.xsa-help-nav a:hover {
+    background: #eef2f7;
+}
+.xsa-help-nav a[aria-current] {
+    border-left-color: #4c6586;
+    background: #eef2f7;
+    font-weight: 600;
+}
+.xsa-help-text,
+.xsa-help-scenario {
+    max-width: 760px;
+}
+.xsa-help-scenario {
+    max-width: 980px;
+}
+.xsa-help-text h2,
+.xsa-help-scenario h2 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+.xsa-help section {
+    scroll-margin-top: 20px;
+    padding-top: 14px;
+}
+.xsa-help section h3 {
+    margin: 0 0 6px;
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+/* the place the button of the page led to */
+.xsa-help-text section:target {
+    margin-left: -14px;
+    padding-left: 11px;
+    border-left: 3px solid #4c6586;
+}
+.xsa-help-text ol,
+.xsa-help-text ul:not(.xsa-help-hits),
+.xsa-help-scenario section ul,
+.xsa-help-scenario section ol {
+    margin: 0 0 10px;
+    padding-left: 24px;
+}
+.xsa-help-text li,
+.xsa-help-scenario section li {
+    margin: 4px 0;
+}
+.xsa-help-note {
+    padding: 10px 14px;
+    border-radius: 4px;
+    background: #eef2f7;
+}
+.xsa-help-hits a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+}
+.xsa-help-hits span {
+    display: block;
+    margin-bottom: 12px;
+    color: #56606b;
+}
+
+/* --- scenarios ----------------------------------------------------------- */
+.xsa-help-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+}
+.xsa-help-cards a {
+    display: block;
+    height: 100%;
+    min-height: 96px;
+    padding: 14px 18px;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+    color: inherit;
+}
+.xsa-help-cards a:hover {
+    border-color: #4c6586;
+    background: #eef2f7;
+    text-decoration: none;
+}
+.xsa-help-cards b {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 1.05rem;
+    color: #3d526e;
+}
+.xsa-help-scenario section h3 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.xsa-help-scenario section h3 span {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #4c6586;
+    color: #fff;
+    font-size: 1rem;
+    line-height: 32px;
+    text-align: center;
+}
+.xsa-help-img {
+    display: block;
+    margin: 6px 0 14px;
+}
+.xsa-help-img img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+}
+
+@media (max-width: 900px) {
+    /* the text first, the topics below it */
+    .xsa-help-cols {
+        display: flex;
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+}
