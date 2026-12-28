@@ -6,6 +6,7 @@ namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
 use SchoolAdministration\Hub\ClassGroups\ClassGroupRepository;
 use SchoolAdministration\Import\StandardField as F;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedBy;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetup;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObject;
@@ -18,6 +19,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
+use SchoolAdministration\Recipients\RecipientGrouper;
 use SchoolAdministration\Recipients\Trainee;
 use SchoolAdministration\Recipients\TraineeFilter;
 use SchoolAdministration\UI\ListTable;
@@ -194,7 +196,15 @@ final class ViewGui
             }
         }
         $sources = new SourceRepository($this->dic->database());
-        return TraineeFilter::forUser($sources->getTrainees($entryId), (string) $user->getEmail(), $classes, $sources->getGroupColumn($entryId));
+        $trainees = $sources->getTrainees($entryId);
+        $group = $sources->getGroupColumn($entryId);
+        $mine = TraineeFilter::forUser($trainees, (string) $user->getEmail(), $classes, $group);
+        if ($mine === []) {
+            // invited without an e-mail address in the data (parents, by letter): the account knows
+            $recipients = (new RecipientGrouper())->group($trainees, $group);
+            $mine = BookedBy::ofEntry($this->dic->database(), $entryId, $recipients)->recipient($user->getId(), (string) $user->getEmail())?->getTrainees() ?? [];
+        }
+        return $mine;
     }
 
     // ---------------------------------------------------------------------
@@ -333,7 +343,7 @@ final class ViewGui
 
     /**
      * List by time: one block per time ("14:00–14:30"), inside one large
-     * button per free team "Team 1 · B1.11"; the own booking of that time
+     * button per free team "Team 1 · 102"; the own booking of that time
      * with "Cancel" instead (then no other team is offered). Started
      * times are left out (except own bookings).
      *
@@ -400,7 +410,7 @@ final class ViewGui
         return '<div class="xsa-timelist">' . $this->render2($blocks) . '</div>';
     }
 
-    /** "Team 1 · B1.11" */
+    /** "Team 1 · 102" */
     private function teamRoom(Team $team, int $number): string
     {
         return implode(' · ', array_filter([$this->text->shortLabel($team, $number), trim($team->room)], 'strlen'));
@@ -523,7 +533,7 @@ final class ViewGui
     }
 
     /**
-     * Small line under the team name: "B1.11 · Max Muster, Eva Beispiel",
+     * Small line under the team name: "102 · Max Muster, Eva Beispiel",
      * and the names (tooltip).
      *
      * @return array{0: string, 1: string}
@@ -610,7 +620,7 @@ final class ViewGui
         )->withActionButtonLabel($this->e($this->txt('view_cancel')));
     }
 
-    /** Short confirmation "Book 14:00–14:30 with Team 1, room B1.11?" posting to confirmBookSlot. */
+    /** Short confirmation "Book 14:00–14:30 with Team 1, room 102?" posting to confirmBookSlot. */
     private function bookModal(Team $team, int $number, int $objectId, ?SlotObject $slot): \ILIAS\UI\Component\Modal\Interruptive
     {
         $this->ctrl()->setParameter($this->gui, self::PARAM_OBJ, $objectId);
@@ -626,7 +636,7 @@ final class ViewGui
             ->withActionButtonLabel($this->e($this->txt('view_book_do')));
     }
 
-    /** @return array<string, string> start time ("14:00") the user has booked already => "Team 1 (B1.11)" */
+    /** @return array<string, string> start time ("14:00") the user has booked already => "Team 1 (102)" */
     private function ownTimes(TrainerBooking $booking, int $userId): array
     {
         $times = [];
@@ -741,7 +751,7 @@ final class ViewGui
             . $this->e($this->txt('view_hint_change')) . '</p>';
     }
 
-    /** "✓ Ihr Termin" and below small "Team 1 · B1.11". */
+    /** "✓ Ihr Termin" and below small "Team 1 · 102". */
     private function ownLabel(Team $team, int $number): string
     {
         return '<span class="xsa-own-label">' . $this->e($this->txt('view_cell_booked')) . '</span>'
@@ -759,21 +769,26 @@ final class ViewGui
         $modals = [];
         foreach ($mine as $r) {
             $text = $this->appointmentText($r['time'], $r['team'], $r['number']);
-            $html = $this->e($text);
+            $action = '';
             $slot = $r['slot'];
             if ($slot !== null && $slot->startsAt($date) > time() && $this->mayCancel($r['id'])) {
                 $modal = $this->cancelModal($r['id'], $text);
                 $modals[] = $modal;
-                $html .= ' ' . $this->render2($this->ui->button()->standard($this->txt('view_cancel'), '')->withOnClick($modal->getShowSignal()));
+                $action = $this->render2($this->ui->button()->standard($this->txt('view_cancel'), '')->withOnClick($modal->getShowSignal()));
             } elseif ($slot === null) {
-                $html .= ' – ' . $this->render2($this->ui->link()->standard($this->txt('view_cancel_in_pool'), $r['pool']->getLink()));
+                $action = $this->render2($this->ui->link()->standard($this->txt('view_cancel_in_pool'), $r['pool']->getLink()));
             }
-            $items[] = $html;
+            // one row per appointment: time, team and the cancel button in columns
+            $items[] = '<tr><td>' . $this->e($r['time']) . '</td><td>'
+                . $this->e($this->teamParen($r['team'], $r['number'])) . '</td><td>' . $action . '</td></tr>';
         }
         $content = [];
         $content[] = $items === []
             ? $this->ui->messageBox()->info($this->txt('view_my_bookings_none'))
-            : $this->ui->listing()->unordered($items);
+            : $this->ui->legacy('<table class="table table-condensed xsa-my-bookings"><thead><tr><th scope="col">'
+                . $this->e($this->txt('view_col_time')) . '</th><th scope="col">' . $this->e($this->txt('bks_columns_team'))
+                . '</th><th scope="col"><span class="sr-only">' . $this->e($this->txt('view_cancel')) . '</span></th></tr></thead><tbody>'
+                . implode('', $items) . '</tbody></table>');
         $max = $booking?->limit() ?? 0;
         if ($max > 0) {
             $inPool = count(array_filter($mine, static fn(array $r) => $r['slot'] !== null));
@@ -786,13 +801,13 @@ final class ViewGui
         return $this->render2($this->ui->panel()->standard($title, $content)) . $this->render2($modals);
     }
 
-    /** "14:00–14:30 · Team 1 · Raum B1.11" */
+    /** "14:00–14:30 · Team 1 · Raum 102" */
     private function appointmentText(string $time, Team $team, int $number): string
     {
         return implode(' · ', array_filter([$time, $this->teamParen($team, $number)], 'strlen'));
     }
 
-    /** "Team 1 (B1.11)": the team prominent, the room in brackets. */
+    /** "Team 1 (102)": the team prominent, the room in brackets. */
     private function teamParen(Team $team, int $number): string
     {
         return $this->text->shortLabel($team, $number) . (trim($team->room) !== '' ? ' (' . trim($team->room) . ')' : '');
@@ -850,7 +865,7 @@ final class ViewGui
             'confirmBookSlot' => $this->doBook(),
             'filterTeams' => $this->filterTeams(),
             'setLayout' => $this->setLayout(),
-            'exportPlanExcel', 'exportPlanCsv', 'printPlan', 'printMissing', 'saveMissingColumns' => $this->staff()->execute($command),
+            'exportPlanExcel', 'exportPlanCsv', 'printPlan' => $this->staff()->execute($command),
             'confirmCancelBooking' => $this->doCancel(),
             // old links (confirmation pages before 0.22.0): back to the view
             default => $this->backToView(),

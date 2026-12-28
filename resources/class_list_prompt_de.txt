@@ -1,0 +1,20 @@
+Ich gebe dir gleich die Schülerliste einer Klasse (in beliebiger Form: Tabelle, Export aus der Schulverwaltung, Text). Wandle sie in eine CSV-Datei für das ILIAS-Plugin "Schulverwaltung" um.
+
+Regeln für die Datei:
+- Erste Zeile: die Spaltenköpfe. Diese Spalten zuerst, genau so benannt:
+  Klasse;Schülernummer;Nachname;Vorname;Geburtsdatum
+- Danach alle weiteren Spalten der Liste unverändert mit ihrem Namen (z. B. Anrede, Straße, PLZ, Ort, Erziehungsberechtigte, Telefon). Lass nichts weg und erfinde nichts.
+- Trennzeichen ist das Semikolon (;), Zeichensatz UTF-8.
+- Eine Zeile pro Schülerin oder Schüler.
+- "Klasse": die Klasse wie an der Schule üblich (z. B. 10a), in jeder Zeile dieselbe.
+- "Schülernummer": die feste Nummer aus der Schulverwaltung, wenn es sie gibt. Sie ist wichtig: Daran erkennt das Plugin eine Schülerin auch nach einer Namensänderung wieder. Leer, wenn es keine gibt.
+- "Geburtsdatum" im Format TT.MM.JJJJ.
+- Enthält ein Feld ein Semikolon, setze es in Anführungszeichen.
+- Lass Zeilen weg, die keine Schüler sind (z. B. Überschriften, Summen).
+
+Beispiel mit erfundenen Namen:
+Klasse;Schülernummer;Nachname;Vorname;Geburtsdatum;Anrede;Ort
+10a;4711;Muster;Erika;03.05.2010;Frau;Beispielstadt
+10a;4712;Beispiel;Max;17.11.2009;Herr;Beispielstadt
+
+Gib nur den Inhalt der CSV-Datei aus, ohne Erklärungen, in einem Codeblock. Ich speichere ihn als "klassenstammdaten.csv" und lade ihn in ILIAS hoch.

@@ -23,6 +23,9 @@ final class LoginName
     public const PREFIX_LENGTH = 5;
     public const DEFAULT_PREFIX = 'az';
     private const FALLBACK = 'betrieb';
+    /** Accounts of parents: prefix (setting) and the word if no name is usable. */
+    public const PARENTS_PREFIX = 'el';
+    private const PARENTS = 'eltern';
 
     /** Legal forms and filler words (already transliterated, lower case). */
     private const FILLER = [
@@ -48,6 +51,14 @@ final class LoginName
         ));
         $stem = substr($words[0] ?? '', 0, max(1, $maxLength));
         return $stem !== '' ? $stem : self::FALLBACK;
+    }
+
+    /** What the login of parents is made of: the last name of the first parent ("Erika Muster, Max Muster" -> "Muster"). */
+    public static function family(string $names): string
+    {
+        $words = preg_split('/\s+/u', trim(explode(',', $names)[0])) ?: [];
+        $name = (string) end($words);
+        return self::stem($name) === self::FALLBACK ? self::PARENTS : $name;
     }
 
     /** Prefix from the settings: a-z0-9, at most 5 characters, '' = none. */

@@ -12,6 +12,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepo
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObject;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObjectRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Gui\TeamText;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettings;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
@@ -160,8 +161,14 @@ final class BookingNotifier
     /** @param list<int> $copyTo */
     private function send(int $userId, array $copyTo, string $mail, array $values): bool
     {
+        return Audience::within($this->settings->audience, fn(): bool => $this->sendNow($userId, $copyTo, $mail, $values));
+    }
+
+    /** @param list<int> $copyTo */
+    private function sendNow(int $userId, array $copyTo, string $mail, array $values): bool
+    {
         $login = (string) \ilObjUser::_lookupLogin($userId);
-        if ($login === '') {
+        if ($login === '' || \SchoolAdministration\Demo\Demo::isDemo($this->entry->objId)) {
             return false;
         }
         $cc = implode(',', array_filter(array_map(static fn(int $id) => (string) \ilObjUser::_lookupLogin($id), $copyTo), 'strlen'));
@@ -183,6 +190,7 @@ final class BookingNotifier
     {
         $account = (new AccountRepository($this->db))->all()[$userId] ?? null;
         $replyTo = trim($this->settings->replyTo);
+        $invited = $account !== null && $account['label'] !== '' ? $account['label'] : \ilObjUser::_lookupFullname($userId);
         return [
             'Datum' => $this->entry->eventDate !== null ? date('d.m.Y', (int) strtotime($this->entry->eventDate)) : '',
             'Uhrzeit' => $slot->from . '–' . $slot->to,
@@ -190,7 +198,13 @@ final class BookingNotifier
             'Lehrkräfte' => $this->teachers($slot->teamId),
             'Raum' => $this->room($slot->teamId),
             'Link' => $this->link(),
-            'Betrieb' => $account !== null && $account['label'] !== '' ? $account['label'] : \ilObjUser::_lookupFullname($userId),
+            'Betrieb' => $invited,
+            'Eltern' => $invited,
+            'Name' => self::personName(
+                (string) \ilObjUser::_lookupFullname($userId),
+                (string) (\ilObjUser::_lookupName($userId)['firstname'] ?? ''),
+                \SchoolAdministration\Accounts\IliasAccountStore::firstWord($this->settings->forParents())
+            ),
             'Antwortadresse' => $replyTo !== '' ? $replyTo : '–',
             'Sprechtag-Datum' => $this->entry->eventDate !== null ? date('d.m.Y', (int) strtotime($this->entry->eventDate)) : '',
             'Anrede-Brief' => $this->plugin->txt('mail_salutation'),
@@ -205,6 +219,19 @@ final class BookingNotifier
         $t = $this->teams[$teamId] ?? null;
         // short: the teachers are a placeholder of their own ([Lehrkräfte])
         return $t !== null ? $this->text->shortLabel($t['team'], $t['number']) : '';
+    }
+
+    /**
+     * [Name]: the booking person's name from the ILIAS profile; "–" while it
+     * is only the plugin's filler ("Betrieb" + company, profile skipped).
+     */
+    public static function personName(string $fullName, string $firstName, string $fillerWord): string
+    {
+        $fullName = trim($fullName);
+        if ($fullName === '' || ($fillerWord !== '' && trim($firstName) === $fillerWord)) {
+            return '–';
+        }
+        return $fullName;
     }
 
     private function teachers(int $teamId): string

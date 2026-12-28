@@ -7,9 +7,11 @@ namespace SchoolAdministration\Modules\TrainerConsultationDay\Booking;
 use SchoolAdministration\Accounts\AccountService;
 use SchoolAdministration\Accounts\AccountSync;
 use SchoolAdministration\Accounts\IliasAccountStore;
+use SchoolAdministration\Config\AccountAccess;
 use SchoolAdministration\Hub\Entry;
 use SchoolAdministration\Import\StandardField as F;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\RecipientGrouper;
 
@@ -107,7 +109,7 @@ final class AutoAccess
     public static function runQuietly(Entry $entry, ?array $recipients = null): int
     {
         global $DIC;
-        // locked day ("Briefe sind versendet"): no new accounts or codes
+        // locked day ("Als verschickt markieren"): no new accounts or codes
         if (\SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock::lockedQuietly($entry->id)) {
             return 0;
         }
@@ -129,6 +131,10 @@ final class AutoAccess
      */
     public function run(Entry $entry, ?array $recipients = null): int
     {
+        // demo data never get ILIAS accounts, also no registration codes (a demo letter could create one)
+        if (\SchoolAdministration\Demo\Demo::isDemo($entry->objId)) {
+            return 0;
+        }
         $setup = (new BookingSetupRepository($this->db))->get($entry->id);
         $codes = new AutoCodes($this->db);
         if (!$setup->usesAccounts()) {
@@ -137,16 +143,18 @@ final class AutoAccess
             return $count;
         }
         $memberRole = $codes->memberRole($entry->id);
-        $companyRole = $codes->companyRole();
+        $companyRole = $codes->role($entry->id);
         if ($memberRole === null || $companyRole === null) {
             return 0;
         }
+        // an account deleted in the user administration: its letter gets a new one
+        (new AccountListRefresh($this->db))->removeDead($entry->id);
         return (new AccountSync($this->store($entry, $setup)))->sync(
             $entry->id,
             self::letterData($recipients ?? $codes->recipients($entry->id)),
             $memberRole,
             $companyRole,
-            \SchoolAdministration\Config\AccountAccess::accessUntil($entry->eventDate)
+            AccountAccess::accessUntil($entry->eventDate)
         );
     }
 
@@ -180,7 +188,8 @@ final class AutoAccess
 
     private function store(Entry $entry, BookingSetup $setup): IliasAccountStore
     {
-        return new IliasAccountStore($this->db, $entry->objId, $setup->grpRefId, \SchoolAdministration\Config\AccountAccess::loginPrefix());
+        $parents = Audience::isParents(Audience::ofEntry($this->db, $entry->id));
+        return new IliasAccountStore($this->db, $entry->objId, $setup->grpRefId, AccountAccess::loginPrefix($parents), $parents);
     }
 
     /** Code mode: takes over the accounts that registered into the group (for lists and deletion). */
@@ -194,7 +203,7 @@ final class AutoAccess
 
     private function takeOverCodeAccounts(Entry $entry, BookingSetup $setup, AutoCodes $codes): void
     {
-        $role = $codes->companyRole();
+        $role = $codes->role($entry->id);
         $all = (new RegistrationCodes($this->db))->getAll($entry->id);
         if ($role === null || $all === []) {
             return;

@@ -52,114 +52,7 @@ final class SourceRepository
         return $id;
     }
 
-    /**
-     * Cleans numbers of older versions ("12345.000") in the stored rows of
-     * all sources of the entry (see OldNumbers), together with the
-     * corrections that refer to them and the letter keys of accounts and
-     * codes (else they would no longer match their letter).
-     *
-     * @return int number of cleaned cells
-     */
-    public function cleanOldNumbers(int $entryId): int
-    {
-        $count = 0;
-        foreach ($this->getByEntry($entryId) as $source) {
-            if (OldNumbers::isTextFile($source->title)) {
-                continue;
-            }
-            $set = $this->db->queryF('SELECT id, data_json FROM xsa_tcd_row WHERE source_id = %s ORDER BY row_no', ['integer'], [$source->id]);
-            $ids = [];
-            $rows = [];
-            while ($row = $this->db->fetchAssoc($set)) {
-                $ids[] = (int) $row['id'];
-                $rows[] = array_map('strval', json_decode((string) $row['data_json'], true, 512, JSON_THROW_ON_ERROR));
-            }
-            $columns = OldNumbers::columns($rows);
-            if ($columns === []) {
-                continue;
-            }
-            [$cleaned, $changed] = OldNumbers::cleanRows($rows, $columns);
-            foreach ($cleaned as $i => $cells) {
-                if ($cells !== $rows[$i]) {
-                    $this->db->update('xsa_tcd_row', [
-                        'data_json' => ['clob', json_encode($cells, JSON_THROW_ON_ERROR)],
-                    ], ['id' => ['integer', $ids[$i]]]);
-                }
-            }
-            $names = array_values(array_filter(array_map(static fn(int $i) => $source->header[$i] ?? null, $columns), 'is_string'));
-            $this->cleanOverrides($source->id, $names);
-            $count += $changed;
-        }
-        if ($count > 0) {
-            $this->cleanKeys('xsa_account', $entryId);
-            $this->cleanKeys('xsa_tcd_reg_code', $entryId);
-        }
-        return $count;
-    }
-
-    /** @param list<string> $columns */
-    private function cleanOverrides(int $sourceId, array $columns): void
-    {
-        if ($columns === []) {
-            return;
-        }
-        $set = $this->db->queryF(
-            'SELECT id, original FROM xsa_tcd_override WHERE source_id = %s AND ' . $this->db->in('column_name', $columns, false, 'text'),
-            ['integer'],
-            [$sourceId]
-        );
-        while ($row = $this->db->fetchAssoc($set)) {
-            $original = (string) ($row['original'] ?? '');
-            if (OldNumbers::isOld($original)) {
-                $this->db->update('xsa_tcd_override', ['original' => ['text', OldNumbers::clean($original)]], ['id' => ['integer', (int) $row['id']]]);
-            }
-        }
-    }
-
-    /** Letter keys "12345.000" => "12345", unless the clean key is taken already. */
-    private function cleanKeys(string $table, int $entryId): void
-    {
-        $set = $this->db->queryF('SELECT recipient_key FROM ' . $table . ' WHERE entry_id = %s', ['integer'], [$entryId]);
-        $keys = [];
-        while ($row = $this->db->fetchAssoc($set)) {
-            $keys[(string) $row['recipient_key']] = true;
-        }
-        foreach (array_keys($keys) as $key) {
-            $key = (string) $key;
-            $clean = OldNumbers::clean($key);
-            if ($clean !== $key && !isset($keys[$clean])) {
-                $this->db->manipulateF(
-                    'UPDATE ' . $table . ' SET recipient_key = %s WHERE entry_id = %s AND recipient_key = %s',
-                    ['text', 'integer', 'text'],
-                    [$clean, $entryId, $key]
-                );
-                $keys[$clean] = true;
-            }
-        }
-    }
-
-    /**
-     * ILIAS files changed after they were read last (new version or
-     * other change of the file object).
-     *
-     * @return list<Source>
-     */
-    public function changedFiles(int $entryId): array
-    {
-        $changed = [];
-        foreach ($this->getByEntry($entryId) as $source) {
-            if (!$source->isRepositoryFile() || \ilObject::_isInTrash($source->fileRefId)) {
-                continue;
-            }
-            $update = strtotime((string) \ilObject::_lookupLastUpdate(\ilObject::_lookupObjId($source->fileRefId)));
-            if ($update !== false && $update > ($source->lastRead ?: $source->created)) {
-                $changed[] = $source;
-            }
-        }
-        return $changed;
-    }
-
-    /** Replaces the rows of a source with a newly read table (re-read of an ILIAS file). */
+    /** Replaces the rows of a source with a newly read table (student data changed). */
     public function replaceTable(Source $source, Table $table): void
     {
         $this->db->manipulateF('DELETE FROM xsa_tcd_row WHERE source_id = %s', ['integer'], [$source->id]);
@@ -201,7 +94,6 @@ final class SourceRepository
 
     public function delete(int $id): void
     {
-        (new CheckRepository($this->db))->deleteSource($id);
         $this->db->manipulateF('DELETE FROM xsa_tcd_row WHERE source_id = %s', ['integer'], [$id]);
         $this->db->manipulateF('DELETE FROM xsa_tcd_mapping WHERE source_id = %s', ['integer'], [$id]);
         $this->db->manipulateF('DELETE FROM xsa_tcd_source WHERE id = %s', ['integer'], [$id]);
@@ -223,13 +115,10 @@ final class SourceRepository
     public const ROW_IGNORED = 2;
 
     /**
-     * Rows of a source with the corrections of the plausibility check
-     * applied (a correction counts only while the cell in the file still has
-     * the corrected original value), without empty and ignored rows;
-     * $raw: all rows exactly as in the file; $all: all rows, corrected.
+     * Rows of a source, without rows marked as not used (older days);
+     * $raw / $all: all rows.
      */
-    /** $withoutIgnored: fields whose finding was ignored are empty (what letters, accounts and mails use). */
-    public function getTable(Source $source, ?int $limit = null, bool $raw = false, bool $all = false, bool $withoutIgnored = false): Table
+    public function getTable(Source $source, ?int $limit = null, bool $raw = false, bool $all = false): Table
     {
         if ($limit !== null) {
             $this->db->setLimit($limit, 0);
@@ -239,9 +128,6 @@ final class SourceRepository
             ['integer'],
             [$source->id]
         );
-        $overrides = $raw ? [] : (new CheckRepository($this->db))->getOverrides($source->id);
-        $ignored = !$raw && $withoutIgnored ? (new CheckRepository($this->db))->getIgnoredFields($source->id) : [];
-        $columns = array_flip($source->header);
         $rows = [];
         $lines = [];
         while ($row = $this->db->fetchAssoc($set)) {
@@ -250,58 +136,10 @@ final class SourceRepository
             }
             $line = (int) $row['row_no'];
             $cells = json_decode((string) $row['data_json'], true, 512, JSON_THROW_ON_ERROR);
-            // ignored means not used: the field stays empty
-            foreach ($ignored[$line] ?? [] as $column => $original) {
-                $index = $columns[$column] ?? null;
-                if ($index !== null && (string) ($cells[$index] ?? '') === $original) {
-                    $cells[$index] = '';
-                }
-            }
-            foreach ($overrides[$line] ?? [] as $column => $o) {
-                $index = $columns[$column] ?? null;
-                if ($index !== null && (string) ($cells[$index] ?? '') === $o['original']) {
-                    $cells[$index] = $o['corrected'];
-                }
-            }
             $rows[] = $cells;
             $lines[] = $line;
         }
         return new Table($source->header, $rows, $lines);
-    }
-
-    /**
-     * Marks the rows that are not used for letters (set by the check).
-     *
-     * @param list<int> $empty lines without values in the letter columns
-     * @param list<int> $ignored lines ignored by the user
-     */
-    public function setSkipped(int $sourceId, array $empty, array $ignored): void
-    {
-        $this->db->manipulateF('UPDATE xsa_tcd_row SET skipped = %s WHERE source_id = %s', ['integer', 'integer'], [self::ROW_USED, $sourceId]);
-        foreach ([self::ROW_EMPTY => $empty, self::ROW_IGNORED => $ignored] as $state => $lines) {
-            if ($lines !== []) {
-                $this->db->manipulateF(
-                    'UPDATE xsa_tcd_row SET skipped = %s WHERE source_id = %s AND ' . $this->db->in('row_no', array_values(array_unique($lines)), false, 'integer'),
-                    ['integer', 'integer'],
-                    [$state, $sourceId]
-                );
-            }
-        }
-    }
-
-    /** @return array{empty: int, ignored: int} number of skipped rows */
-    public function countSkipped(int $sourceId): array
-    {
-        $set = $this->db->queryF(
-            'SELECT skipped, COUNT(*) cnt FROM xsa_tcd_row WHERE source_id = %s AND skipped > 0 GROUP BY skipped',
-            ['integer'],
-            [$sourceId]
-        );
-        $counts = ['empty' => 0, 'ignored' => 0];
-        while ($row = $this->db->fetchAssoc($set)) {
-            $counts[(int) $row['skipped'] === self::ROW_EMPTY ? 'empty' : 'ignored'] = (int) $row['cnt'];
-        }
-        return $counts;
     }
 
     /**
@@ -377,7 +215,7 @@ final class SourceRepository
             if (!$this->isMerged($source, $header)) {
                 continue;
             }
-            $table = $this->getTable($source, $limit, false, false, true);
+            $table = $this->getTable($source, $limit);
             foreach (EntryMappingRepository::forHeader($map, $source->header)->apply($table, $source->title) as $trainee) {
                 $trainees[] = $trainee;
                 if ($limit !== null && count($trainees) >= $limit) {

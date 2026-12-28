@@ -57,7 +57,7 @@ final class SlotSync
     /**
      * "14:00–14:30 · Team 1": time first, so the core list (sorted by title)
      * reads like a timetable. Team and room are columns of the pool; only
-     * when the columns could not be set up the room is added ("… · B1.11").
+     * when the columns could not be set up the room is added ("… · 102").
      */
     public static function title(string $teamLabel, string $from, string $to, string $roomFallback = ''): string
     {

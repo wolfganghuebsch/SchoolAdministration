@@ -9,9 +9,10 @@ use SchoolAdministration\Config\Settings;
 use SchoolAdministration\UI\ListTable;
 
 /**
- * "Data protection" > "Retention / deletion": automatic deletion of
- * uploaded data sources and the entries that are due. The cron status is
- * in "Data protection" > "Cron".
+ * Modules › trainer consultation day › "Aufbewahrung": automatic deletion
+ * of the uploaded files of the consultation days and the entries that are
+ * due. Module-specific, so it lives in the module (user decision
+ * 2026-12-16); the cron status is in the general "Datenschutz".
  */
 final class PrivacyTab extends ConfigTab
 {
@@ -31,6 +32,7 @@ final class PrivacyTab extends ConfigTab
     private function buildForm(): \ILIAS\UI\Component\Input\Container\Form\Standard
     {
         $service = $this->service();
+        $accounts = $this->accounts();
         $field = $this->ui->input()->field();
         return $this->form([
             'privacy' => $field->section([
@@ -40,7 +42,15 @@ final class PrivacyTab extends ConfigTab
                     ->withRequired(true)
                     ->withValue($service->getDays())
                     ->withAdditionalTransformation($this->dic->refinery()->int()->isGreaterThanOrEqual(0)),
-            ], $this->txt('cfg_tab_privacy')),
+            ], $this->txt('cfg_privacy_files')),
+            'accounts' => $field->section([
+                'enabled' => $field->checkbox($this->txt('cfg_privacy_accounts_enabled'), $this->txt('cfg_privacy_accounts_enabled_info'))
+                    ->withValue($accounts->isEnabled()),
+                'days' => $field->numeric($this->txt('cfg_privacy_accounts_days'), $this->txt('cfg_privacy_accounts_days_info'))
+                    ->withRequired(true)
+                    ->withValue($accounts->getDays())
+                    ->withAdditionalTransformation($this->dic->refinery()->int()->isGreaterThanOrEqual(0)),
+            ], $this->txt('cfg_privacy_accounts')),
         ]);
     }
 
@@ -57,6 +67,7 @@ final class PrivacyTab extends ConfigTab
             return $this->render($form) . $this->renderStatus();
         }
         $this->service()->save((bool) ($data['privacy']['enabled'] ?? false), (int) $data['privacy']['days']);
+        $this->accounts()->save((bool) ($data['accounts']['enabled'] ?? false), (int) $data['accounts']['days']);
         $this->success('cfg_saved');
         $this->redirect('show');
     }
@@ -64,7 +75,10 @@ final class PrivacyTab extends ConfigTab
     private function renderStatus(): string
     {
         $service = $this->service();
-        $html = '';
+        $accounts = $this->accounts();
+        $html = $accounts->isEnabled()
+            ? $this->info($this->e(sprintf($this->txt('cfg_privacy_accounts_due'), count($accounts->dueAccounts()))))
+            : '';
         $due = $service->getDueEntries();
         if ($due === []) {
             return $html . '<h3>' . $this->e($this->txt('cfg_privacy_due')) . '</h3>'
@@ -86,6 +100,11 @@ final class PrivacyTab extends ConfigTab
             'sources' => $column->number($this->txt('cfg_privacy_sources')),
         ], $rows);
         return $html . '<p>' . $this->e($this->txt('cfg_privacy_due_info')) . '</p>' . $table->render();
+    }
+
+    private function accounts(): \SchoolAdministration\Accounts\AccountRetention
+    {
+        return new \SchoolAdministration\Accounts\AccountRetention($this->dic->database());
     }
 
     private function service(): RetentionService

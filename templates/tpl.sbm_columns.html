@@ -1,0 +1,15 @@
+<div id="{ELEMENT_ID}" class="xsa-sbmcols form-inline">
+	<!-- BEGIN row -->
+	<div class="wzdrow">
+		<input type="hidden" class="xsa-sbmcol-id" id="{ID}_{INDEX}_id" name="{POST_VAR}[id][{INDEX}]" value="{COL_ID}"/>
+		<input type="text" class="form-control" size="30" maxlength="255" id="{ID}_{INDEX}_title" name="{POST_VAR}[title][{INDEX}]" value="{TITLE}" placeholder="{TITLE_LABEL}" aria-label="{TITLE_LABEL}"/>
+		<select class="form-control" id="{ID}_{INDEX}_kind" data-name="{KIND_NAME}"{KIND_ATTR} aria-label="{KIND_LABEL}">
+			<!-- BEGIN kind -->
+			<option value="{KIND_VALUE}"{KIND_SELECTED}>{KIND_TEXT}</option>
+			<!-- END kind -->
+		</select>{LOCKED}
+		<button type="button" class="xsasbmcol_add btn btn-link" aria-label="{ADD_LABEL}" onclick="javascript: void(0); return false;">{ADD_BUTTON}</button>
+		<button type="button" class="xsasbmcol_remove btn btn-link" aria-label="{REMOVE_LABEL}" onclick="javascript: void(0); return false;">{REMOVE_BUTTON}</button>
+	</div>
+	<!-- END row -->
+</div>

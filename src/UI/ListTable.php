@@ -159,7 +159,8 @@ final class ListTable implements DataRetrieval
     }
 
     /**
-     * Ids of the rows an action was triggered for.
+     * Ids of the rows an action was triggered for (query of the table, or
+     * the ticked rows of a posted grid).
      *
      * @return list<string>
      */
@@ -169,7 +170,12 @@ final class ListTable implements DataRetrieval
         $query = $DIC->http()->wrapper()->query();
         $name = $namespace . URLBuilder::SEPARATOR . self::IDS;
         if (!$query->has($name)) {
-            return [];
+            // ticked rows of a grid posted as "<namespace>_ids[]" (School\Gui\Sheet)
+            $post = $DIC->http()->wrapper()->post();
+            if (!$post->has($name)) {
+                return [];
+            }
+            $query = $post;
         }
         $refinery = $DIC->refinery();
         return $query->retrieve($name, $refinery->byTrying([

@@ -1,0 +1,44 @@
+/*
+ * SchoolAdministration – management pages of the consultation day on a
+ * touch screen (iPad, tablet, convertible). Only what the ILIAS UI
+ * framework does not offer: touch targets of 44 px, as in the booking view
+ * (booking.css). With a mouse nothing changes. Text of 16 px in the fields:
+ * smaller ones make Safari on the iPad zoom in.
+ */
+@media (any-pointer: coarse) {
+    .il-layout-page-content .btn:not(.btn-link),
+    .il-layout-page-content .form-control,
+    .il-layout-page-content select,
+    .il-layout-page-content input[type="text"],
+    .il-layout-page-content input[type="email"],
+    .il-layout-page-content input[type="number"] {
+        min-height: 44px;
+    }
+    .il-layout-page-content .form-control,
+    .il-layout-page-content select,
+    .il-layout-page-content input[type="text"],
+    .il-layout-page-content input[type="email"],
+    .il-layout-page-content input[type="number"],
+    .il-layout-page-content textarea {
+        font-size: 16px;
+    }
+    .il-layout-page-content .btn:not(.btn-link) {
+        padding-left: 16px;
+        padding-right: 16px;
+        white-space: normal;
+    }
+    .il-layout-page-content input[type="checkbox"],
+    .il-layout-page-content input[type="radio"] {
+        min-width: 22px;
+        min-height: 22px;
+    }
+}
+
+/* List "Ausbilder*innen ohne Anrede" (user wish 2026-12-27): rows still open
+   yellow, rows with a choice (also an unsaved proposal) green; follows the
+   select at once, without script (:has). */
+tr:has(select.xsa-sal-select option[value=""]:checked) > td,
+tr:has(select.xsa-sal-select option[value=""]:checked) > th { background-color: #fff3cd !important; }
+tr:has(select.xsa-sal-select):not(:has(select.xsa-sal-select option[value=""]:checked)) > td,
+tr:has(select.xsa-sal-select):not(:has(select.xsa-sal-select option[value=""]:checked)) > th { background-color: #d4edda !important; }
+select.xsa-sal-select { background-color: #fff; }

@@ -10,6 +10,7 @@ use SchoolAdministration\Config\RoleCatalog;
 use SchoolAdministration\Config\AccountAccess;
 use SchoolAdministration\Hub\Entry;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\RecipientGrouper;
 
@@ -33,7 +34,7 @@ final class AutoCodes
     public function run(Entry $entry, ?array $recipients = null): int
     {
         $memberRole = $this->memberRole($entry->id);
-        $companyRole = $this->companyRole();
+        $companyRole = $this->role($entry->id);
         if ($memberRole === null || $companyRole === null) {
             return 0;
         }
@@ -70,10 +71,19 @@ final class AutoCodes
     /** Global role of the companies (plugin administration, tab Roles), null if none. */
     public function companyRole(): ?int
     {
+        return $this->roleOf(Entity::COMPANIES);
+    }
+
+    /** Global role of the accounts of a day: companies or parents, null if none is chosen. */
+    public function role(int $entryId): ?int
+    {
+        return $this->roleOf(Audience::entity(Audience::ofEntry($this->db, $entryId)));
+    }
+
+    private function roleOf(Entity $entity): ?int
+    {
         global $DIC;
-        $roles = (new RoleCatalog($DIC->rbac()->review()))->filterValid(
-            (new EntityRoleRepository($this->db))->getRoles(Entity::COMPANIES)
-        );
+        $roles = (new RoleCatalog($DIC->rbac()->review()))->filterValid((new EntityRoleRepository($this->db))->getRoles($entity));
         return $roles[0] ?? null;
     }
 

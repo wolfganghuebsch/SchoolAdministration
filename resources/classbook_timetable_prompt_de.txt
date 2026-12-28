@@ -1,0 +1,26 @@
+Erstelle mir aus dem Stundenplan, den ich dir gebe, eine Datei für das Klassenbuch in ILIAS.
+
+Gib das Ergebnis als CSV-Datei (UTF-8, Trennzeichen Semikolon) oder als Excel-Datei mit genau einem Blatt aus. In Excel müssen alle Zellen Text sein, sonst wird aus "1-2" ein Datum.
+
+Ist es ein Plan für die Woche, dann genau so:
+- Zeile 1: Stunde;Montag;Dienstag;Mittwoch;Donnerstag;Freitag
+- Danach eine Zeile pro Stunde, links die Zahl der Stunde (1, 2, 3 …).
+- In den Zellen steht nur das Fach als Kürzel mit höchstens 10 Zeichen: keine Räume, keine Lehrkräfte, keine Uhrzeiten.
+- Freie Stunden bleiben leer.
+- Wechselt der Plan alle zwei Wochen, kommt nach "Stunde" die Spalte "Woche". Dann gibt es jede Stunde zweimal, einmal mit "ungerade" und einmal mit "gerade".
+
+Sind es Themen für einzelne Tage, dann genau so:
+- Zeile 1: Datum;Stunde;Fach;Inhalt
+- Danach eine Zeile pro Stunde, das Datum als TT.MM.JJJJ. Doppelstunden als "1-2".
+
+Beispiel für die Woche:
+Stunde;Montag;Dienstag;Mittwoch;Donnerstag;Freitag
+1;Deutsch;Mathe;LF 1;LF 2;Englisch
+2;Deutsch;Mathe;LF 1;LF 2;Englisch
+3;Politik;Sport;LF 1;LF 3;
+
+Beispiel für einzelne Tage:
+Datum;Stunde;Fach;Inhalt
+11.01.2027;1-2;Deutsch;Geschäftsbriefe schreiben
+
+Nenne keine Namen von Schülerinnen und Schülern. Frag nur nach, wenn eine Stunde nicht lesbar ist. Sonst gib die Datei direkt aus.

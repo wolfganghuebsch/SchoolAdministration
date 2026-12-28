@@ -12,8 +12,8 @@ final class ClassNames
 {
     /**
      * Suggests the class name from a group title: the last word that
-     * contains a digit ("Klasse EH 11a" -> "11a", "FKE24a Einzelhandel" ->
-     * "FKE24a"), else the whole title.
+     * contains a digit ("Klasse BF 11a" -> "11a", "BFS1 Musterberuf" ->
+     * "BFS1"), else the whole title.
      */
     public static function suggest(string $groupTitle): string
     {

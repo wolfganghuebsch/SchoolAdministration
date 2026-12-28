@@ -10,8 +10,6 @@ use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\Config\Gui\CronTab;
 use SchoolAdministration\Config\Gui\LetterDetailsTab;
 use SchoolAdministration\Config\Gui\ModulesTab;
-use SchoolAdministration\Config\Gui\PermissionsTab;
-use SchoolAdministration\Config\Gui\PrivacyTab;
 use SchoolAdministration\Config\Gui\RegistrationTab;
 use SchoolAdministration\Config\Gui\RolesTab;
 use SchoolAdministration\Config\Gui\SystemTab;
@@ -37,22 +35,59 @@ use SchoolAdministration\Module\ModuleRegistry;
  */
 class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
 {
+    /** Query parameter of the CSRF token of the session (see performCommand()). */
+    private const TOKEN_PARAM = 'xsa_ct';
+    private const TOKEN_SESSION = 'xsa_cfg_token';
+    /** Only opens a form; hints on other pages link to it without a token. */
+    private const FORM_COMMANDS = ['areas_create'];
+
+    /** The CSRF token of the session, made on first use. */
+    private static function token(): string
+    {
+        $token = (string) ilSession::get(self::TOKEN_SESSION);
+        if (strlen($token) !== 32) {
+            $token = bin2hex(random_bytes(16));
+            ilSession::set(self::TOKEN_SESSION, $token);
+        }
+        return $token;
+    }
+
+    private static function hasValidToken(): bool
+    {
+        global $DIC;
+        $query = $DIC->http()->wrapper()->query();
+        $given = $query->has(self::TOKEN_PARAM) ? $query->retrieve(self::TOKEN_PARAM, $DIC->refinery()->kindlyTo()->string()) : '';
+        return $given !== '' && hash_equals(self::token(), $given);
+    }
+
     /** @return list<ConfigGroup> */
     private function getGroups(ilSchoolAdministrationPlugin $plugin): array
     {
+        global $DIC;
+        $newFeedback = (new \SchoolAdministration\Feedback\FeedbackRepository($DIC->database()))->countNew();
         $groups = [
             new ConfigGroup('general', $plugin->txt('cfg_group_general'), [
                 new RolesTab($this, $plugin),
                 new AreasTab($this, $plugin),
-                new PermissionsTab($this, $plugin),
+                new \SchoolAdministration\Config\Gui\AssignTab($this, $plugin),
+                new \SchoolAdministration\Config\Gui\NameTab($this, $plugin),
+                // education programmes and the formats of the class master data: used by every module
+                // the school administration program with the formats of its files, then the programmes
+                new \SchoolAdministration\Modules\Absent\Config\ProfilesTab($this, $plugin),
+                new \SchoolAdministration\Config\Gui\TracksTab($this, $plugin),
+                // grade scales: linked with the programmes, used by the Notenabfrage
+                new \SchoolAdministration\Modules\Grades\Config\ScalesTab($this, $plugin),
                 new LetterDetailsTab($this, $plugin),
+                // mail texts of the polls of tab "Lehrkräfte" (shared by all modules)
+                new \SchoolAdministration\Config\Gui\PollTextsTab($this, $plugin),
+                // the central calendar of the school for tab "Termine" of the objects
+                new \SchoolAdministration\Config\Gui\SchoolCalendarTab($this, $plugin),
             ]),
             new ConfigGroup('access', $plugin->txt('cfg_group_access'), [
                 new AccountsTab($this, $plugin),
                 new RegistrationTab($this, $plugin),
             ]),
             new ConfigGroup('privacy', $plugin->txt('cfg_group_privacy'), [
-                new PrivacyTab($this, $plugin),
                 new CronTab($this, $plugin),
             ]),
             new ConfigGroup('modules', $plugin->txt('cfg_group_modules'), [
@@ -60,6 +95,11 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
             ]),
             new ConfigGroup('system', $plugin->txt('cfg_group_system'), [
                 new SystemTab($this, $plugin),
+                new \SchoolAdministration\Config\Gui\CheckTab($this, $plugin),
+                new \SchoolAdministration\Config\Gui\TransferTab($this, $plugin),
+            ]),
+            new ConfigGroup('feedback', $plugin->txt('cfg_group_feedback') . ($newFeedback > 0 ? ' (' . $newFeedback . ')' : ''), [
+                new \SchoolAdministration\Config\Gui\FeedbackTab($this, $plugin),
             ]),
         ];
         return $groups;
@@ -102,16 +142,37 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
         // the mouse wheel over a form field scrolls the page and never changes a value
         $DIC->ui()->mainTemplate()->addJavaScript($plugin->getDirectory() . '/js/wheel.js');
 
-        // async requests of the repository tree pickers (Areas)
+        // async requests of the repository tree pickers (Areas, letter templates)
         if (strtolower((string) $ctrl->getNextClass($this)) === strtolower(ilPropertyFormGUI::class)) {
             $wrapper = $DIC->http()->wrapper();
             $toString = $DIC->refinery()->kindlyTo()->string();
             $postVar = $wrapper->post()->has('postvar') ? $wrapper->post()->retrieve('postvar', $toString)
                 : ($wrapper->query()->has('postvar') ? $wrapper->query()->retrieve('postvar', $toString) : '');
+            if ($postVar === \SchoolAdministration\Config\Gui\IliasFilePicker::POSTVAR) {
+                // file picker of the letter templates (only the tree is needed)
+                $ctrl->forwardCommand(\SchoolAdministration\Config\Gui\IliasFilePicker::form($plugin, '', '', ''));
+                return;
+            }
+            if ($postVar === \SchoolAdministration\School\Gui\EventSettingsTab::POSTVAR) {
+                // group or course of the school calendar
+                $form = new ilPropertyFormGUI();
+                $form->addItem(\SchoolAdministration\School\Gui\EventSettingsTab::picker($plugin, $form));
+                $ctrl->forwardCommand($form);
+                return;
+            }
             $ctrl->forwardCommand((new AreasTab($this, $plugin))->buildFormForPostVar($postVar));
             return;
         }
         [$tabId, $action] = array_pad(explode('_', $cmd, 2), 2, 'show');
+
+        // CSRF: every link of this GUI carries a token of the session; a GET
+        // request for anything but "show" without it is refused (a POST is
+        // checked by ilCtrl with its own token)
+        $ctrl->setParameter($this, self::TOKEN_PARAM, self::token());
+        if ($action !== 'show' && !in_array($cmd, self::FORM_COMMANDS, true) && strtoupper($DIC->http()->request()->getMethod()) === 'GET' && !self::hasValidToken()) {
+            $DIC->ui()->mainTemplate()->setOnScreenMessage('failure', $plugin->txt('cfg_link_invalid'), true);
+            $ctrl->redirect($this, $tabId . '_show');
+        }
 
         // module settings: own tabs with back tab "‹ Modules", like core
         // opens a plugin configuration from the plugin list
@@ -201,10 +262,15 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
             $DIC->ui()->mainTemplate()->setOnScreenMessage('failure', $DIC->language()->txt('permission_denied'), true);
             $DIC->ctrl()->redirect($this, $active->getId() . '_show');
         }
+        $content = $active->execute($action);
+        // what is missing before teachers can work; "Konfiguration prüfen" lists it itself
+        $setup = $action === 'show' && $active->getId() !== 'check' && self::mayWrite()
+            ? \SchoolAdministration\Config\Gui\SetupBox::html($this, $plugin)
+            : '';
         $intro = $active->getIntroKey();
         $DIC->ui()->mainTemplate()->setContent(
-            ($intro !== null ? '<p>' . htmlspecialchars($plugin->txt($intro), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>' : '')
-            . $active->execute($action)
+            $setup . ($intro !== null ? '<p>' . htmlspecialchars($plugin->txt($intro), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>' : '')
+            . $content
         );
     }
 }

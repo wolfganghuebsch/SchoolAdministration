@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\Accounts;
 
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
+
 /**
  * Operations on the accounts of the plugin (mapping xsa_account) with the
  * core user API. Every method that changes or deletes a user first checks
@@ -29,7 +31,7 @@ final class AccountService
      *
      * @return list<array{usr_id: int, old: string, new: string}>
      */
-    public function renamePlan(int $entryId, string $prefix): array
+    public function renamePlan(int $entryId, string $prefix, bool $parents = false): array
     {
         $accounts = [];
         $rows = $this->repo->byEntry($entryId);
@@ -41,7 +43,7 @@ final class AccountService
             $accounts[] = [
                 'usr_id' => $usrId,
                 'login' => $login,
-                'company' => $rows[$usrId]['label'] ?? '',
+                'company' => $parents ? LoginName::family($rows[$usrId]['label'] ?? '') : ($rows[$usrId]['label'] ?? ''),
                 'used' => !StartPassword::mayPrint(\ilObjUser::_lookupLastLogin($usrId)),
             ];
         }
@@ -119,8 +121,37 @@ final class AccountService
         $user = new \ilObjUser($usrId);
         $user->resetPassword($password, $password);
         // never used: the questions after the login as set in the administration
-        $label = (string) ($this->repo->all()[$usrId]['label'] ?? '');
-        (new \SchoolAdministration\Config\AccountDefaults())->apply($user, $label, true, IliasAccountStore::firstWord());
+        $row = $this->repo->all()[$usrId] ?? null;
+        $label = (string) ($row['label'] ?? '');
+        (new \SchoolAdministration\Config\AccountDefaults())->apply($user, $label, true, $this->firstWord((int) ($row['entry_id'] ?? 0)));
+    }
+
+    /**
+     * The end of the access moves with the day. Only accounts that still
+     * have the end the plugin set; one changed by hand stays.
+     */
+    public function moveAccess(int $entryId, ?string $oldUntil, ?string $newUntil): void
+    {
+        $old = IliasAccountStore::accessWindow($oldUntil, time());
+        $new = IliasAccountStore::accessWindow($newUntil, time());
+        foreach (array_keys($this->repo->byEntry($entryId)) as $usrId) {
+            try {
+                if (!$this->userExists((int) $usrId)) {
+                    continue;
+                }
+                $user = new \ilObjUser((int) $usrId);
+                $same = $old['unlimited'] ? (bool) $user->getTimeLimitUnlimited() : !$user->getTimeLimitUnlimited() && (int) $user->getTimeLimitUntil() === $old['until'];
+                if (!$same) {
+                    continue;
+                }
+                $user->setTimeLimitUnlimited($new['unlimited']);
+                $user->setTimeLimitUntil($new['until']);
+                $user->update();
+            } catch (\Throwable $e) {
+                global $DIC;
+                $DIC->logger()->root()->warning('xsa access of account ' . $usrId . ': ' . $e->getMessage());
+            }
+        }
     }
 
     /**
@@ -217,10 +248,16 @@ final class AccountService
                 continue;
             }
             $fresh = StartPassword::mayPrint(\ilObjUser::_lookupLastLogin($usrId));
-            $defaults->apply(new \ilObjUser($usrId), $row['label'], $fresh, IliasAccountStore::firstWord());
+            $defaults->apply(new \ilObjUser($usrId), $row['label'], $fresh, $this->firstWord($row['entry_id']));
             $count++;
         }
         return $count;
+    }
+
+    /** "Betrieb", or "Eltern" on a day for parents. */
+    private function firstWord(int $entryId): string
+    {
+        return IliasAccountStore::firstWord(Audience::isParents(Audience::ofEntry($this->db, $entryId)));
     }
 
     /** Deletes all plugin accounts of an entry (entry or object deleted). */

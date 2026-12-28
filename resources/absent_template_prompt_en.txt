@@ -1,0 +1,35 @@
+INSTRUCTIONS FOR CLAUDE: revise Word templates for school letters
+
+This ZIP file contains Word templates (.docx) for German school letters about unexcused absences. A program fills them later by mail merge: it only replaces Word merge fields (MERGEFIELD) with values; fixed text stays as it is. Revise the templates so that every place that depends on the student's gender is a merge field.
+
+WHAT TO CHANGE
+
+1. Replace words that depend on the gender with these merge fields (exactly these names and capitalisation):
+
+   Field               becomes (male / female / unknown)             replaces e.g.
+   Schueler_in         der Schüler / die Schülerin / Ihr Kind        "der Schüler/*in", "der/die Schüler/in", "Ihr Sohn/Ihre Tochter"
+   Schueler_in_gross   Der Schüler / Die Schülerin / Ihr Kind        the same at the start of a sentence
+   er_sie              er / sie / es                                 "er/sie"
+   er_sie_gross        Er / Sie / Es                                 "Er/Sie" at the start of a sentence
+   sein_ihr            sein / ihr / sein                             "sein/ihr" (e.g. "sein/ihr Fehlen")
+   seine_ihre          seine / ihre / seine                          "seine/ihre" (e.g. "seine/ihre Schulpflicht")
+   ihm_ihr             ihm / ihr / ihm                               "ihm/ihr"
+   ihn_sie             ihn / sie / es                                "ihn/sie"
+
+2. If such a place is in another grammatical case (e.g. "des Schülers/der Schülerin", "dem Schüler/der Schülerin"), rephrase the sentence as little as possible so that one of the fields above fits, or use the name with the existing fields Vorname and Nachname.
+
+3. Every field must be a real Word merge field (field code: MERGEFIELD Schueler_in \* MERGEFORMAT, shown result: «Schueler_in»), no text in brackets and no placeholder like [Name].
+
+WHAT MUST STAY UNCHANGED
+
+- All existing merge fields with their names and switches (e.g. Anrede1, Anrede_2, Elternname, Straße_HNr, PLZ_Ort, Datum, DATUM, Datum2, Datum3, Dat1, Dat2, Dat3, ZEI, Vorname, Nachname, Geb_Dat, Klasse, Fehltage, Name_L). Capitalisation too: "Datum" and "DATUM" are different fields.
+- Layout, letterhead, logos, headers and footers, fonts, spacing, tables, text boxes.
+- Form fields (drop-downs) and check boxes.
+- All other text. Change only what the fields need.
+- File format .docx, no macros.
+
+WHAT TO RETURN
+
+1. ONE ZIP file with all revised templates. IMPORTANT: every file keeps EXACTLY its file name (e.g. "M1 - Brief.docx"), because the program assigns the files by name. Unchanged files belong in it too. These instructions need not be in it.
+2. For every file a list of all changes: old text → new text with field (e.g. "der Schüler/*in" → «Schueler_in»), and every place where you rephrased a sentence.
+3. Places where you were unsure, as a separate list.

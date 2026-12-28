@@ -5,17 +5,18 @@ declare(strict_types=1);
 namespace SchoolAdministration\Config\Gui;
 
 use SchoolAdministration\Config\Requirements;
+use SchoolAdministration\Config\UninstallGuard;
 use SchoolAdministration\UI\Intro;
 
 /**
  * "System": check of the server and the ILIAS settings the plugin needs
- * (found / missing, with an install command for missing packages), and
- * the invented demo class list to download.
+ * (found / missing, with an install command for missing packages), the
+ * invented demo data set to download and the permission to uninstall.
  */
 final class SystemTab extends ConfigTab
 {
-    /** Shipped with the plugin; rebuilt by testdata/make_demo_class.php. */
-    private const DEMO_FILE = 'resources/demo/demo_class.xlsx';
+    /** Shipped with the plugin; rebuilt by testdata/make_demo_data.php. */
+    private const DEMO_DIR = 'resources/demo';
 
     public function getId(): string
     {
@@ -37,7 +38,43 @@ final class SystemTab extends ConfigTab
         if ($action === 'demo') {
             $this->deliverDemo();
         }
-        return $this->requirements() . $this->demo();
+        if ($action === 'allow' || $action === 'forbid') {
+            $this->uninstall($action === 'allow');
+        }
+        return $this->requirements() . $this->demo() . $this->uninstallBox();
+    }
+
+    /** Uninstalling needs a permission first, while there are data. */
+    private function uninstallBox(): string
+    {
+        $until = $this->guard()->allowedUntil();
+        $html = '<h3>' . $this->e($this->txt('uninstall_heading')) . '</h3>' . Intro::html($this->plugin, 'uninstall_info');
+        if ($until >= time()) {
+            return $html . $this->render($this->ui->messageBox()->info(sprintf($this->txt('uninstall_until'), date('H:i', $until))))
+                . '<form method="post" action="' . $this->e($this->formAction('forbid')) . '"><button type="submit" class="btn btn-default" name="cmd[' . $this->cmd('forbid') . ']">' . $this->e($this->txt('uninstall_forbid')) . '</button></form>';
+        }
+        return $html . '<form method="post" action="' . $this->e($this->formAction('allow')) . '"><p><label><input type="checkbox" name="sure" value="1"> ' . $this->e($this->txt('uninstall_sure')) . '</label></p>'
+            . '<button type="submit" class="btn btn-default" name="cmd[' . $this->cmd('allow') . ']">' . $this->e($this->txt('uninstall_allow')) . '</button></form>';
+    }
+
+    private function uninstall(bool $allow): never
+    {
+        $body = $this->dic->http()->request()->getParsedBody();
+        if (!$allow) {
+            $this->guard()->forbid();
+            $this->success('uninstall_forbidden');
+        } elseif (is_array($body) && ($body['sure'] ?? '') === '1') {
+            $this->guard()->allow(time());
+            $this->success('uninstall_allowed');
+        } else {
+            $this->failure($this->txt('uninstall_not_ticked'), true);
+        }
+        $this->redirect('show');
+    }
+
+    private function guard(): UninstallGuard
+    {
+        return new UninstallGuard($this->dic->database());
     }
 
     private function requirements(): string
@@ -91,18 +128,21 @@ final class SystemTab extends ConfigTab
         return '<h3>' . $this->e($this->txt('sys_demo_heading')) . '</h3>' . Intro::html($this->plugin, 'sys_demo_info') . '<p>' . $button . '</p>';
     }
 
+    /** All files of the demo data set as one ZIP. */
     private function deliverDemo(): never
     {
-        $path = dirname(__DIR__, 3) . '/' . self::DEMO_FILE;
-        if (!is_file($path)) {
+        $files = glob(dirname(__DIR__, 3) . '/' . self::DEMO_DIR . '/*.{xlsx,zip,md}', GLOB_BRACE) ?: [];
+        $path = (string) tempnam(sys_get_temp_dir(), 'xsa_demo');
+        $zip = new \ZipArchive();
+        if ($files === [] || $zip->open($path, \ZipArchive::OVERWRITE) !== true) {
             $this->failure($this->txt('sys_demo_missing'), true);
             $this->redirect('show');
         }
-        \ilFileDelivery::deliverFileAttached(
-            $path,
-            $this->txt('sys_demo_filename') . '.xlsx',
-            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
-        );
+        foreach ($files as $file) {
+            $zip->addFile($file, basename($file));
+        }
+        $zip->close();
+        \ilFileDelivery::deliverFileAttached($path, $this->txt('sys_demo_filename') . '.zip', 'application/zip', true);
         exit;
     }
 }

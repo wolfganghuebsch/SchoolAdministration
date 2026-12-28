@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
-use ILIAS\UI\Component\Listing\Workflow\Step;
 use SchoolAdministration\Accounts\AccountRepository;
 use SchoolAdministration\Letters\Placeholders;
 use SchoolAdministration\Letters\TemplateMerger;
@@ -13,19 +12,21 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepo
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupService;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\CodeSync;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\RegistrationCodes;
+use SchoolAdministration\Modules\TrainerConsultationDay\Data\InvitationState;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlaceholderMapping;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlausibilityService;
+use SchoolAdministration\Modules\TrainerConsultationDay\Data\Source;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\EntryTemplates;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
 use SchoolAdministration\Recipients\RecipientGrouper;
 
 /**
  * State of the five steps of "Manage" (1. Date, 2. Data, 3. Access,
- * 4. Letter, 5. Bookings): a status line on top of each step ("✓ done" or
- * "Still missing: …" with a button to the right place) and the checklist
- * of all steps on step 1 (core Workflow listing).
+ * 4. Letter or e-mail, 5. Bookings): "✓" in the tab of every step that is
+ * done, so it is visible on every page, and a line "Still missing: …" on
+ * top of an open step, with a button if it is fixed on another page.
  */
 final class StepStatus
 {
@@ -36,6 +37,7 @@ final class StepStatus
     private \ILIAS\DI\Container $dic;
     /** @var array<int, array{done: bool, missing: list<string>, button: ?array{0: string, 1: string}, command: string}> */
     private array $cache = [];
+    private ?bool $byMail = null;
 
     public function __construct(
         private readonly \ilSchoolAdministrationEntryGUI $gui,
@@ -46,29 +48,44 @@ final class StepStatus
     }
 
     /**
-     * Status line of a step (MessageBox), rendered. $page is the command of
-     * the page it is shown on: what is missing there is shown by the page
-     * itself (empty state, panel), so the line only appears when it points
-     * somewhere else, or as "✓ done".
+     * Status line of a step (MessageBox), rendered: what is missing, with a
+     * button unless it is fixed on this page ($page, its command). Nothing if
+     * the step is done (the tab says so).
      */
     public function box(int $step, string $page): string
     {
         $ui = $this->dic->ui()->factory();
-        // locked ("Briefe sind versendet"): this is the one message of steps 1-4
-        $lock = $step <= 4 ? (new \SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock($this->dic->database()))->get($this->gui->getEntry()->id) : null;
+        // locked ("Als verschickt markieren"): this is the one message of steps 1-4
+        $lock = $step <= 4 ? (new DayLock($this->dic->database()))->get($this->gui->getEntry()->id) : null;
         if ($lock !== null) {
-            return $this->dic->ui()->renderer()->render($ui->messageBox()->info($this->e(sprintf($this->txt('lock_box'), date('d.m.Y', $lock['at'])))));
+            return $this->lockBox($lock['at']);
         }
         $s = $this->state($step);
         if ($s['done']) {
-            return $this->dic->ui()->renderer()->render($ui->messageBox()->success($this->e($this->txt('step_done'))));
+            return '';
         }
-        if ($s['button'] === null || $s['command'] === $page) {
+        // the page itself says it (empty state); step 1 and 3 have forms and need the line
+        if ($s['command'] === $page && in_array($step, [2, 4], true)) {
             return '';
         }
         $box = $ui->messageBox()->info($this->e($this->txt('step_missing') . ' ' . implode(' ', $s['missing'])));
-        if ($s['button'] !== null) {
+        if ($s['button'] !== null && $s['command'] !== $page) {
             $box = $box->withButtons([$ui->button()->standard($s['button'][0], $s['button'][1])]);
+        }
+        return $this->dic->ui()->renderer()->render($box);
+    }
+
+    /** The one message of a locked day, with "Versand annullieren …"; '' if the day is not locked. */
+    public function lockBox(?int $lockedAt = null): string
+    {
+        $lockedAt ??= (new DayLock($this->dic->database()))->get($this->entryId())['at'] ?? null;
+        if ($lockedAt === null) {
+            return '';
+        }
+        $ui = $this->dic->ui()->factory();
+        $box = $ui->messageBox()->info($this->e(sprintf($this->txt($this->byMail() ? 'lock_box_mail' : 'lock_box'), date('d.m.Y', $lockedAt))));
+        if ($this->gui->mayWrite() && $this->gui->mayCommand('unlockDay')) {
+            $box = $box->withButtons([$ui->button()->standard($this->txt('unlock_button'), $this->dic->ctrl()->getLinkTarget($this->gui, 'confirmUnlockDay'))]);
         }
         return $this->dic->ui()->renderer()->render($box);
     }
@@ -82,7 +99,7 @@ final class StepStatus
     {
         $ui = $this->dic->ui();
         $f = $ui->factory();
-        $buttons = [$f->button()->primary($this->nextLabel($step), $this->dic->ctrl()->getLinkTarget($this->gui, self::COMMANDS[$step + 1]))];
+        $buttons = [$f->button()->primary($this->nextLabel($step), $this->dic->ctrl()->getLinkTarget($this->gui, $this->command($step + 1)))];
         if ($secondary !== null) {
             $buttons[] = $secondary;
         }
@@ -113,27 +130,47 @@ final class StepStatus
     /** "Go to 2. Data ›" etc. */
     public function nextLabel(int $step): string
     {
-        return sprintf($this->txt('step_next'), $this->txt('step_' . ($step + 1)));
+        return sprintf($this->txt('step_next'), $this->title($step + 1));
     }
 
-    /** Checklist of the five steps (core Workflow, linear), each with a link. */
-    public function checklist(): string
+    /** "4. Letter" or "4. E-mail", as the day invites. */
+    public function title(int $step): string
     {
-        $f = $this->dic->ui()->factory()->listing()->workflow();
-        $ctrl = $this->dic->ctrl();
-        $steps = [];
-        $active = 0;
-        foreach (self::STEPS as $i => $step) {
-            $s = $this->state($step);
-            $done = $s['done'];
-            $description = $step === 5 ? implode(' ', $s['missing']) : ($done ? $this->txt('step_done') : implode(' ', $s['missing']));
-            $steps[] = $f->step($this->txt('step_' . $step), $description, $ctrl->getLinkTarget($this->gui, self::COMMANDS[$step]))
-                ->withStatus($done ? Step::SUCCESSFULLY : Step::NOT_STARTED);
-            if ($done && $active === $i) {
-                $active = min($i + 1, count(self::STEPS) - 1);
+        return $this->txt('step_' . $step . ($step === 4 && $this->byMail() ? '_mail' : ''));
+    }
+
+    /** Label of the tab: "✓ 1. Date" once the step is done. */
+    public function label(int $step): string
+    {
+        return ($this->state($step)['done'] ? '✓ ' : '') . $this->title($step);
+    }
+
+    /** First page of a step. */
+    public function command(int $step): string
+    {
+        return $step === 4 && $this->byMail() ? 'inviteText' : self::COMMANDS[$step];
+    }
+
+    /** Where the day opens: the first open step, else the bookings. */
+    public function startCommand(): string
+    {
+        return $this->command(self::firstOpen(array_map(fn(int $step): bool => $this->state($step)['done'], array_combine(self::STEPS, self::STEPS))));
+    }
+
+    /** @param array<int, bool> $done step => done */
+    public static function firstOpen(array $done): int
+    {
+        foreach (self::STEPS as $step) {
+            if (!($done[$step] ?? false)) {
+                return $step;
             }
         }
-        return $this->dic->ui()->renderer()->render($f->linear($this->txt('step_checklist'), $steps)->withActive($active));
+        return 5;
+    }
+
+    private function byMail(): bool
+    {
+        return $this->byMail ??= (new DaySettingsRepository($this->dic->database()))->get($this->entryId())->byMail();
     }
 
     /** @return array{done: bool, missing: list<string>, button: ?array{0: string, 1: string}, command: string} */
@@ -174,24 +211,12 @@ final class StepStatus
     private function data(): array
     {
         $db = $this->dic->database();
-        if ((new SourceRepository($db))->getByEntry($this->entryId()) === []) {
-            return $this->result([$this->txt('step2_no_file')], $this->txt('step_to_upload'), 'sources');
-        }
-        $service = new PlausibilityService($db, $this->dic->resourceStorage());
-        $service->ensureChecked($this->entryId());
-        $state = $service->state($this->entryId());
-        // open problems never block a step
-        if ($state['unchecked'] === 0) {
-            return $this->result([], '', '');
-        }
-        $missing = [];
-        if ($state['unchecked'] > 0) {
-            $missing[] = sprintf($this->txt('step2_unchecked'), $state['unchecked']);
-        }
-        $this->dic->ctrl()->setParameter($this->gui, ReviewGui::PARAM_SOURCE, $state['first']);
-        $link = $this->dic->ctrl()->getLinkTarget($this->gui, 'findings');
-        $this->dic->ctrl()->setParameter($this->gui, ReviewGui::PARAM_SOURCE, null);
-        return ['done' => false, 'missing' => $missing, 'button' => [$this->txt('step_to_check'), $link], 'command' => 'findings'];
+        // done as soon as there are students (hints are in "Lücken finden")
+        $rows = array_map(static fn(Source $s): int => $s->rowCount, (new SourceRepository($db))->getByEntry($this->entryId()));
+        return array_sum($rows) > 0
+            ? $this->result([], '', '')
+            : ['done' => false, 'missing' => [$this->txt('tcd_school_none')], 'button' => [$this->txt('tcd_school_upload'),
+                \SchoolAdministration\School\Gui\ReturnTo::link($this->gui, 'classes_upload', 'sources')], 'command' => 'sources'];
     }
 
     private function access(): array
@@ -212,6 +237,10 @@ final class StepStatus
         // new data read: the accounts are outdated until "Aktualisieren"
         if ($setup->usesAccounts() && \SchoolAdministration\Modules\TrainerConsultationDay\Booking\AutoAccess::isOutdated($entry->id)) {
             return $this->result([$this->txt('step3_outdated')], $this->txt('step_to_access'), 'bookingSetup');
+        }
+        // times or teams changed since: the booking list still has the old appointments
+        if (!DayLock::lockedQuietly($entry->id) && $service->slotsOutdated($setup)) {
+            return $this->result([$this->txt('step3_slots')], $this->txt('step_to_access'), 'bookingSetup');
         }
         $without = $this->lettersWithoutAccess($setup->usesAccounts());
         return $without > 0
@@ -237,9 +266,22 @@ final class StepStatus
         return $count;
     }
 
+    /**
+     * Done once the user confirmed "Mark as sent"; by e-mail also when
+     * every company got its invitation (user decision 2026-12-25).
+     */
     private function letter(): array
     {
         $db = $this->dic->database();
+        if ((new DayLock($db))->isLocked($this->entryId())) {
+            return $this->result([], '', '');
+        }
+        if ($this->byMail()) {
+            [$sent, $total] = (new InvitationState($db))->invited($this->entryId());
+            return InvitationState::allSent($sent, $total)
+                ? $this->result([], '', '')
+                : $this->result([sprintf($this->txt('step4_invited'), $sent, $total)], '', '');
+        }
         $templates = new EntryTemplates($this->entryId(), $db, $this->dic->resourceStorage());
         $template = $templates->getSelected();
         if ($template === null || !$template['available']) {
@@ -258,7 +300,7 @@ final class StepStatus
             }
         }
         return $empty === []
-            ? $this->result([], '', '')
+            ? $this->result([$this->txt('step4_not_sent')], '', '')
             : $this->result([sprintf($this->txt('step4_empty'), implode(', ', $empty))], $this->txt('step_to_mapping'), 'mapping');
     }
 

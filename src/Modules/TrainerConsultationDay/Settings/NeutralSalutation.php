@@ -10,7 +10,7 @@ use SchoolAdministration\Config\Settings;
  * The neutral salutation of letters and the reminder mail ("Liebe
  * Ausbilderin, lieber Ausbilder"): set in the administration (Modules ›
  * trainer consultation day › Defaults), a consultation day can overwrite it
- * (mail settings of the object).
+ * (mail settings of the object). A day for parents has its own (Audience).
  */
 final class NeutralSalutation
 {
@@ -34,6 +34,6 @@ final class NeutralSalutation
 
     public static function administration(): string
     {
-        return trim((new Settings())->get(self::SETTING));
+        return trim((new Settings())->get(Audience::setting(self::SETTING)));
     }
 }

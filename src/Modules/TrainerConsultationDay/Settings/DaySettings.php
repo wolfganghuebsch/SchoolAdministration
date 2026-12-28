@@ -29,8 +29,16 @@ final class DaySettings
     public const CANCELLATION = 'cancellation';
     public const MAILS = [self::INVITATION, self::REMINDER, self::CONFIRMATION, self::CANCELLATION];
 
+    /** The invitation by e-mail (step 4); its text is edited there, not under "Mails". */
+    public const INVITE = 'invite';
+    /** How the companies are invited (user decision 2026-12-25). */
+    public const BY_LETTER = 'letter';
+    public const BY_MAIL = 'mail';
+    /** Default for new days (administration, Modules › consultation day › Defaults). */
+    public const INVITE_BY_SETTING = 'tcd_invite_by';
+
     /** Placeholders of the booking mails (confirmation, cancellation, reminder). */
-    public const BOOKING_PLACEHOLDERS = ['Datum', 'Uhrzeit', 'Team', 'Lehrkräfte', 'Raum', 'Link', 'Betrieb', 'Antwortadresse'];
+    public const BOOKING_PLACEHOLDERS = ['Datum', 'Uhrzeit', 'Team', 'Lehrkräfte', 'Raum', 'Link', 'Betrieb', 'Name', 'Antwortadresse'];
     /** Only in the reminder: all own appointments, one per line. */
     public const REMINDER_LIST_PLACEHOLDER = 'Termine';
 
@@ -72,12 +80,34 @@ final class DaySettings
         /** Neutral salutation of this day, '' = the one of the administration. */
         public string $salutation = '',
         /** The owner (creator) of the object gets a copy of booking and cancellation confirmations. */
-        public bool $notifyOwner = true
+        public bool $notifyOwner = true,
+        public string $inviteBy = self::BY_LETTER,
+        /** Who is invited, see Audience. */
+        public string $audience = Audience::COMPANIES
     ) {
         foreach (self::MAILS as $mail) {
             $this->subjects[$mail] ??= null;
             $this->bodies[$mail] ??= null;
         }
+        $this->subjects[self::INVITE] ??= null;
+        $this->bodies[self::INVITE] ??= null;
+        $this->inviteBy = self::inviteBy($this->inviteBy);
+        $this->audience = Audience::normalize($this->audience);
+    }
+
+    public static function inviteBy(string $value): string
+    {
+        return $value === self::BY_MAIL ? self::BY_MAIL : self::BY_LETTER;
+    }
+
+    public function byMail(): bool
+    {
+        return $this->inviteBy === self::BY_MAIL;
+    }
+
+    public function forParents(): bool
+    {
+        return Audience::isParents($this->audience);
     }
 
     /** The reminder is sent: switched on and at least 1 day before. */

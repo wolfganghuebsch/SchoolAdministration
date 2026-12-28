@@ -1,0 +1,35 @@
+ANLEITUNG FÜR CLAUDE: Word-Vorlagen für Schulbriefe überarbeiten
+
+Diese ZIP-Datei enthält Word-Vorlagen (.docx) für Schulbriefe zu unentschuldigten Fehlzeiten. Ein Programm füllt sie später per Seriendruck: Es ersetzt nur Word-Seriendruckfelder (MERGEFIELD) durch Werte. Fester Text bleibt, wie er ist. Überarbeite die Vorlagen so, dass alle Stellen, die vom Geschlecht der Schülerin oder des Schülers abhängen, Seriendruckfelder sind.
+
+WAS DU ÄNDERN SOLLST
+
+1. Ersetze Wörter, die vom Geschlecht abhängen, durch diese Seriendruckfelder (genau diese Namen, Groß-/Kleinschreibung wie angegeben):
+
+   Feld                wird zu (männlich / weiblich / unbekannt)     ersetzt z. B.
+   Schueler_in         der Schüler / die Schülerin / Ihr Kind        „der Schüler/*in“, „der/die Schüler/in“, „Ihr Sohn/Ihre Tochter“
+   Schueler_in_gross   Der Schüler / Die Schülerin / Ihr Kind        dasselbe am Satzanfang
+   er_sie              er / sie / es                                 „er/sie“
+   er_sie_gross        Er / Sie / Es                                 „Er/Sie“ am Satzanfang
+   sein_ihr            sein / ihr / sein                             „sein/ihr“ (z. B. „sein/ihr Fehlen“)
+   seine_ihre          seine / ihre / seine                          „seine/ihre“ (z. B. „seine/ihre Schulpflicht“)
+   ihm_ihr             ihm / ihr / ihm                               „ihm/ihr“
+   ihn_sie             ihn / sie / es                                „ihn/sie“
+
+2. Steht eine solche Stelle in einem anderen Fall (z. B. „des Schülers/der Schülerin“, „dem Schüler/der Schülerin“), formuliere den Satz möglichst wenig um, sodass eines der Felder oben passt, oder nutze den Namen mit den vorhandenen Feldern Vorname und Nachname.
+
+3. Jedes Feld muss ein echtes Word-Seriendruckfeld sein (Feldfunktion: MERGEFIELD Schueler_in \* MERGEFORMAT, angezeigtes Ergebnis: «Schueler_in»), kein Text in Klammern und kein Platzhalter wie [Name].
+
+WAS UNVERÄNDERT BLEIBEN MUSS
+
+- Alle vorhandenen Seriendruckfelder mit ihren Namen und Schaltern (z. B. Anrede1, Anrede_2, Elternname, Straße_HNr, PLZ_Ort, Datum, DATUM, Datum2, Datum3, Dat1, Dat2, Dat3, ZEI, Vorname, Nachname, Geb_Dat, Klasse, Fehltage, Name_L). Auch Groß-/Kleinschreibung bleibt: „Datum“ und „DATUM“ sind verschiedene Felder.
+- Layout, Briefkopf, Logos, Kopf- und Fußzeilen, Schriften, Abstände, Tabellen, Textfelder.
+- Formularfelder (Dropdowns) und Kontrollkästchen.
+- Der übrige Text. Ändere nur, was für die Felder nötig ist.
+- Dateiformat .docx, keine Makros.
+
+WAS DU ZURÜCKGIBST
+
+1. EINE ZIP-Datei mit allen überarbeiteten Vorlagen. WICHTIG: Jede Datei behält GENAU ihren Dateinamen (z. B. „M1 - Brief.docx“), denn das Programm ordnet die Dateien am Namen zu. Auch unveränderte Dateien gehören hinein. Diese Anleitung muss nicht hinein.
+2. Pro Datei eine Liste aller Änderungen: alter Text → neuer Text mit Feld (z. B. „der Schüler/*in“ → «Schueler_in»), und jede Stelle, an der du einen Satz umformuliert hast.
+3. Stellen, bei denen du unsicher warst, als eigene Liste.

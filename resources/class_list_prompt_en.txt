@@ -1,0 +1,20 @@
+I will give you the student list of one class (in any form: table, export from the school administration software, text). Turn it into a CSV file for the ILIAS plugin "Schulverwaltung".
+
+Rules for the file:
+- First line: the column headers. These columns first, named exactly like this:
+  Klasse;Schülernummer;Nachname;Vorname;Geburtsdatum
+- After them all other columns of the list unchanged with their names (e.g. Anrede, Straße, PLZ, Ort, guardians, phone). Leave nothing out and invent nothing.
+- The separator is the semicolon (;), character set UTF-8.
+- One line per student.
+- "Klasse": the class as usual at the school (e.g. 10a), the same in every row.
+- "Schülernummer": the fixed number from the school administration software, if there is one. It matters: by it the plugin recognises a student again even after a change of name. Empty if there is none.
+- "Geburtsdatum" in the format DD.MM.YYYY.
+- If a field contains a semicolon, put it in quotes.
+- Leave out lines that are no students (e.g. headings, sums).
+
+Example with invented names:
+Klasse;Schülernummer;Nachname;Vorname;Geburtsdatum;Anrede;Ort
+10a;4711;Muster;Erika;03.05.2010;Frau;Sampletown
+10a;4712;Beispiel;Max;17.11.2009;Herr;Sampletown
+
+Output only the content of the CSV file, without explanations, in a code block. I will save it as "klassenstammdaten.csv" and upload it to ILIAS.

@@ -92,6 +92,23 @@ final class RegistrationCodes implements CodeStore
         ]);
     }
 
+    /**
+     * The end of the access moves with the day, for codes not used yet that
+     * still have the end the plugin set. Core has no method to change a code.
+     */
+    public function moveAccess(int $entryId, ?string $oldUntil, ?string $newUntil): void
+    {
+        foreach ($this->getAll($entryId) as $code) {
+            if (!$code['used'] && $oldUntil !== null && $newUntil !== null) {
+                $this->db->manipulateF(
+                    'UPDATE reg_registration_codes SET alimitdt = %s WHERE code_id = %s AND alimit = %s AND alimitdt = %s',
+                    ['text', 'integer', 'text', 'text'],
+                    [$newUntil, $code['code_id'], 'absolute', $oldUntil]
+                );
+            }
+        }
+    }
+
     /** Deletes the links and the codes that were never used (used codes stay in ILIAS). */
     public function deleteEntry(int $entryId): void
     {

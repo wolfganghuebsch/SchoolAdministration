@@ -1,0 +1,21 @@
+Ich gebe dir gleich eine oder mehrere Notenskalen unserer Schule (in beliebiger Form: Tabelle, Text, Verordnung). Wandle sie in eine CSV-Datei für das ILIAS-Plugin "Schulverwaltung" um.
+
+Regeln für die Datei:
+- Erste Zeile genau diese Spaltenköpfe, in dieser Reihenfolge:
+  Skala;Note;Wert
+- Trennzeichen ist das Semikolon (;), Zeichensatz UTF-8.
+- Eine Zeile pro Note, von der besten zur schlechtesten Note.
+- "Skala" ist der Name der Skala, in jeder ihrer Zeilen gleich (z. B. Schulnoten).
+- "Note" ist die Note so, wie Lehrkräfte sie eintragen (z. B. 2-, 11, A).
+- "Wert" ist die Zahl, mit der der Mittelwert gerechnet wird, mit Komma (z. B. 2,3). Ist die Note selbst eine Zahl, darf "Wert" leer bleiben.
+- Erfinde keine Noten, die nicht in meiner Vorlage stehen.
+
+Beispiel:
+Skala;Note;Wert
+Schulnoten;1+;0,7
+Schulnoten;1;1
+Schulnoten;1-;1,3
+Punkte;15;
+Punkte;14;
+
+Gib nur den Inhalt der CSV-Datei aus, ohne Erklärungen, in einem Codeblock. Ich speichere ihn als "notenskalen.csv" und lade ihn in ILIAS hoch.

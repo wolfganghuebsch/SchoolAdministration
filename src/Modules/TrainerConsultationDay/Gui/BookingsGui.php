@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
 use SchoolAdministration\Import\StandardField as F;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedBy;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupService;
@@ -15,7 +16,6 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\RecipientGrouper;
-use SchoolAdministration\Recipients\TraineeFilter;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -47,9 +47,21 @@ final class BookingsGui
             'exportBookings' => $this->export(),
             // step "5. Bookings › Overview": the overview of the management view
             // no extra status line: the key figures and the summary show the bookings
-            'bookingOverview' => (new ViewGui($this->gui, $this->plugin))->renderManagerOverview(),
+            'bookingOverview' => $this->overview(),
             default => $this->show(),
         };
+    }
+
+    /** Figures and timetable; "Trainer view" for who manages the day (there is no other page for it). */
+    private function overview(): string
+    {
+        if ($this->gui->mayWrite() && $this->gui->mayCommand('settings')) {
+            $this->dic->toolbar()->addComponent($this->ui->button()->standard(
+                $this->txt('preview_start'),
+                $this->dic->ctrl()->getLinkTarget($this->gui, 'startPreview')
+            ));
+        }
+        return (new ViewGui($this->gui, $this->plugin))->renderManagerOverview();
     }
 
     /** @return array{booked: int, total: int} letters (companies) with at least one booking, all letters */
@@ -194,8 +206,8 @@ final class BookingsGui
         $date = $entry->eventDate;
         $sources = new SourceRepository($db);
         $recipients = (new RecipientGrouper())->group($sources->getTrainees($entry->id), $sources->getGroupColumn($entry->id));
-        $byEmail = TraineeFilter::byEmail($recipients);
-        $bookedEmails = [];
+        $bookedBy = BookedBy::ofEntry($db, $entry->id, $recipients);
+        $booked = [];
         $teams = [];
         $bookings = [];
         $setup = (new BookingSetupRepository($db))->get($entry->id);
@@ -216,8 +228,8 @@ final class BookingsGui
                 'total' => $total,
             ];
             foreach ($reservations as $r) {
-                $email = TraineeFilter::key((string) \ilObjUser::_lookupEmail($r['user_id']));
-                $bookedEmails[$email] = true;
+                $email = (string) \ilObjUser::_lookupEmail($r['user_id']);
+                $booked[$r['user_id']] = $email;
                 $slot = $slots[$r['object_id']] ?? null;
                 $bookings[] = [
                     'number' => $number,
@@ -225,15 +237,11 @@ final class BookingsGui
                     'from' => $slot !== null ? $slot->startsAt((string) $date) : $r['from'],
                     'slot' => $slot !== null ? $slot->from . '–' . $slot->to : (BookingPool::formatSlot($r['from'], $r['to']) ?: $r['object']),
                     'user' => $this->text->user($r['user_id']),
-                    'trainees' => $this->trainees($byEmail[$email] ?? null),
+                    'trainees' => $this->trainees($bookedBy->recipient($r['user_id'], $email)),
                 ];
             }
         }
-        $without = array_values(array_filter(
-            $recipients,
-            static fn(Recipient $r) => !isset($bookedEmails[TraineeFilter::key($r->getEmail())]) || $r->getEmail() === ''
-        ));
-        return ['teams' => $teams, 'bookings' => $bookings, 'without' => $without, 'total' => count($recipients)];
+        return ['teams' => $teams, 'bookings' => $bookings, 'without' => $bookedBy->without($booked), 'total' => count($recipients)];
     }
 
     /** Company and trainees of the trainer, if known from the imported data. */

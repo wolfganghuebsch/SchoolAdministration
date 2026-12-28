@@ -20,7 +20,7 @@ final class DaySettingsRepository
         $set = $this->db->queryF('SELECT * FROM ' . self::TABLE . ' WHERE entry_id = %s', ['integer'], [$entryId]);
         $row = $this->db->fetchAssoc($set);
         if (!$row) {
-            return new DaySettings($entryId);
+            return new DaySettings($entryId, inviteBy: self::defaultInviteBy(), audience: Audience::defaultFor($this->db, $entryId));
         }
         return new DaySettings(
             $entryId,
@@ -35,12 +35,14 @@ final class DaySettingsRepository
                 DaySettings::REMINDER => $row['rem_subject'] ?? null,
                 DaySettings::CONFIRMATION => $row['conf_subject'] ?? null,
                 DaySettings::CANCELLATION => $row['canc_subject'] ?? null,
+                DaySettings::INVITE => $row['invite_subject'] ?? null,
             ],
             [
                 DaySettings::INVITATION => $row['inv_body'] ?? null,
                 DaySettings::REMINDER => $row['rem_body'] ?? null,
                 DaySettings::CONFIRMATION => $row['conf_body'] ?? null,
                 DaySettings::CANCELLATION => $row['canc_body'] ?? null,
+                DaySettings::INVITE => $row['invite_body'] ?? null,
             ],
             (string) ($row['template_sel'] ?? ''),
             (bool) ($row['notify_book'] ?? true),
@@ -49,8 +51,16 @@ final class DaySettingsRepository
             (bool) ($row['notify_remind'] ?? true),
             (int) ($row['reminder_sent'] ?? 0),
             (string) ($row['salutation'] ?? ''),
-            (bool) ($row['notify_owner'] ?? true)
+            (bool) ($row['notify_owner'] ?? true),
+            (string) ($row['invite_by'] ?? DaySettings::BY_LETTER),
+            (string) ($row['audience'] ?? '')
         );
+    }
+
+    /** New days start with the default of the administration. */
+    private static function defaultInviteBy(): string
+    {
+        return DaySettings::inviteBy((new \SchoolAdministration\Config\Settings())->get(DaySettings::INVITE_BY_SETTING));
     }
 
     public function save(DaySettings $s): void
@@ -81,6 +91,10 @@ final class DaySettingsRepository
                 'reminder_sent' => ['integer', $s->reminderSent],
                 'salutation' => ['text', $s->salutation],
                 'notify_owner' => ['integer', (int) $s->notifyOwner],
+                'invite_by' => ['text', $s->inviteBy],
+                'audience' => ['text', $s->audience],
+                'invite_subject' => ['text', $s->subjects[DaySettings::INVITE]],
+                'invite_body' => ['clob', $s->bodies[DaySettings::INVITE]],
             ]
         );
     }
@@ -106,7 +120,9 @@ final class DaySettingsRepository
             $s->notifyRemind,
             0,
             $s->salutation,
-            $s->notifyOwner
+            $s->notifyOwner,
+            $s->inviteBy,
+            $s->audience
         ));
     }
 

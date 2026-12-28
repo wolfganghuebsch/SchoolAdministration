@@ -14,13 +14,21 @@ final class Letter
     private array $values = [];
     /** @var list<array<string, string>> */
     private array $items = [];
+    /** @var array<string, string> exact field name => value (fields that differ only in case, e.g. "Datum" and "DATUM") */
+    private array $exact = [];
 
     /**
      * @param array<string, string> $values
      * @param list<array<string, string>> $items
+     * @param bool $exactNames the values name every merge field of the template; other text in brackets is no field
      */
-    public function __construct(array $values, array $items = [], public readonly string $label = '')
+    public function __construct(array $values, array $items = [], public readonly string $label = '', public readonly bool $exactNames = false)
     {
+        if ($exactNames) {
+            foreach ($values as $name => $value) {
+                $this->exact[trim((string) $name)] = (string) $value;
+            }
+        }
         $this->values = self::normalize($values);
         $this->items = array_map([self::class, 'normalize'], $items);
     }
@@ -28,12 +36,39 @@ final class Letter
     /** Value of a field; an automatic field also under its alias or older name. */
     public function lookup(string $name): ?string
     {
+        if (isset($this->exact[trim($name)])) {
+            return $this->exact[trim($name)];
+        }
         $value = $this->values[XmlTemplate::key($name)] ?? null;
         if ($value === null) {
             $field = Placeholders::canonical($name);
             $value = $field !== null ? $this->values[XmlTemplate::key($field)] ?? null : null;
         }
         return $value;
+    }
+
+    /**
+     * Fields of the template that stay empty in this letter.
+     *
+     * @param list<array{name: string, in_block: bool}> $fields see TemplateMerger::getPlaceholderInfo()
+     * @return list<string>
+     */
+    public function emptyFields(array $fields): array
+    {
+        $empty = [];
+        foreach ($fields as $f) {
+            $values = [$this->lookup($f['name'])];
+            if ($f['in_block'] && $this->items !== []) {
+                $values = array_map(fn(callable $item): ?string => $item($f['name']) ?? $this->lookup($f['name']), $this->itemLookups());
+            }
+            foreach ($values as $value) {
+                if (trim((string) $value) === '') {
+                    $empty[] = $f['name'];
+                    break;
+                }
+            }
+        }
+        return $empty;
     }
 
     /** @return list<callable(string): ?string> */

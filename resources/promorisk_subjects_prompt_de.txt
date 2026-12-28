@@ -1,0 +1,21 @@
+Erstelle mir eine Fächerliste für den Import "Gefährdung der Versetzung" in ILIAS.
+
+Grundlage ist die Liste, die ich dir gebe (z. B. die Stundentafel der Klasse, ein Zeugnis oder eine Notenliste). Gib das Ergebnis als CSV-Datei (UTF-8) oder als Excel-Datei mit genau einem Blatt aus.
+
+Aufbau, genau so:
+- Zeile 1: der Spaltenkopf "Fach".
+- Danach ein Fach pro Zeile, in der Reihenfolge meiner Liste.
+- Übernimm jeden Fachnamen genau so, wie er in meiner Liste steht. Kürzel bleiben Kürzel (z. B. "T-LF1", "WuN"): nichts ausschreiben, nichts umbenennen, nichts zusammenfassen.
+- Nur Fächer, die im Zeugnis eine Note bekommen. Fächer ohne Unterrichtsstunden lässt du weg.
+- Nur die Fachnamen: keine Noten, keine Stunden, keine Lehrkräfte, keine weiteren Spalten.
+- Jedes Fach nur einmal, keine leeren Zeilen.
+
+Beispiel:
+Fach
+Deutsch
+Englisch
+Mathematik
+Politik
+Sport
+
+Frag nur nach, wenn ein Name doppelt vorkommt oder nicht als Fach erkennbar ist. Sonst gib die Datei direkt aus.

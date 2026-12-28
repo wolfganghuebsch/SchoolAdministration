@@ -26,7 +26,7 @@ final class ContainerCatalog
         }
         $this->containers = [];
         $set = $this->db->query(
-            'SELECT r.ref_id, o.title, o.type, po.title parent_title '
+            'SELECT r.ref_id, o.title, o.type, po.title parent_title, t.parent parent_ref '
             . 'FROM object_reference r '
             . 'JOIN object_data o ON o.obj_id = r.obj_id '
             . 'JOIN tree t ON t.child = r.ref_id AND t.tree = 1 '
@@ -39,10 +39,19 @@ final class ContainerCatalog
             $this->containers[(int) $row['ref_id']] = [
                 'title' => (string) $row['title'],
                 'type' => (string) $row['type'],
-                'parent' => (string) ($row['parent_title'] ?? ''),
+                // the root is called "Magazin" like in the core repository tree
+                'parent' => (int) ($row['parent_ref'] ?? 0) === (int) ROOT_FOLDER_ID
+                    ? self::rootTitle()
+                    : (string) ($row['parent_title'] ?? ''),
             ];
         }
         return $this->containers;
+    }
+
+    private static function rootTitle(): string
+    {
+        global $DIC;
+        return $DIC->language()->txt('repository');
     }
 
     public function exists(int $refId): bool

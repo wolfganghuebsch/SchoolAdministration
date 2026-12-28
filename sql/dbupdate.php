@@ -1109,3 +1109,1483 @@ if ($ilDB->tableExists('xsa_tcd_day') && !$ilDB->tableColumnExists('xsa_tcd_day'
     $ilDB->addTableColumn('xsa_tcd_day', 'notify_owner', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1]);
 }
 ?>
+<#49>
+<?php
+// Module "Absentismus", administration: school forms, stages with the field
+// assignment of their template, text blocks, contacts and help offers.
+if (!$ilDB->tableExists('xsa_abs_school_form')) {
+    $ilDB->createTable('xsa_abs_school_form', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'position' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_school_form', ['id']);
+    $ilDB->createSequence('xsa_abs_school_form');
+}
+if (!$ilDB->tableExists('xsa_abs_stage')) {
+    $ilDB->createTable('xsa_abs_stage', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'form_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // "minor" or "adult": two ordered lists per school form
+        'age_group' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'minor'],
+        'position' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        // letter template of the module (xsa_letter_template, module "absent"); 0 = module default
+        'template_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // days after "sent" until "next stage?"; 0 = default of the module
+        'next_days' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_stage', ['id']);
+    $ilDB->addIndex('xsa_abs_stage', ['form_id'], 'i1');
+    $ilDB->createSequence('xsa_abs_stage');
+}
+if (!$ilDB->tableExists('xsa_abs_stage_field')) {
+    $ilDB->createTable('xsa_abs_stage_field', [
+        'stage_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'field_name' => ['type' => 'text', 'length' => 80, 'notnull' => true],
+        // letter_date, stage_date, text_block, column, special
+        'kind' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => ''],
+        'param' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_stage_field', ['stage_id', 'field_name']);
+}
+if (!$ilDB->tableExists('xsa_abs_text_block')) {
+    $ilDB->createTable('xsa_abs_text_block', [
+        'block_key' => ['type' => 'text', 'length' => 64, 'notnull' => true],
+        'content' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_text_block', ['block_key']);
+}
+if (!$ilDB->tableExists('xsa_abs_contact')) {
+    $ilDB->createTable('xsa_abs_contact', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'full_name' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'role' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'email' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'phone' => ['type' => 'text', 'length' => 64, 'notnull' => false],
+        // JSON list of school form ids; empty = all
+        'forms' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_contact', ['id']);
+    $ilDB->createSequence('xsa_abs_contact');
+}
+if (!$ilDB->tableExists('xsa_abs_help_offer')) {
+    $ilDB->createTable('xsa_abs_help_offer', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'content' => ['type' => 'clob', 'notnull' => false],
+        'link' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_help_offer', ['id']);
+    $ilDB->createSequence('xsa_abs_help_offer');
+}
+?>
+<#50>
+<?php
+// Module "Absentismus", class entries: the class, its students (rows of the
+// export, kept per student key so cases survive a new upload), the access
+// list with reminder settings per user, and the column mapping.
+if (!$ilDB->tableExists('xsa_abs_class')) {
+    $ilDB->createTable('xsa_abs_class', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'class_name' => ['type' => 'text', 'length' => 100, 'notnull' => true, 'default' => ''],
+        'form_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'teacher_name' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'teacher_initials' => ['type' => 'text', 'length' => 20, 'notnull' => false],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'last_activity' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // header of the last upload and, while columns are missing, the rows waiting for the mapping
+        'header_json' => ['type' => 'clob', 'notnull' => false],
+        'pending_json' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_class', ['entry_id']);
+}
+if (!$ilDB->tableExists('xsa_abs_student')) {
+    $ilDB->createTable('xsa_abs_student', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // "nr:<Nr>" or "h:<sha1 of last name|first name|birth date>"
+        'student_key' => ['type' => 'text', 'length' => 120, 'notnull' => true, 'default' => ''],
+        // the row of the export: column name => value
+        'data_json' => ['type' => 'clob', 'notnull' => false],
+        // 0 = no longer in the last upload (kept with its case)
+        'present' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_student', ['id']);
+    $ilDB->addIndex('xsa_abs_student', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_abs_student');
+}
+if (!$ilDB->tableExists('xsa_abs_access')) {
+    $ilDB->createTable('xsa_abs_access', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'reminders' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        // 0 = default of the administration
+        'draft_days' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'next_days' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_access', ['entry_id', 'usr_id']);
+}
+if (!$ilDB->tableExists('xsa_abs_col_map')) {
+    $ilDB->createTable('xsa_abs_col_map', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'field' => ['type' => 'text', 'length' => 40, 'notnull' => true],
+        'col_name' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_col_map', ['entry_id', 'field']);
+}
+// Mapping patterns stay one shared list, filtered by module.
+if (!$ilDB->tableColumnExists('xsa_map_pattern', 'module')) {
+    $ilDB->addTableColumn('xsa_map_pattern', 'module', ['type' => 'text', 'length' => 40, 'notnull' => true, 'default' => 'trainerday']);
+}
+?>
+<#51>
+<?php
+// Letter templates chosen from an ILIAS file object: ref id and the file
+// version that was copied ("Aktualisieren" copies a newer version).
+if (!$ilDB->tableColumnExists('xsa_letter_template', 'src_ref_id')) {
+    $ilDB->addTableColumn('xsa_letter_template', 'src_ref_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+if (!$ilDB->tableColumnExists('xsa_letter_template', 'src_version')) {
+    $ilDB->addTableColumn('xsa_letter_template', 'src_version', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#52>
+<?php
+// Absentismus: every school form uses one export template (stored in the
+// shared mapping pattern list, module "absent"). The column mappings
+// remembered automatically before are replaced by named export templates.
+if (!$ilDB->tableColumnExists('xsa_abs_school_form', 'profile_id')) {
+    $ilDB->addTableColumn('xsa_abs_school_form', 'profile_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+$ilDB->manipulateF('DELETE FROM xsa_map_pattern WHERE module = %s', ['text'], ['absent']);
+?>
+<#53>
+<?php
+// Absentismus procedures ("Verfahren"): one per student while running, with
+// corrections from the check page that hold for later letters; and their
+// letters (one per procedure step: draft, sent, cancelled).
+if (!$ilDB->tableExists('xsa_abs_case')) {
+    $ilDB->createTable('xsa_abs_case', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // open / closed
+        'status' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => 'open'],
+        // field key => value, corrected on the check page
+        'corrections' => ['type' => 'clob', 'notnull' => false],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'closed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_case', ['id']);
+    $ilDB->addIndex('xsa_abs_case', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_abs_case');
+}
+if (!$ilDB->tableExists('xsa_abs_letter')) {
+    $ilDB->createTable('xsa_abs_letter', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'case_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        // the step as it was when the letter was made (the admin may change the list later)
+        'stage_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'age_group' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'minor'],
+        'position' => ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 1],
+        'stage_title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        // draft / sent / cancelled
+        'status' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => 'draft'],
+        'letter_date' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'sent_date' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'absences' => ['type' => 'clob', 'notnull' => false],
+        'partial' => ['type' => 'clob', 'notnull' => false],
+        // p1 / p2 / both / student, and male / female / neutral
+        'recipient' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'p1'],
+        'salutation' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'neutral'],
+        // corrections of this letter only (dates, absences)
+        'corrections' => ['type' => 'clob', 'notnull' => false],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_letter', ['id']);
+    $ilDB->addIndex('xsa_abs_letter', ['case_id'], 'i1');
+    $ilDB->createSequence('xsa_abs_letter');
+}
+?>
+<#54>
+<?php
+// Absentismus: salutation per procedure step: "choose" (the teacher chooses
+// neutral / Frau / Herr), or always "family" / always "neutral".
+if (!$ilDB->tableColumnExists('xsa_abs_stage', 'salutation')) {
+    $ilDB->addTableColumn('xsa_abs_stage', 'salutation', ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'choose']);
+}
+?>
+<#55>
+<?php
+// Absentismus: kinds of procedure steps (letter, contact person, talk,
+// own step) and the entries of such steps in a procedure (the contact
+// persons are the contacts of "Kontakte & Hilfen").
+if (!$ilDB->tableColumnExists('xsa_abs_stage', 'kind')) {
+    $ilDB->addTableColumn('xsa_abs_stage', 'kind', ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'letter']);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_stage', 'contact_function')) {
+    $ilDB->addTableColumn('xsa_abs_stage', 'contact_function', ['type' => 'text', 'length' => 100, 'notnull' => false]);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_letter', 'kind')) {
+    $ilDB->addTableColumn('xsa_abs_letter', 'kind', ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'letter']);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_letter', 'note')) {
+    $ilDB->addTableColumn('xsa_abs_letter', 'note', ['type' => 'clob', 'notnull' => false]);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_letter', 'participants')) {
+    $ilDB->addTableColumn('xsa_abs_letter', 'participants', ['type' => 'text', 'length' => 255, 'notnull' => false]);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_letter', 'person_id')) {
+    $ilDB->addTableColumn('xsa_abs_letter', 'person_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#56>
+<?php
+// Absentismus: contact persons can be set inactive (no longer offered in
+// new steps; procedures keep the name).
+if (!$ilDB->tableColumnExists('xsa_abs_contact', 'active')) {
+    $ilDB->addTableColumn('xsa_abs_contact', 'active', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1]);
+}
+?>
+<#57>
+<?php
+// Absentismus: files attached to a step, letter or note of a procedure
+// (bytes in the resource storage, removed with their entry).
+if (!$ilDB->tableExists('xsa_abs_attachment')) {
+    $ilDB->createTable('xsa_abs_attachment', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'case_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'letter_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'rid' => ['type' => 'text', 'length' => 64, 'notnull' => true, 'default' => ''],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'size' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_attachment', ['id']);
+    $ilDB->addIndex('xsa_abs_attachment', ['letter_id'], 'i1');
+    $ilDB->addIndex('xsa_abs_attachment', ['case_id'], 'i2');
+    $ilDB->createSequence('xsa_abs_attachment');
+}
+?>
+<#58>
+<?php
+// Absentismus: time of a step or note ("H:i"; letters have only a date).
+if (!$ilDB->tableColumnExists('xsa_abs_letter', 'step_time')) {
+    $ilDB->addTableColumn('xsa_abs_letter', 'step_time', ['type' => 'text', 'length' => 5, 'notnull' => false]);
+}
+?>
+<#59>
+<?php
+// Absentismus: when a person was last reminded about a class (per kind:
+// "draft" = letters in draft, "next" = next step due).
+if (!$ilDB->tableExists('xsa_abs_reminder')) {
+    $ilDB->createTable('xsa_abs_reminder', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'kind' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'last_sent' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_abs_reminder', ['entry_id', 'usr_id', 'kind']);
+}
+?>
+<#60>
+<?php
+// Absentismus: help offers and the mail to social work are gone (user
+// decision): table, their text blocks and field assignments.
+if ($ilDB->tableExists('xsa_abs_help_offer')) {
+    $ilDB->dropTable('xsa_abs_help_offer');
+}
+if ($ilDB->sequenceExists('xsa_abs_help_offer')) {
+    $ilDB->dropSequence('xsa_abs_help_offer');
+}
+$ilDB->manipulate("DELETE FROM xsa_abs_text_block WHERE block_key IN ('help_heading', 'mail_social_subject', 'mail_social_body')");
+$ilDB->manipulate("DELETE FROM xsa_abs_stage_field WHERE (kind = 'special' AND param = 'help_offers') OR (kind = 'text_block' AND param = 'help_heading')");
+?>
+<#61>
+<?php
+// Absentismus: follow-up ("Wiedervorlage") of a procedure: date and note.
+if (!$ilDB->tableColumnExists('xsa_abs_case', 'resubmit_date')) {
+    $ilDB->addTableColumn('xsa_abs_case', 'resubmit_date', ['type' => 'text', 'length' => 10, 'notnull' => false]);
+}
+if (!$ilDB->tableColumnExists('xsa_abs_case', 'resubmit_note')) {
+    $ilDB->addTableColumn('xsa_abs_case', 'resubmit_note', ['type' => 'clob', 'notnull' => false]);
+}
+?>
+<#62>
+<?php
+// Absentismus: attachments the plugin made itself (the letter as sent) are locked.
+if (!$ilDB->tableColumnExists('xsa_abs_attachment', 'locked')) {
+    $ilDB->addTableColumn('xsa_abs_attachment', 'locked', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#63>
+<?php
+// General › Lehrkräfte: the plugin's list of teachers (class teacher of, subjects).
+if (!$ilDB->tableExists('xsa_teacher')) {
+    $ilDB->createTable('xsa_teacher', [
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'classes' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+        'subjects' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_teacher', ['usr_id']);
+}
+?>
+<#64>
+<?php
+// Module "Notenabfrage": grade scales, templates (owner 0 = administration)
+// and the mail texts changed by the administration.
+if (!$ilDB->tableExists('xsa_grd_scale')) {
+    $ilDB->createTable('xsa_grd_scale', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'grades' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_scale', ['id']);
+    $ilDB->createSequence('xsa_grd_scale');
+}
+if (!$ilDB->tableExists('xsa_grd_template')) {
+    $ilDB->createTable('xsa_grd_template', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'owner_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'kind' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'all'],
+        'scale_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'columns_json' => ['type' => 'clob', 'notnull' => false],
+        'others_visible' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'show_mean' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'weighted' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_template', ['id']);
+    $ilDB->addIndex('xsa_grd_template', ['owner_id'], 'i1');
+    $ilDB->createSequence('xsa_grd_template');
+}
+if (!$ilDB->tableExists('xsa_grd_text_block')) {
+    $ilDB->createTable('xsa_grd_text_block', [
+        'block_key' => ['type' => 'text', 'length' => 64, 'notnull' => true, 'default' => ''],
+        'content' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_text_block', ['block_key']);
+}
+?>
+<#65>
+<?php
+// Tab "Verwaltung" of the School Administration object: the teacher list
+// belongs to one object (obj_id; 0 = old rows of the administration, taken
+// over by the first object that opens its list) and central class lists.
+if ($ilDB->tableExists('xsa_teacher') && !$ilDB->tableColumnExists('xsa_teacher', 'obj_id')) {
+    $ilDB->addTableColumn('xsa_teacher', 'obj_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+    $ilDB->dropPrimaryKey('xsa_teacher');
+    $ilDB->addPrimaryKey('xsa_teacher', ['obj_id', 'usr_id']);
+}
+if (!$ilDB->tableExists('xsa_school_class')) {
+    $ilDB->createTable('xsa_school_class', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_school_class', ['id']);
+    $ilDB->addIndex('xsa_school_class', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_school_class');
+}
+if (!$ilDB->tableExists('xsa_school_student')) {
+    $ilDB->createTable('xsa_school_student', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'class_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_key' => ['type' => 'text', 'length' => 120, 'notnull' => false],
+        'data_json' => ['type' => 'clob', 'notnull' => false],
+        'archived' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'in_last' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_school_student', ['id']);
+    $ilDB->addIndex('xsa_school_student', ['class_id'], 'i1');
+    $ilDB->createSequence('xsa_school_student');
+}
+?>
+<#66>
+<?php
+// Verwaltung › Rechte: per person and module a level (empty table for a
+// module = not set up yet: "write" is enough, as before).
+if (!$ilDB->tableExists('xsa_right')) {
+    $ilDB->createTable('xsa_right', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'module' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => ''],
+        'level' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => ''],
+    ]);
+    $ilDB->addPrimaryKey('xsa_right', ['obj_id', 'usr_id', 'module']);
+}
+?>
+<#67>
+<?php
+// Module "Notenabfrage": one query per entry (columns and scale are a copy,
+// later changes of a template do not touch it), its students (copy of the
+// central class list), the invited teachers and the grades.
+if (!$ilDB->tableExists('xsa_grd_query')) {
+    $ilDB->createTable('xsa_grd_query', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'class_title' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'kind' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'all'],
+        'scale_json' => ['type' => 'clob', 'notnull' => false],
+        'columns_json' => ['type' => 'clob', 'notnull' => false],
+        'others_visible' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'show_mean' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'weighted' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'deadline' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'last_activity' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_query', ['entry_id']);
+}
+if (!$ilDB->tableExists('xsa_grd_student')) {
+    $ilDB->createTable('xsa_grd_student', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_key' => ['type' => 'text', 'length' => 120, 'notnull' => false],
+        'last_name' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'first_name' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_student', ['id']);
+    $ilDB->addIndex('xsa_grd_student', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_grd_student');
+}
+if (!$ilDB->tableExists('xsa_grd_member')) {
+    $ilDB->createTable('xsa_grd_member', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'columns_json' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_member', ['entry_id', 'usr_id']);
+}
+if (!$ilDB->tableExists('xsa_grd_value')) {
+    $ilDB->createTable('xsa_grd_value', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'col_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'grade' => ['type' => 'text', 'length' => 20, 'notnull' => false],
+        'updated' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_grd_value', ['entry_id', 'student_id', 'col_id', 'usr_id']);
+}
+?>
+<#68>
+<?php
+// Notenabfrage: when a teacher got the invitation, when the query last reminded.
+if ($ilDB->tableExists('xsa_grd_member') && !$ilDB->tableColumnExists('xsa_grd_member', 'invited')) {
+    $ilDB->addTableColumn('xsa_grd_member', 'invited', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+if ($ilDB->tableExists('xsa_grd_query') && !$ilDB->tableColumnExists('xsa_grd_query', 'reminded')) {
+    $ilDB->addTableColumn('xsa_grd_query', 'reminded', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#69>
+<?php
+// Kollegium (user decision 2026-12-16): per teacher "Klassenlehrkraft für" and
+// "Unterrichtet in"; the levels per module (xsa_right) and the subjects are gone.
+if ($ilDB->tableExists('xsa_teacher') && !$ilDB->tableColumnExists('xsa_teacher', 'teaches')) {
+    $ilDB->addTableColumn('xsa_teacher', 'teaches', ['type' => 'text', 'length' => 4000, 'notnull' => false]);
+}
+if ($ilDB->tableExists('xsa_right')) {
+    $ilDB->dropTable('xsa_right');
+}
+?>
+<#70>
+<?php
+// One School Administration object = one class (user decision 2026-12-16):
+// the Kollegium is the teachers of the class, a flag marks the class teachers.
+if ($ilDB->tableExists('xsa_teacher') && !$ilDB->tableColumnExists('xsa_teacher', 'class_teacher')) {
+    $ilDB->addTableColumn('xsa_teacher', 'class_teacher', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0]);
+    // whoever was entered as class teacher of some class keeps it
+    $ilDB->manipulate("UPDATE xsa_teacher SET class_teacher = 1 WHERE classes IS NOT NULL AND classes <> '' AND classes <> '[]'");
+}
+?>
+<#71>
+<?php
+// One object = one class (user decision 2026-12-16): the class is a field of the object.
+if ($ilDB->tableExists('xsa_data') && !$ilDB->tableColumnExists('xsa_data', 'class_title')) {
+    $ilDB->addTableColumn('xsa_data', 'class_title', ['type' => 'text', 'length' => 100, 'notnull' => false]);
+}
+?>
+<#72>
+<?php
+// Klassenstammdaten: the format (shared mapping pattern list) the last file was read with.
+if ($ilDB->tableExists('xsa_school_class') && !$ilDB->tableColumnExists('xsa_school_class', 'profile_id')) {
+    $ilDB->addTableColumn('xsa_school_class', 'profile_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#73>
+<?php
+// Notenabfrage: the grade scale can be switched off per query (free entries,
+// means only of whole numbers); the default "Schulnoten" are 1 to 6 (user decision 2026-12-16).
+if ($ilDB->tableExists('xsa_grd_query') && !$ilDB->tableColumnExists('xsa_grd_query', 'use_scale')) {
+    $ilDB->addTableColumn('xsa_grd_query', 'use_scale', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1]);
+}
+if ($ilDB->tableExists('xsa_grd_scale')) {
+    // only the unchanged default scale 1+ … 6 is replaced by 1 … 6
+    $old = [];
+    for ($g = 1; $g <= 5; $g++) {
+        $old[] = [$g . '+', round($g - 0.3, 1)];
+        $old[] = [(string) $g, (float) $g];
+        $old[] = [$g . '-', round($g + 0.3, 1)];
+    }
+    $old[] = ['6', 6.0];
+    $new = array_map(static fn(int $g): array => [(string) $g, (float) $g], range(1, 6));
+    $set = $ilDB->query('SELECT * FROM xsa_grd_scale');
+    while ($row = $ilDB->fetchAssoc($set)) {
+        $grades = json_decode((string) ($row['grades'] ?? ''), true);
+        if (!is_array($grades)) {
+            continue;
+        }
+        $grades = array_map(static fn($g): array => [(string) ($g[0] ?? ''), (float) ($g[1] ?? 0)], $grades);
+        if ($grades == $old) {
+            $ilDB->update('xsa_grd_scale', ['grades' => ['clob', json_encode($new)]], ['id' => ['integer', (int) $row['id']]]);
+        }
+    }
+}
+?>
+<#74>
+<?php
+// Notenabfrage: "Mich benachrichtigen, wenn alle Noten eingetragen sind" (user decision 2026-12-16)
+foreach (['notify_complete', 'complete_notified'] as $column) {
+    if ($ilDB->tableExists('xsa_grd_query') && !$ilDB->tableColumnExists('xsa_grd_query', $column)) {
+        $ilDB->addTableColumn('xsa_grd_query', $column, ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0]);
+    }
+}
+?>
+<#75>
+<?php
+// one object = one class: its education programme ("Bildungsgang", user decision 2026-12-16)
+if ($ilDB->tableExists('xsa_data') && !$ilDB->tableColumnExists('xsa_data', 'school_form_id')) {
+    $ilDB->addTableColumn('xsa_data', 'school_form_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#76>
+<?php
+// Absentismus without a birth date: the teacher sets "volljährig" by hand (-1 unknown, 0 minor, 1 adult; user decision 2026-12-16)
+if ($ilDB->tableExists('xsa_abs_student') && !$ilDB->tableColumnExists('xsa_abs_student', 'adult')) {
+    $ilDB->addTableColumn('xsa_abs_student', 'adult', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => -1]);
+}
+?>
+<#77>
+<?php
+// Notenabfrage: the students always follow Verwaltung › Klassenstammdaten; archived/missing ones are hidden, their grades stay (user decision 2026-12-16)
+if ($ilDB->tableExists('xsa_grd_student') && !$ilDB->tableColumnExists('xsa_grd_student', 'active')) {
+    $ilDB->addTableColumn('xsa_grd_student', 'active', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1]);
+}
+?>
+<#78>
+<?php
+// Module "Gefährdung der Versetzung" (promorisk), administration: levels, texts, templates per education programme
+if (!$ilDB->tableExists('xsa_pr_level')) {
+    $ilDB->createTable('xsa_pr_level', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'track_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'position' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'code' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'name' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'cross_field' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_level', ['id']);
+    $ilDB->addIndex('xsa_pr_level', ['track_id'], 'i1');
+    $ilDB->createSequence('xsa_pr_level');
+}
+if (!$ilDB->tableExists('xsa_pr_track_text')) {
+    $ilDB->createTable('xsa_pr_track_text', [
+        'track_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'text_key' => ['type' => 'text', 'length' => 30, 'notnull' => true, 'default' => ''],
+        'content' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_track_text', ['track_id', 'text_key']);
+}
+if (!$ilDB->tableExists('xsa_pr_text_block')) {
+    $ilDB->createTable('xsa_pr_text_block', [
+        'block_key' => ['type' => 'text', 'length' => 50, 'notnull' => true, 'default' => ''],
+        'content' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_text_block', ['block_key']);
+}
+if (!$ilDB->tableExists('xsa_pr_template')) {
+    $ilDB->createTable('xsa_pr_template', [
+        'track_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'grp' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'template_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_template', ['track_id', 'grp']);
+}
+if (!$ilDB->tableExists('xsa_pr_field')) {
+    $ilDB->createTable('xsa_pr_field', [
+        'track_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'grp' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'field_name' => ['type' => 'text', 'length' => 100, 'notnull' => true, 'default' => ''],
+        'assignment' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_field', ['track_id', 'grp', 'field_name']);
+}
+?>
+<#79>
+<?php
+// Gefährdung der Versetzung: one entry per conference, its students (from Klassenstammdaten), levels per subject, own templates
+if (!$ilDB->tableExists('xsa_pr_entry')) {
+    $ilDB->createTable('xsa_pr_entry', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'conference_date' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'letter_date' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'subjects_json' => ['type' => 'clob', 'notnull' => false],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'sent_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'last_change' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_entry', ['entry_id']);
+}
+if (!$ilDB->tableExists('xsa_pr_student')) {
+    $ilDB->createTable('xsa_pr_student', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_key' => ['type' => 'text', 'length' => 120, 'notnull' => false],
+        'last_name' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'first_name' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'active' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'adult' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => -1],
+        'correction_json' => ['type' => 'clob', 'notnull' => false],
+        'returned_at' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_student', ['id']);
+    $ilDB->addIndex('xsa_pr_student', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_pr_student');
+}
+if (!$ilDB->tableExists('xsa_pr_value')) {
+    $ilDB->createTable('xsa_pr_value', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'subject' => ['type' => 'text', 'length' => 100, 'notnull' => true, 'default' => ''],
+        'code' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_value', ['entry_id', 'student_id', 'subject']);
+}
+if (!$ilDB->tableExists('xsa_pr_own_template')) {
+    $ilDB->createTable('xsa_pr_own_template', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'owner_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'entry_title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'subjects_json' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_own_template', ['id']);
+    $ilDB->addIndex('xsa_pr_own_template', ['owner_id'], 'i1');
+    $ilDB->createSequence('xsa_pr_own_template');
+}
+?>
+<#80>
+<?php
+// Gefährdung der Versetzung: the letters as sent ("Als verschickt markieren"), locked files in the resource storage
+if (!$ilDB->tableExists('xsa_pr_sent')) {
+    $ilDB->createTable('xsa_pr_sent', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'grp' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'rid' => ['type' => 'text', 'length' => 64, 'notnull' => false],
+        'file_name' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'letters' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_pr_sent', ['id']);
+    $ilDB->addIndex('xsa_pr_sent', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_pr_sent');
+}
+?>
+<#81>
+<?php
+// Bildungsgang: its grade scale (Allgemein › Notenskalen), proposed for a new Notenabfrage of its classes
+if ($ilDB->tableExists('xsa_abs_school_form') && !$ilDB->tableColumnExists('xsa_abs_school_form', 'scale_id')) {
+    $ilDB->addTableColumn('xsa_abs_school_form', 'scale_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#82>
+<?php
+// Gefährdung der Versetzung: the class teacher who signs the letters (user decision 2026-12-16)
+if ($ilDB->tableExists('xsa_pr_entry') && !$ilDB->tableColumnExists('xsa_pr_entry', 'signer_id')) {
+    $ilDB->addTableColumn('xsa_pr_entry', 'signer_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#83>
+<?php
+// Gefährdung der Versetzung: «Gefaehrdungsstufe» is the number of the level ("die Gefährdungsstufe 3 gegeben ist",
+// user decision 2026-12-16); assignments saved with the old suggestion (the name) are switched
+if ($ilDB->tableExists('xsa_pr_field')) {
+    $ilDB->manipulateF(
+        'UPDATE xsa_pr_field SET assignment = %s WHERE LOWER(field_name) = %s AND assignment = %s',
+        ['text', 'text', 'text'],
+        ['special:level_code', 'gefaehrdungsstufe', 'special:level_name']
+    );
+}
+?>
+<#84>
+<?php
+// Schüler*innen › Fürs Sekretariat: every change by hand of a student record (who, when, field, old, new);
+// "done" = taken over into the school computer (user decision 2026-12-17; nothing is deleted automatically)
+if (!$ilDB->tableExists('xsa_school_change')) {
+    $ilDB->createTable('xsa_school_change', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'item' => ['type' => 'text', 'length' => 200, 'notnull' => true, 'default' => ''],
+        'old_value' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+        'new_value' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+        'user_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'done' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'done_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'done_how' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+    ]);
+    $ilDB->addPrimaryKey('xsa_school_change', ['id']);
+    $ilDB->addIndex('xsa_school_change', ['obj_id', 'student_id'], 'i1');
+    $ilDB->createSequence('xsa_school_change');
+}
+?>
+<#85>
+<?php
+// Schüler*innen › Lücken finden: findings hidden by hand ("Ausblenden"), only while the value stays the same
+if (!$ilDB->tableExists('xsa_school_ignore')) {
+    $ilDB->createTable('xsa_school_ignore', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'item' => ['type' => 'text', 'length' => 200, 'notnull' => true, 'default' => ''],
+        'rule' => ['type' => 'text', 'length' => 30, 'notnull' => true, 'default' => ''],
+        'value_hash' => ['type' => 'text', 'length' => 40, 'notnull' => true, 'default' => ''],
+        'user_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_school_ignore', ['id']);
+    $ilDB->addIndex('xsa_school_ignore', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_school_ignore');
+}
+?>
+<#86>
+<?php
+// Sprechtag takes the students of the object: the old upload check, its corrections,
+// the list of missing letter data and the trainer day mapping patterns are gone
+// (since 1.7.124 the corrections are written into the rows first: old days keep their list)
+if ($ilDB->tableExists('xsa_tcd_finding') && $ilDB->tableExists('xsa_tcd_override')) {
+    (new \SchoolAdministration\Modules\TrainerConsultationDay\Data\OldCorrections($ilDB))->writeIntoRows();
+}
+foreach (['xsa_tcd_finding', 'xsa_tcd_override', 'xsa_tcd_check_ignore', 'xsa_tcd_missing', 'xsa_tcd_extra_col'] as $table) {
+    if ($ilDB->tableExists($table)) {
+        $ilDB->dropTable($table);
+    }
+    if ($ilDB->sequenceExists($table)) {
+        $ilDB->dropSequence($table);
+    }
+}
+if ($ilDB->tableExists('xsa_map_pattern') && $ilDB->tableColumnExists('xsa_map_pattern', 'module')) {
+    $ilDB->manipulateF('DELETE FROM xsa_map_pattern WHERE module = %s', ['text'], ['trainerday']);
+}
+?>
+<#87>
+<?php
+// Lehrkräfte › Umfragen: a question with answers, every teacher of the Kollegium votes (not anonymous)
+if (!$ilDB->tableExists('xsa_poll')) {
+    $ilDB->createTable('xsa_poll', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'question' => ['type' => 'text', 'length' => 1000, 'notnull' => true, 'default' => ''],
+        'options' => ['type' => 'clob', 'notnull' => false],
+        'multi' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'deadline' => ['type' => 'date', 'notnull' => false],
+        'remind_days' => ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 0],
+        'reminded' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'delete_days' => ['type' => 'integer', 'length' => 4, 'notnull' => false],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'sent' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_poll', ['id']);
+    $ilDB->addIndex('xsa_poll', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_poll');
+}
+if (!$ilDB->tableExists('xsa_poll_answer')) {
+    $ilDB->createTable('xsa_poll_answer', [
+        'poll_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'choices' => ['type' => 'text', 'length' => 1000, 'notnull' => true, 'default' => '[]'],
+        'comment' => ['type' => 'clob', 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_poll_answer', ['poll_id', 'usr_id']);
+}
+if (!$ilDB->tableExists('xsa_poll_text')) {
+    $ilDB->createTable('xsa_poll_text', [
+        'block_key' => ['type' => 'text', 'length' => 64, 'notnull' => true, 'default' => ''],
+        'content' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_poll_text', ['block_key']);
+}
+?>
+<#88>
+<?php
+// Umfragen: who is asked (user ids as JSON; empty = the whole Kollegium, polls before this step)
+if ($ilDB->tableExists('xsa_poll') && !$ilDB->tableColumnExists('xsa_poll', 'voters')) {
+    $ilDB->addTableColumn('xsa_poll', 'voters', ['type' => 'clob', 'notnull' => false]);
+}
+?>
+<#89>
+<?php
+// ILIAS accounts of the students: courses/groups searched, links (proposed/confirmed/none), log, notified state
+if (!$ilDB->tableExists('xsa_acc_source')) {
+    $ilDB->createTable('xsa_acc_source', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_acc_source', ['obj_id', 'ref_id']);
+}
+if (!$ilDB->tableExists('xsa_acc_link')) {
+    $ilDB->createTable('xsa_acc_link', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'state' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'reason' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_acc_link', ['obj_id', 'student_id']);
+}
+if (!$ilDB->tableExists('xsa_acc_log')) {
+    $ilDB->createTable('xsa_acc_log', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'action' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'done_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'done_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_acc_log', ['id']);
+    $ilDB->addIndex('xsa_acc_log', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_acc_log');
+}
+if (!$ilDB->tableExists('xsa_acc_notice')) {
+    $ilDB->createTable('xsa_acc_notice', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'notified' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_acc_notice', ['obj_id']);
+}
+?>
+<#90>
+<?php
+// Module "Abgaben": one entry = one submission (deadline, sheet, reminders), the ticks per student, sheet templates, mail text blocks
+if (!$ilDB->tableExists('xsa_sbm')) {
+    $ilDB->createTable('xsa_sbm', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'deadline' => ['type' => 'date', 'notnull' => false],
+        'remind_days' => ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 0],
+        'reminded' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'parents' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'file_rid' => ['type' => 'text', 'length' => 64, 'notnull' => false],
+        'sent' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm', ['entry_id']);
+}
+if (!$ilDB->tableExists('xsa_sbm_check')) {
+    $ilDB->createTable('xsa_sbm_check', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'done_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'done_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm_check', ['entry_id', 'student_id']);
+}
+if (!$ilDB->tableExists('xsa_sbm_sheet')) {
+    $ilDB->createTable('xsa_sbm_sheet', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'title' => ['type' => 'text', 'length' => 200, 'notnull' => true, 'default' => ''],
+        'file_rid' => ['type' => 'text', 'length' => 64, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm_sheet', ['id']);
+    $ilDB->createSequence('xsa_sbm_sheet');
+}
+if (!$ilDB->tableExists('xsa_sbm_text')) {
+    $ilDB->createTable('xsa_sbm_text', [
+        'block_key' => ['type' => 'text', 'length' => 64, 'notnull' => true],
+        'content' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm_text', ['block_key']);
+}
+?>
+<#91>
+<?php
+// ILIAS calendar: the appointments the plugin made (one per person and source) and its personal calendar per person
+if (!$ilDB->tableExists('xsa_cal')) {
+    $ilDB->createTable('xsa_cal', [
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'ckey' => ['type' => 'text', 'length' => 64, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'cal_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'hash' => ['type' => 'text', 'length' => 32, 'notnull' => true, 'default' => ''],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cal', ['usr_id', 'ckey']);
+    $ilDB->addIndex('xsa_cal', ['obj_id'], 'i1');
+}
+if (!$ilDB->tableExists('xsa_cal_cat')) {
+    $ilDB->createTable('xsa_cal_cat', [
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'cat_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cal_cat', ['usr_id']);
+}
+?>
+<#92>
+<?php
+// Klassengeschäfte: several columns per entry ("Abhaken" or "Notiz"); ticks per column, notes per column
+if (!$ilDB->tableExists('xsa_sbm_col')) {
+    $ilDB->createTable('xsa_sbm_col', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'pos' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'kind' => ['type' => 'text', 'length' => 8, 'notnull' => true, 'default' => 'check'],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm_col', ['id']);
+    $ilDB->addIndex('xsa_sbm_col', ['entry_id'], 'i1');
+    $ilDB->createSequence('xsa_sbm_col');
+}
+if (!$ilDB->tableColumnExists('xsa_sbm_check', 'col_id')) {
+    // 0 = the one column of a Klassengeschäft made before columns existed
+    $ilDB->addTableColumn('xsa_sbm_check', 'col_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+    $ilDB->dropPrimaryKey('xsa_sbm_check');
+    $ilDB->addPrimaryKey('xsa_sbm_check', ['entry_id', 'col_id', 'student_id']);
+}
+if (!$ilDB->tableExists('xsa_sbm_note')) {
+    $ilDB->createTable('xsa_sbm_note', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'col_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'note' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sbm_note', ['entry_id', 'col_id', 'student_id']);
+}
+?>
+<#93>
+<?php
+// demo data in an object (Einstellungen › Demodaten): no mails, accounts or calendar entries
+if (!$ilDB->tableColumnExists('xsa_data', 'is_demo')) {
+    $ilDB->addTableColumn('xsa_data', 'is_demo', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#94>
+<?php
+// Termine of an object (tab "Termine"): the appointments, where they were written, the linked groups/courses
+if (!$ilDB->tableExists('xsa_event')) {
+    $ilDB->createTable('xsa_event', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'location' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'description' => ['type' => 'clob', 'notnull' => false],
+        'fullday' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'start_ts' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+        'end_ts' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+        'remind_days' => ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 0],
+        'reminded' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_at' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_event', ['id']);
+    $ilDB->addIndex('xsa_event', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_event');
+}
+if (!$ilDB->tableExists('xsa_event_cal')) {
+    // target: "school" or "ref:<ref_id>"; cal_id 0 = not written (demo data)
+    $ilDB->createTable('xsa_event_cal', [
+        'event_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'target' => ['type' => 'text', 'length' => 30, 'notnull' => true],
+        'cal_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_event_cal', ['event_id', 'target']);
+}
+if (!$ilDB->tableExists('xsa_event_grp')) {
+    $ilDB->createTable('xsa_event_grp', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_event_grp', ['obj_id', 'ref_id']);
+}
+if (!$ilDB->tableColumnExists('xsa_data', 'event_remind')) {
+    $ilDB->addTableColumn('xsa_data', 'event_remind', ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#95>
+<?php
+// Klassenämter of an object (tab "Übersicht"): class speaker, parent representatives and their deputies
+if (!$ilDB->tableExists('xsa_office')) {
+    $ilDB->createTable('xsa_office', [
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'office' => ['type' => 'text', 'length' => 20, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'parent_n' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0],
+        'name' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'phone' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'email' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_office', ['obj_id', 'office']);
+}
+?>
+<#96>
+<?php
+// Übersicht › Zusammenfassung: own columns and free texts per student
+if (!$ilDB->tableExists('xsa_sum_col')) {
+    $ilDB->createTable('xsa_sum_col', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'sort' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sum_col', ['id']);
+    $ilDB->addIndex('xsa_sum_col', ['obj_id'], 'i1');
+    $ilDB->createSequence('xsa_sum_col');
+}
+if (!$ilDB->tableExists('xsa_sum_cell')) {
+    $ilDB->createTable('xsa_sum_cell', [
+        'col_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'content' => ['type' => 'text', 'length' => 4000, 'notnull' => false],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_at' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_sum_cell', ['col_id', 'student_id']);
+}
+?>
+<#97>
+<?php
+// The plugin is called "EasyClass" (user decision 2026-12-18): the personal
+// calendars "Schulverwaltung" the plugin made get the new name
+if ($ilDB->tableExists('xsa_cal_cat')) {
+    $ilDB->manipulate(
+        'UPDATE cal_categories SET title = ' . $ilDB->quote('EasyClass', 'text')
+        . ' WHERE cat_id IN (SELECT cat_id FROM xsa_cal_cat) AND title IN ('
+        . $ilDB->quote('Schulverwaltung', 'text') . ', ' . $ilDB->quote('School Administration', 'text') . ')'
+    );
+}
+?>
+<#98>
+<?php
+// Consultation day: invitation by letter or by e-mail (user decision 2026-12-25); existing days stay "by letter"
+if ($ilDB->tableExists('xsa_tcd_day')) {
+    if (!$ilDB->tableColumnExists('xsa_tcd_day', 'invite_by')) {
+        $ilDB->addTableColumn('xsa_tcd_day', 'invite_by', ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'letter']);
+    }
+    if (!$ilDB->tableColumnExists('xsa_tcd_day', 'invite_subject')) {
+        $ilDB->addTableColumn('xsa_tcd_day', 'invite_subject', ['type' => 'text', 'length' => 255, 'notnull' => false]);
+    }
+    if (!$ilDB->tableColumnExists('xsa_tcd_day', 'invite_body')) {
+        $ilDB->addTableColumn('xsa_tcd_day', 'invite_body', ['type' => 'clob', 'notnull' => false]);
+    }
+}
+if (!$ilDB->tableExists('xsa_tcd_invited')) {
+    $ilDB->createTable('xsa_tcd_invited', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'letter_hash' => ['type' => 'text', 'length' => 40, 'notnull' => true],
+        'sent_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_tcd_invited', ['entry_id', 'letter_hash']);
+}
+?>
+<#99>
+<?php
+// Tab "EasyClass" of groups and courses: which group an object belongs to (user decision 2026-12-26)
+if (!$ilDB->tableExists('xsa_group_link')) {
+    $ilDB->createTable('xsa_group_link', [
+        'grp_ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_group_link', ['grp_ref_id']);
+    $ilDB->addIndex('xsa_group_link', ['obj_id'], 'i1');
+}
+?>
+<#100>
+<?php
+// The plugin is called "KDM Klassendatenmanager" (user decision 2026-12-26): the personal
+// calendars "EasyClass" the plugin made get the new name
+if ($ilDB->tableExists('xsa_cal_cat')) {
+    $ilDB->manipulate(
+        'UPDATE cal_categories SET title = ' . $ilDB->quote('KDM', 'text')
+        . ' WHERE cat_id IN (SELECT cat_id FROM xsa_cal_cat) AND title IN ('
+        . $ilDB->quote('EasyClass', 'text') . ', ' . $ilDB->quote('School administration', 'text') . ')'
+    );
+}
+?>
+<#101>
+<?php
+// "Idee oder Problem?": messages of the teachers to the administration (user decision 2026-12-26)
+if (!$ilDB->tableExists('xsa_feedback')) {
+    $ilDB->createTable('xsa_feedback', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'kind' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => 'idea'],
+        'page' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'version' => ['type' => 'text', 'length' => 20, 'notnull' => false],
+        'message' => ['type' => 'clob', 'notnull' => false],
+        'state' => ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => 'new'],
+        'answer' => ['type' => 'clob', 'notnull' => false],
+        'created' => ['type' => 'integer', 'length' => 8, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_feedback', ['id']);
+    $ilDB->addIndex('xsa_feedback', ['usr_id'], 'i1');
+    $ilDB->addIndex('xsa_feedback', ['state'], 'i2');
+    $ilDB->createSequence('xsa_feedback');
+}
+?>
+<#102>
+<?php
+// The plugin is called "Klassendatenmanager", in English "Class Data Manager" (user decision
+// 2026-12-26, replaces "KDM"): the personal calendars get the name in the language of their owner
+if ($ilDB->tableExists('xsa_cal_cat')) {
+    $set = $ilDB->query("SELECT value FROM settings WHERE module = 'common' AND keyword = 'language'");
+    $default = (string) ($ilDB->fetchAssoc($set)['value'] ?? 'en');
+    foreach (['=' => 'Klassendatenmanager', '<>' => 'Class Data Manager'] as $operator => $name) {
+        $ilDB->manipulate(
+            'UPDATE cal_categories SET title = ' . $ilDB->quote($name, 'text')
+            . ' WHERE title = ' . $ilDB->quote('KDM', 'text') . ' AND cat_id IN (SELECT c.cat_id FROM xsa_cal_cat c'
+            . " LEFT JOIN usr_pref p ON p.usr_id = c.usr_id AND p.keyword = 'language'"
+            . ' WHERE COALESCE(p.value, ' . $ilDB->quote($default, 'text') . ') ' . $operator . " 'de')"
+        );
+    }
+}
+// one name per language now, no short and long one (these settings were only in 1.7.139)
+$ilDB->manipulate("DELETE FROM settings WHERE module = 'xsa_config' AND keyword IN ('plugin_name_short', 'plugin_name_long', 'plugin_name_calendar')");
+?>
+<#103>
+<?php
+// Consultation day for several classes (user decision 2026-12-26): the other classes of a day and the consent of their class teachers
+if (!$ilDB->tableExists('xsa_tcd_class')) {
+    $ilDB->createTable('xsa_tcd_class', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'state' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'asked'],
+        'asked_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'asked_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'answered_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'answered_at' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_tcd_class', ['entry_id', 'obj_id']);
+    $ilDB->addIndex('xsa_tcd_class', ['obj_id'], 'i1');
+}
+?>
+<#104>
+<?php
+// Where a new object is made (user decision 2026-12-26): a new installation only with the tab of groups,
+// an updated one both with the tab and in the repository (nothing stored). The switch is the one of ILIAS.
+$set = $ilDB->query("SELECT last_update_version FROM il_plugin WHERE plugin_id = 'xsa'");
+if ((string) ($ilDB->fetchAssoc($set)['last_update_version'] ?? '') === '') {
+    $ilDB->replace(
+        'settings',
+        ['module' => ['text', 'common'], 'keyword' => ['text', 'obj_dis_creation_xsa']],
+        ['value' => ['clob', '1']]
+    );
+}
+?>
+<#105>
+<?php
+// Automatic deletion of the accounts of companies (user decision 2026-12-26): off after an update from a version
+// that did not have it yet, or the first cron run would delete all old accounts and send mails. A stored setting stays.
+$set = $ilDB->query("SELECT last_update_version FROM il_plugin WHERE plugin_id = 'xsa'");
+$before = (string) ($ilDB->fetchAssoc($set)['last_update_version'] ?? '');
+$set = $ilDB->query("SELECT value FROM settings WHERE module = 'xsa_config' AND keyword = 'account_retention_enabled'");
+if ($ilDB->numRows($set) === 0 && \SchoolAdministration\Accounts\AccountRetention::isOffAfterUpdateFrom($before)) {
+    $ilDB->insert('settings', [
+        'module' => ['text', 'xsa_config'],
+        'keyword' => ['text', 'account_retention_enabled'],
+        'value' => ['clob', '0'],
+    ]);
+}
+?>
+<#106>
+<?php
+// Consultation day for companies or for parents (user decision 2026-12-27): existing days stay for companies
+if (!$ilDB->tableColumnExists('xsa_tcd_day', 'audience')) {
+    $ilDB->addTableColumn('xsa_tcd_day', 'audience', ['type' => 'text', 'length' => 20, 'notnull' => true, 'default' => 'companies']);
+}
+?>
+<#107>
+<?php
+// Subjects of the class (user decision 2026-12-27), entered once for all modules
+if (!$ilDB->tableColumnExists('xsa_data', 'subjects_json')) {
+    $ilDB->addTableColumn('xsa_data', 'subjects_json', ['type' => 'clob', 'notnull' => false]);
+}
+?>
+<#108>
+<?php
+// Education programme: full-time or vocational school (user decision 2026-12-27); 0 = worked out from the students
+if ($ilDB->tableExists('xsa_abs_school_form') && !$ilDB->tableColumnExists('xsa_abs_school_form', 'kind')) {
+    $ilDB->addTableColumn('xsa_abs_school_form', 'kind', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 0]);
+}
+?>
+<#109>
+<?php
+// The plugin is called "Schulias" (user decision 2026-12-27): the personal calendars with the old
+// default name get the new one; a name set by the school (or by the owner of the calendar) stays
+if ($ilDB->tableExists('xsa_cal_cat')) {
+    $set = $ilDB->query("SELECT keyword, value FROM settings WHERE module = 'xsa_config' AND keyword IN ('plugin_name_de', 'plugin_name_en', 'plugin_name_calendar')");
+    $names = [];
+    while ($row = $ilDB->fetchAssoc($set)) {
+        $names[$row['keyword']] = trim((string) $row['value']);
+    }
+    $set = $ilDB->query("SELECT value FROM settings WHERE module = 'common' AND keyword = 'language'");
+    $default = (string) ($ilDB->fetchAssoc($set)['value'] ?? 'en');
+    $calendars = json_decode($names['plugin_name_calendar'] ?? '', true);
+    foreach (['de' => ['=', 'Klassendatenmanager'], 'en' => ['<>', 'Class Data Manager']] as $lang => [$operator, $old]) {
+        if (($names['plugin_name_' . $lang] ?? '') !== '') {
+            continue;
+        }
+        $ilDB->manipulate(
+            'UPDATE cal_categories SET title = ' . $ilDB->quote('Schulias', 'text')
+            . ' WHERE title = ' . $ilDB->quote($old, 'text') . ' AND cat_id IN (SELECT c.cat_id FROM xsa_cal_cat c'
+            . " LEFT JOIN usr_pref p ON p.usr_id = c.usr_id AND p.keyword = 'language'"
+            . ' WHERE COALESCE(p.value, ' . $ilDB->quote($default, 'text') . ') ' . $operator . " 'de')"
+        );
+        if (is_array($calendars)) {
+            $calendars[$lang] = 'Schulias';
+        }
+    }
+    if (is_array($calendars)) {
+        $ilDB->manipulate(
+            'UPDATE settings SET value = ' . $ilDB->quote((string) json_encode($calendars), 'text')
+            . " WHERE module = 'xsa_config' AND keyword = 'plugin_name_calendar'"
+        );
+    }
+}
+?>
+<#110>
+<?php
+// Salutation of a trainer chosen by hand (user decision 2026-12-27): company + trainer as a hash, never the names
+if (!$ilDB->tableExists('xsa_trainer_gender')) {
+    $ilDB->createTable('xsa_trainer_gender', [
+        'name_hash' => ['type' => 'text', 'length' => 40, 'notnull' => true],
+        'gender' => ['type' => 'text', 'length' => 8, 'notnull' => true, 'default' => ''],
+        'usr_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_trainer_gender', ['name_hash']);
+}
+?>
+<#111>
+<?php
+// Finished letters a teacher files for documentation (user decision 2026-12-27): per student of the class list
+if (!$ilDB->tableExists('xsa_letter_file')) {
+    $ilDB->createTable('xsa_letter_file', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'obj_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'rid' => ['type' => 'text', 'length' => 64, 'notnull' => true, 'default' => ''],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => true, 'default' => ''],
+        'letter_date' => ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => ''],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_letter_file', ['id']);
+    $ilDB->addIndex('xsa_letter_file', ['obj_id', 'student_id'], 'i1');
+    $ilDB->createSequence('xsa_letter_file');
+}
+?>
+<#112>
+<?php
+// Module Klassenbuch (user messages 2026-12-27): settings, periods, subject and content per block, mark and remark per student
+if (!$ilDB->tableExists('xsa_cb')) {
+    $ilDB->createTable('xsa_cb', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'mode' => ['type' => 'text', 'length' => 8, 'notnull' => true, 'default' => 'select'],
+        'weekdays' => ['type' => 'text', 'length' => 16, 'notnull' => true, 'default' => '1,2,3,4,5'],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb', ['entry_id']);
+}
+if (!$ilDB->tableExists('xsa_cb_period')) {
+    $ilDB->createTable('xsa_cb_period', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'date_from' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'date_to' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_period', ['entry_id', 'date_from', 'date_to']);
+}
+if (!$ilDB->tableExists('xsa_cb_lesson')) {
+    $ilDB->createTable('xsa_cb_lesson', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'subject' => ['type' => 'text', 'length' => 100, 'notnull' => false],
+        'content' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_lesson', ['entry_id', 'day', 'block']);
+}
+if (!$ilDB->tableExists('xsa_cb_mark')) {
+    $ilDB->createTable('xsa_cb_mark', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'mark' => ['type' => 'text', 'length' => 4, 'notnull' => false],
+        'minutes' => ['type' => 'integer', 'length' => 2, 'notnull' => true, 'default' => 0],
+        'note' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_mark', ['entry_id', 'day', 'block', 'student_id']);
+}
+?>
+<#113>
+<?php
+// Klassenbuch (user decision 2026-12-27): entries are saved at once, an hour counts once it is closed; so far only complete hours were stored
+if (!$ilDB->tableExists('xsa_cb_done')) {
+    $ilDB->createTable('xsa_cb_done', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'closed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'closed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_done', ['entry_id', 'day', 'block']);
+    $ilDB->manipulate("INSERT INTO xsa_cb_done (entry_id, day, block, closed, closed_by)"
+        . " SELECT entry_id, day, block, MAX(changed), MAX(changed_by) FROM xsa_cb_mark WHERE mark IS NOT NULL AND mark <> '' GROUP BY entry_id, day, block");
+}
+?>
+<#114>
+<?php
+// Klassenbuch (user message 2026-12-27): who made the entries of an hour (also of an open one: closed = 0), and what was changed later
+if (!$ilDB->tableColumnExists('xsa_cb_done', 'entered')) {
+    $ilDB->addTableColumn('xsa_cb_done', 'entered', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+    $ilDB->addTableColumn('xsa_cb_done', 'entered_by', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+    $ilDB->manipulate('UPDATE xsa_cb_done SET entered = closed, entered_by = closed_by');
+    $ilDB->manipulate('INSERT INTO xsa_cb_done (entry_id, day, block, closed, closed_by, entered, entered_by)'
+        . ' SELECT m.entry_id, m.day, m.block, 0, 0, MIN(m.changed), MIN(m.changed_by) FROM xsa_cb_mark m'
+        . ' LEFT JOIN xsa_cb_done d ON d.entry_id = m.entry_id AND d.day = m.day AND d.block = m.block WHERE d.entry_id IS NULL GROUP BY m.entry_id, m.day, m.block');
+}
+if (!$ilDB->tableExists('xsa_cb_log')) {
+    $ilDB->createTable('xsa_cb_log', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'student_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'field' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'old_value' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+        'new_value' => ['type' => 'text', 'length' => 1000, 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_log', ['id']);
+    $ilDB->createSequence('xsa_cb_log');
+    $ilDB->addIndex('xsa_cb_log', ['entry_id', 'day'], 'i1');
+}
+?>
+<#115>
+<?php
+// Klassenbuch (user message 2026-12-27): a late arrival can be excused too, it stays "V" with its minutes
+if (!$ilDB->tableColumnExists('xsa_cb_mark', 'excuse')) {
+    $ilDB->addTableColumn('xsa_cb_mark', 'excuse', ['type' => 'text', 'length' => 1, 'notnull' => false]);
+}
+?>
+<#116>
+<?php
+// Klassenbuch (user messages 2026-12-27): when somebody got the last backup, by mail and by download
+if (!$ilDB->tableExists('xsa_cb_backup')) {
+    $ilDB->createTable('xsa_cb_backup', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'user_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'sent' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'saved' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_backup', ['entry_id', 'user_id']);
+}
+?>
+<#117>
+<?php
+// Klassenbuch (user messages 2026-12-27): a task with its date, and material (references to ILIAS objects) per hour
+if (!$ilDB->tableColumnExists('xsa_cb_lesson', 'task')) {
+    $ilDB->addTableColumn('xsa_cb_lesson', 'task', ['type' => 'text', 'length' => 1000, 'notnull' => false]);
+    $ilDB->addTableColumn('xsa_cb_lesson', 'due', ['type' => 'text', 'length' => 10, 'notnull' => false]);
+}
+if (!$ilDB->tableColumnExists('xsa_cb', 'folder_ref')) {
+    $ilDB->addTableColumn('xsa_cb', 'folder_ref', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+if (!$ilDB->tableExists('xsa_cb_material')) {
+    $ilDB->createTable('xsa_cb_material', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'changed' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'changed_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_material', ['id']);
+    $ilDB->createSequence('xsa_cb_material');
+    $ilDB->addIndex('xsa_cb_material', ['entry_id', 'day'], 'i1');
+}
+?>
+<#118>
+<?php
+// Klassenbuch (user messages 2026-12-27): closing an hour writes a news item and a task (exercise) into the ILIAS group
+if (!$ilDB->tableColumnExists('xsa_cb', 'share')) {
+    $ilDB->addTableColumn('xsa_cb', 'share', ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1]);
+    $ilDB->addTableColumn('xsa_cb', 'exc_ref', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+if (!$ilDB->tableExists('xsa_cb_shared')) {
+    $ilDB->createTable('xsa_cb_shared', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'day' => ['type' => 'text', 'length' => 10, 'notnull' => true],
+        'block' => ['type' => 'text', 'length' => 8, 'notnull' => true],
+        'news_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'ass_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'hash' => ['type' => 'text', 'length' => 32, 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_shared', ['entry_id', 'day', 'block']);
+    $ilDB->addIndex('xsa_cb_shared', ['ass_id'], 'i1');
+}
+?>
+
+<#119>
+<?php
+// Klassenbuch (user messages 2026-12-27): the task of an hour can be an assignment of an existing ILIAS exercise
+if (!$ilDB->tableColumnExists('xsa_cb_lesson', 'ass_id')) {
+    $ilDB->addTableColumn('xsa_cb_lesson', 'ass_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+    $ilDB->addTableColumn('xsa_cb_lesson', 'exc_ref', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>
+
+<#120>
+<?php
+// Klassenbuch (user messages 2026-12-27): the timetable of the class, only for proposals
+if (!$ilDB->tableExists('xsa_cb_plan')) {
+    $ilDB->createTable('xsa_cb_plan', [
+        'entry_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'plan' => ['type' => 'clob', 'notnull' => false],
+    ]);
+    $ilDB->addPrimaryKey('xsa_cb_plan', ['entry_id']);
+}
+?>
+
+<#121>
+<?php
+// Klassenbuch (user message 2026-12-28): material can be one page of a learning module or wiki
+if (!$ilDB->tableColumnExists('xsa_cb_material', 'sub_id')) {
+    $ilDB->addTableColumn('xsa_cb_material', 'sub_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
+}
+?>

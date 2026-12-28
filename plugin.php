@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 $id = 'xsa';
-$version = '1.0.0';
+$version = '1.7.215';
 $ilias_min_version = '10.0';
 $ilias_max_version = '10.999';
 $responsible = 'Wolfgang Hübsch';

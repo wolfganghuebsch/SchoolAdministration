@@ -23,7 +23,11 @@ final class LetterTemplatesTab extends ConfigTab
     public function __construct(
         \ilSchoolAdministrationConfigGUI $gui,
         \ilSchoolAdministrationPlugin $plugin,
-        private readonly string $module
+        private readonly string $module,
+        /** false: every template belongs to one use (e.g. Absentismus steps), no default */
+        private readonly bool $withDefault = true,
+        /** @var (\Closure(): array<int, string>)|null template id => where it is used (column "Used in") */
+        private readonly ?\Closure $usage = null
     ) {
         parent::__construct($gui, $plugin);
     }
@@ -52,15 +56,21 @@ final class LetterTemplatesTab extends ConfigTab
             'download' => $this->download(),
             'confirmDelete' => $this->confirmDelete(),
             'delete' => $this->delete(),
-            'makeDefault' => $this->makeDefault(),
+            'makeDefault' => $this->withDefault ? $this->makeDefault() : $this->show(),
+            'pick' => $this->pickForm()->getHTML(),
+            'savePick' => $this->savePick(),
+            'refresh' => $this->refresh(),
             default => $this->show(),
         };
     }
 
     private function show(): string
     {
-        $html = Intro::html($this->plugin, 'cfg_templates_info')
-            . $this->render($this->ui->button()->primary($this->txt('cfg_templates_upload'), $this->link('add')));
+        $html = Intro::html($this->plugin, $this->moduleKey('cfg_templates_info'))
+            . $this->render([
+                $this->ui->button()->primary($this->txt('cfg_templates_upload'), $this->link('add')),
+                $this->ui->button()->standard($this->txt('cfg_templates_pick'), $this->link('pick')),
+            ]);
 
         $templates = $this->repo()->getAll();
         if ($templates === []) {
@@ -68,8 +78,18 @@ final class LetterTemplatesTab extends ConfigTab
         }
         $column = $this->ui->table()->column();
         $default = $this->repo()->defaultId();
+        $source = new \SchoolAdministration\Config\IliasTemplateSource($this->dic);
+        $usage = $this->usage !== null ? ($this->usage)() : null;
         $records = [];
         foreach ($templates as $t) {
+            $fromIlias = $t['src_ref_id'] > 0;
+            $sourceText = $this->txt('cfg_templates_source_upload');
+            if ($fromIlias) {
+                $sourceText = sprintf($this->txt('cfg_templates_source_ilias'), \ilObject::_lookupTitle(\ilObject::_lookupObjId($t['src_ref_id'])));
+                $version = $source->currentVersion($t['src_ref_id']);
+                $sourceText .= ' – ' . $this->txt($version === null ? 'cfg_templates_source_gone'
+                    : ($version > $t['src_version'] ? 'cfg_templates_source_newer' : 'cfg_templates_source_current'));
+            }
             $created = (new \DateTimeImmutable())->setTimestamp(max(0, $t['created']));
             $records[] = [
                 'id' => (string) $t['id'],
@@ -80,16 +100,35 @@ final class LetterTemplatesTab extends ConfigTab
                     'default' => ListTable::text($t['id'] === $default ? '✓' : ''),
                 ],
                 'sort' => ['title' => $t['title'], 'file' => $t['file_name'], 'default' => $t['id'] === $default ? '0' : '1'],
-                'disabled' => $t['id'] === $default ? ['makeDefault'] : [],
+                'disabled' => array_merge($t['id'] === $default ? ['makeDefault'] : [], $fromIlias ? [] : ['refresh']),
             ];
+            $records[array_key_last($records)]['data']['source'] = ListTable::text($sourceText);
+            if ($usage !== null) {
+                $records[array_key_last($records)]['data']['usage'] = ListTable::text($usage[$t['id']] ?? $this->txt('cfg_templates_unused'));
+            }
+            if (!$this->withDefault) {
+                unset($records[array_key_last($records)]['data']['default']);
+                $records[array_key_last($records)]['disabled'] = $fromIlias ? [] : ['refresh'];
+            }
         }
-        $table = (new ListTable('xsa_templates', $this->txt('cfg_tab_templates'), [
+        $columns = [
             'title' => $column->text($this->lng('title')),
             'file' => $column->text($this->txt('cfg_templates_file_name')),
             'created' => $column->date($this->txt('cfg_templates_created'), $this->dic->user()->getDateTimeFormat()),
-            'default' => $column->text($this->txt('cfg_templates_default')),
-        ], $records))
-            ->withRowAction('makeDefault', $this->txt('cfg_templates_make_default'), $this->link('makeDefault'), self::NS)
+            'source' => $column->text($this->txt('cfg_templates_source')),
+        ];
+        if ($usage !== null) {
+            $columns['usage'] = $column->text($this->txt('cfg_templates_usage'));
+        }
+        if ($this->withDefault) {
+            $columns['default'] = $column->text($this->txt('cfg_templates_default'));
+        }
+        $table = new ListTable('xsa_templates', $this->txt('cfg_tab_templates'), $columns, $records);
+        if ($this->withDefault) {
+            $table = $table->withRowAction('makeDefault', $this->txt('cfg_templates_make_default'), $this->link('makeDefault'), self::NS);
+        }
+        $table = $table
+            ->withRowAction('refresh', $this->txt('cfg_templates_refresh'), $this->link('refresh'), self::NS)
             ->withRowAction('download', $this->lng('download'), $this->link('download'), self::NS)
             ->withRowAction('delete', $this->lng('delete'), $this->link('confirmDelete'), self::NS);
         return $html . $table->render();
@@ -100,10 +139,10 @@ final class LetterTemplatesTab extends ConfigTab
         $field = $this->ui->input()->field();
         return $this->form([
             'template' => $field->section([
-                'title' => $field->text($this->lng('title'), $this->txt('cfg_templates_title_info'))
+                'title' => $field->text($this->lng('title'), $this->txt($this->moduleKey('cfg_templates_title_info')))
                     ->withRequired(true)
                     ->withMaxLength(255),
-                'file' => $field->file(new \ilSchoolAdministrationUploadHandlerGUI(), $this->txt('cfg_templates_file'), $this->txt('cfg_templates_file_info'))
+                'file' => $field->file(new \ilSchoolAdministrationUploadHandlerGUI(), $this->txt('cfg_templates_file'), $this->txt($this->moduleKey('cfg_templates_file_info')))
                     ->withAcceptedMimeTypes(LetterTemplateRepository::MIME_TYPES)
                     ->withMaxFiles(1)
                     ->withRequired(true),
@@ -133,7 +172,7 @@ final class LetterTemplatesTab extends ConfigTab
             return $this->render($this->buildForm());
         }
         $repo = $this->repo();
-        $hadDefault = $repo->defaultId() > 0;
+        $hadDefault = !$this->withDefault || $repo->defaultId() > 0;
         $id = $repo->add(trim((string) $data['template']['title']), $rid, $fileName, $this->dic->user()->getId());
         if (!$hadDefault) {
             // the first template becomes the default
@@ -143,9 +182,90 @@ final class LetterTemplatesTab extends ConfigTab
         $this->redirect('show');
     }
 
+    // ---------------------------------------------------------------------
+    // Template from an ILIAS file object
+    // ---------------------------------------------------------------------
+
+    private function pickForm(): \ilPropertyFormGUI
+    {
+        $form = IliasFilePicker::form($this->plugin, $this->formAction('savePick'), $this->txt('cfg_templates_pick'), $this->txt('cfg_templates_pick_info'));
+        $title = new \ilTextInputGUI($this->lng('title'), 'title');
+        $title->setInfo($this->txt($this->moduleKey('cfg_templates_title_info')));
+        $title->setRequired(true);
+        $title->setMaxLength(255);
+        $form->addItem($title);
+        $form->addCommandButton($this->cmd('savePick'), $this->txt('cfg_templates_pick_save'));
+        $form->addCommandButton($this->cmd('show'), $this->lng('cancel'));
+        return $form;
+    }
+
+    private function savePick(): string
+    {
+        $form = $this->pickForm();
+        if (!$form->checkInput()) {
+            $form->setValuesByPost();
+            return $form->getHTML();
+        }
+        try {
+            $copy = (new \SchoolAdministration\Config\IliasTemplateSource($this->dic))->copy(IliasFilePicker::selectedRefId($form));
+        } catch (\Throwable $e) {
+            $this->failure($this->txt('cfg_templates_pick_failed'));
+            $form->setValuesByPost();
+            return $form->getHTML();
+        }
+        $repo = $this->repo();
+        $hadDefault = !$this->withDefault || $repo->defaultId() > 0;
+        $id = $repo->add(trim((string) $form->getInput('title')), $copy['rid'], $copy['file_name'], $this->dic->user()->getId(), IliasFilePicker::selectedRefId($form), $copy['version']);
+        if (!$hadDefault) {
+            $repo->setDefault($id);
+        }
+        $this->success($hadDefault ? 'cfg_templates_saved' : 'cfg_templates_saved_default');
+        $this->redirect('show');
+    }
+
+    /** Copies the current version of the ILIAS file; the old copy is removed. */
+    private function refresh(): string
+    {
+        $template = $this->requireTemplate();
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage(
+            ...self::refreshTemplate($this->dic, $this->plugin, $this->repo(), $template)
+        );
+        $this->redirect('show');
+    }
+
+    /**
+     * Shared with other tabs (e.g. a procedure step): returns the arguments
+     * of the on-screen message.
+     *
+     * @return array{0: string, 1: string, 2: bool}
+     */
+    public static function refreshTemplate(\ILIAS\DI\Container $dic, \ilPlugin $plugin, LetterTemplateRepository $repo, array $template): array
+    {
+        if ($template['src_ref_id'] <= 0) {
+            return ['info', $plugin->txt('cfg_templates_refresh_upload'), true];
+        }
+        try {
+            $copy = (new \SchoolAdministration\Config\IliasTemplateSource($dic))->copy($template['src_ref_id']);
+        } catch (\Throwable $e) {
+            return ['failure', $plugin->txt('cfg_templates_pick_failed'), true];
+        }
+        $repo->replaceFile($template['id'], $copy['rid'], $copy['file_name'], $copy['version']);
+        (new ResourceFiles($dic->resourceStorage()))->remove($template['rid']);
+        return ['success', sprintf($plugin->txt('cfg_templates_refreshed'), $template['title']), true];
+    }
+
     private function download(): string
     {
         $template = $this->requireTemplate();
+        if (strtolower(pathinfo((string) $template['file_name'], PATHINFO_EXTENSION)) === 'docx') {
+            // a copy without old mail merge values (real names) and author data
+            \ilUtil::deliverData(
+                \SchoolAdministration\Letters\TemplateCleaner::clean($this->files()->getContent($template['rid'])),
+                (string) $template['file_name'],
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+            );
+            exit;
+        }
         $this->files()->deliver($template['rid']);
         $this->redirect('show');
     }
@@ -158,8 +278,8 @@ final class LetterTemplatesTab extends ConfigTab
             ->standard($this->formAction('delete'), [])
             ->withSubmitLabel($this->lng('delete'));
         $this->ctrl->setParameter($this->gui, self::PARAM_ID, null);
-        $text = sprintf($this->txt('cfg_templates_confirm_delete'), $template['title']);
-        if ($template['id'] === $this->repo()->defaultId()) {
+        $text = sprintf($this->txt($this->moduleKey('cfg_templates_confirm_delete')), $template['title']);
+        if ($this->withDefault && $template['id'] === $this->repo()->defaultId()) {
             $next = $this->nextDefault($template['id']);
             $text = $next !== null
                 ? sprintf($this->txt('cfg_templates_delete_default'), $template['title'], $next['title'])
@@ -174,7 +294,7 @@ final class LetterTemplatesTab extends ConfigTab
     {
         $template = $this->requireTemplate();
         $repo = $this->repo();
-        $wasDefault = $template['id'] === $repo->defaultId();
+        $wasDefault = $this->withDefault && $template['id'] === $repo->defaultId();
         $next = $wasDefault ? $this->nextDefault($template['id']) : null;
         // Objects keep their own copies, so the file can be removed.
         $this->files()->remove($template['rid']);
@@ -238,5 +358,14 @@ final class LetterTemplatesTab extends ConfigTab
     private function files(): ResourceFiles
     {
         return new ResourceFiles($this->dic->resourceStorage());
+    }
+
+    /** "<key>_<module>" if the language file has a module-specific text, else "<key>". */
+    private function moduleKey(string $key): string
+    {
+        $specific = $key . '_' . $this->module;
+        $text = $this->txt($specific);
+        // ILIAS returns "-<module>_<key>-" for a missing variable
+        return str_starts_with($text, '-') && str_ends_with($text, $specific . '-') ? $key : $specific;
     }
 }

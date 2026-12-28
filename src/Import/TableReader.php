@@ -129,7 +129,7 @@ final class TableReader
 
     /**
      * Text of a cell as shown in the spreadsheet. Whole numbers never get
-     * decimals ("5754241773", not "5754241773.000"), unless the format
+     * decimals ("3023125001", not "3023125001.000"), unless the format
      * adds leading zeros (postal codes "01234"); dates and other numbers
      * keep their display format.
      */
@@ -146,6 +146,11 @@ final class TableReader
         $raw = $cell->isFormula() ? $cell->getOldCalculatedValue() : $cell->getValue();
         if ((is_int($raw) || is_float($raw)) && !Date::isDateTime($cell)) {
             return self::numberText($raw, $value);
+        }
+        // "15/08/2008" (day first) could later be mistaken for the "8/15/2008" of Excel's usual date format
+        if (preg_match('#^\d{1,2}/\d{1,2}/\d{2,4}$#', $value) === 1 && (is_int($raw) || is_float($raw))
+            && preg_match('#^(\[[^\]]*\])*d#i', $cell->getStyle()->getNumberFormat()->getFormatCode() ?? '') === 1) {
+            return Date::excelToDateTimeObject($raw)->format('d.m.Y');
         }
         return $value;
     }

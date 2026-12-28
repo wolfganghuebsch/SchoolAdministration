@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace SchoolAdministration\Letters;
 
 use SchoolAdministration\Import\StandardField as F;
+use SchoolAdministration\Modules\Absent\Data\Student;
+use SchoolAdministration\School\TrainerName;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\Trainee;
 
@@ -34,7 +36,7 @@ final class Placeholders
     public const TIME = 'SprechtagZeit';
     /** Rooms of the teams of this letter. */
     public const ROOMS = 'SprechtagRaeume';
-    /** One line per team of this letter: "Team 1 · Raum B1.11 · Muster, Beispiel". */
+    /** One line per team of this letter: "Team 1 · Raum 102 · Muster, Beispiel". */
     public const TEAMS = 'Teams';
     /** Last names of the teachers of the teams of this letter. */
     public const TEACHERS = 'Lehrkraefte';
@@ -71,13 +73,13 @@ final class Placeholders
         self::DATE => ['en' => 'Date', 'example' => '13. Dezember 2026'],
         self::EVENT_DATE => ['en' => 'ConsultationDate', 'old' => ['Sprechtag-Datum'], 'example' => '28.12.2026'],
         self::TIME => ['en' => 'ConsultationTime', 'old' => ['Zeitfenster'], 'example' => '14:00 – 17:30'],
-        self::ROOMS => ['en' => 'ConsultationRooms', 'old' => ['Räume'], 'example' => 'B1.11, B1.12'],
-        self::TEAMS => ['en' => 'Teams', 'multiline' => true, 'example' => "Team 1 · Raum B1.11 · Max Muster, Eva Beispiel\u{2028}Team 2 · Raum B1.12 · Paul Probe"],
+        self::ROOMS => ['en' => 'ConsultationRooms', 'old' => ['Räume'], 'example' => '102, 103'],
+        self::TEAMS => ['en' => 'Teams', 'multiline' => true, 'example' => "Team 1 · Raum 102 · Max Muster, Eva Beispiel\u{2028}Team 2 · Raum 103 · Paul Probe"],
         self::TEACHERS => ['en' => 'Teachers', 'old' => ['Lehrkräfte'], 'example' => 'Max Muster, Eva Beispiel, Paul Probe'],
         self::REPLY_TO => ['en' => 'ReplyTo', 'example' => 'sprechtag@schule.example.org'],
         self::SCHOOL => ['en' => 'School', 'example' => 'Berufskolleg Musterstadt'],
         self::SALUTATION => ['en' => 'Salutation', 'old' => ['Anrede-Brief'], 'example' => 'Sehr geehrte Frau Dr. Muster'],
-        self::TRAINEES => ['en' => 'Trainees', 'example' => 'Max Beispiel (WKEA25), Lena Probe (WKEA26)'],
+        self::TRAINEES => ['en' => 'Trainees', 'example' => 'Max Beispiel (BFS1), Lena Probe (BFS2)'],
         self::COUNT => ['en' => 'TraineeCount', 'old' => ['Anzahl-Azubis'], 'example' => '2'],
         self::TODAY => ['en' => 'Today', 'hidden' => true, 'example' => '13.12.2026'],
     ];
@@ -179,7 +181,7 @@ final class Placeholders
     }
 
     /**
-     * "Team 1 · Raum B1.11 · Max Muster, Eva Beispiel" (empty parts left out).
+     * "Team 1 · Raum 102 · Max Muster, Eva Beispiel" (empty parts left out).
      *
      * @param list<string> $teachers
      */
@@ -197,9 +199,12 @@ final class Placeholders
      * @param array<string, string> $system  values of EVENT_DATE, TIME, ROOMS, TODAY
      * @param array<string, string> $columns placeholder name => column name (field mapping)
      */
-    public static function letter(Recipient $recipient, array $system, array $columns, string $neutral = self::NEUTRAL): Letter
+    public static function letter(Recipient $recipient, array $system, array $columns, string $neutral = self::NEUTRAL, ?\Closure $trainerChoice = null): Letter
     {
         $trainees = $recipient->getTrainees();
+        $company = $recipient->get(F::COMPANY->value);
+        // salutation of the trainer chosen by hand (School\TrainerSalutations): fn(company, trainer): male/female/''
+        $chosen = static fn(string $contact): string => $trainerChoice !== null ? (string) $trainerChoice($company, $contact) : '';
         $values = [];
         foreach ($columns as $placeholder => $column) {
             $values[(string) $placeholder] = XmlTemplate::key((string) $placeholder) === XmlTemplate::key(self::TRAINEES)
@@ -209,6 +214,11 @@ final class Placeholders
                     'strlen'
                 ))))
                 : $recipient->get($column);
+            if (\SchoolAdministration\Modules\TrainerConsultationDay\Data\PlaceholderMapping::isContact((string) $placeholder)) {
+                // the trainer below the company (DIN 5008): "Herr Probe" in the list -> "Herrn Probe", never "z. Hd."
+                $contact = $values[(string) $placeholder];
+                $values[(string) $placeholder] = TrainerName::parse($contact, '', $chosen($contact))->addressLine(self::ADDRESS_MALE, self::ADDRESS_FEMALE);
+            }
         }
         $names = array_map(
             static fn(Trainee $t) => trim($t->get(F::TRAINEE_FIRST_NAME->value) . ' ' . $t->get(F::TRAINEE_LAST_NAME->value))
@@ -216,12 +226,7 @@ final class Placeholders
             $trainees
         );
         $automatic = [
-            self::SALUTATION => self::salutation(
-                $recipient->get(F::TRAINER_SALUTATION->value),
-                $recipient->get(F::TRAINER_TITLE->value),
-                $recipient->get(F::TRAINER_LAST_NAME->value),
-                $neutral
-            ),
+            self::SALUTATION => self::trainerSalutation($recipient, $neutral, $chosen),
             self::COUNT => (string) count($trainees),
             self::TRAINEES => implode(', ', array_filter(array_map('trim', $names), 'strlen')),
         ];
@@ -235,6 +240,37 @@ final class Placeholders
 
         return new Letter($values + $system + $automatic, $items, $recipient->getDisplayName());
     }
+
+    /**
+     * «AnredeBrief»: a salutation column wins as before; else the trainer
+     * field is read ("Herr Meyer", "Meyer, Max" with a choice by hand), and
+     * without a known salutation the neutral one (nothing is guessed).
+     *
+     * @param \Closure(string): string $chosen
+     */
+    private static function trainerSalutation(Recipient $recipient, string $neutral, \Closure $chosen): string
+    {
+        $salutation = $recipient->get(F::TRAINER_SALUTATION->value);
+        $title = $recipient->get(F::TRAINER_TITLE->value);
+        $last = $recipient->get(F::TRAINER_LAST_NAME->value);
+        if (Student::genderOf($salutation) !== Student::UNKNOWN) {
+            return self::salutation($salutation, $title, $last, $neutral);
+        }
+        $trainer = TrainerName::parse($last, '', $chosen($last));
+        if (!$trainer->clear || $trainer->gender === Student::UNKNOWN || $trainer->last === '') {
+            return $neutral;
+        }
+        return self::salutation(
+            $trainer->gender === Student::MALE ? 'Herr' : 'Frau',
+            $trainer->title !== '' ? $trainer->title : $title,
+            $trainer->last,
+            $neutral
+        );
+    }
+
+    /** Address words in front of the trainer's name (DIN 5008). */
+    public const ADDRESS_MALE = 'Herrn';
+    public const ADDRESS_FEMALE = 'Frau';
 
     /** Neutral salutation if nothing else is set. */
     public const NEUTRAL = 'Sehr geehrte Damen und Herren';

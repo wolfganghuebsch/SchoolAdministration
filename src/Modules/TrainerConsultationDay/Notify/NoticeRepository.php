@@ -50,6 +50,12 @@ final class NoticeRepository
         ], ['sent' => ['integer', time()]]);
     }
 
+    /** The day has another date: everybody is reminded again. */
+    public function forgetReminded(int $entryId): void
+    {
+        $this->db->manipulateF('DELETE FROM xsa_tcd_reminder WHERE entry_id = %s', ['integer'], [$entryId]);
+    }
+
     public function deleteEntry(int $entryId): void
     {
         $this->db->manipulateF('DELETE FROM xsa_tcd_notice WHERE entry_id = %s', ['integer'], [$entryId]);

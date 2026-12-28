@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Settings;
 
 /**
- * "Briefe sind versendet": once locked, the data, the field mapping, the
- * check decisions, the accounts and the letters of the consultation day
- * can no longer be changed (also no new start passwords by printing).
- * Final: for changes a new object is created (copy). Bookings, teams,
- * the reminder mail and its text stay possible. Own table, so saving the
- * day settings never touches it; a copy is never locked.
+ * "Als verschickt markieren": once locked, nothing of the consultation day
+ * can be changed (date, times, teams, data, access, letters, mails; also no
+ * new start passwords by printing). Only the rooms and the description stay
+ * open; booking and the reminder mail with its text go on. "Versand
+ * annullieren" (annul) makes everything changeable again (user decision
+ * 2026-12-26). Own table, so saving the day settings never touches it; a
+ * copy is never locked.
  */
 final class DayLock
 {
@@ -19,26 +20,27 @@ final class DayLock
     /** Commands that change locked things => page shown instead. */
     public const BLOCKED = [
         // data
-        'addSource' => 'sources', 'uploadSource' => 'sources', 'pickFiles' => 'sources', 'addFiles' => 'sources',
-        'rereadSource' => 'sources', 'rereadAll' => 'sources', 'confirmDeleteSource' => 'sources', 'deleteSource' => 'sources',
-        'checkSource' => 'sources', 'checkAll' => 'sources',
-        // field mapping
-        'saveMapping' => 'mapping', 'previewMapping' => 'mapping', 'confirmMapping' => 'mapping', 'loadPattern' => 'mapping',
-        // check decisions
-        'reviewSave' => 'findings', 'recordSave' => 'findings', 'recordSaveNext' => 'findings', 'saveList' => 'findings',
-        'confirmApplyAll' => 'findings', 'applyAll' => 'findings', 'unignoreColumn' => 'findings', 'unignoreRow' => 'findings',
-        'autoFixes' => 'findings', 'undoFinding' => 'findings', 'confirmSaveVersion' => 'findings', 'saveVersion' => 'findings',
+        'saveLetterGroup' => 'sources',
+        // merge fields
+        'saveMapping' => 'mapping', 'previewMapping' => 'mapping', 'confirmMapping' => 'mapping',
         // access
-        'saveBookingSetup' => 'bookingSetup', 'applyBookingSetup' => 'bookingSetup', 'deleteAccounts' => 'bookingSetup',
-        'refreshAccounts' => 'bookingSetup', 'takeFoundAccounts' => 'bookingSetup', 'saveBookingAdvanced' => 'bookingSetup', 'confirmDeletePool' => 'bookingSetup',
-        'deletePool' => 'bookingSetup',
+        'saveBookingSetup' => 'bookingSetup', 'previewBookingSetup' => 'bookingSetup', 'applyBookingSetup' => 'bookingSetup', 'deleteAccounts' => 'bookingSetup',
+        'refreshAccounts' => 'bookingSetup', 'takeFoundAccounts' => 'bookingSetup', 'saveBookingAdvanced' => 'bookingAdvanced',
+        'confirmDeletePool' => 'bookingAdvanced', 'deletePool' => 'bookingAdvanced',
         // letters
         'selectTemplate' => 'template', 'addTemplate' => 'template', 'uploadTemplate' => 'template', 'pickTemplateFile' => 'template',
         'addTemplateFile' => 'template', 'rereadTemplate' => 'template', 'confirmDeleteTemplate' => 'template', 'deleteTemplate' => 'template',
-        'printLetters' => 'letters', 'printLettersDoc' => 'letters', 'reprintLetters' => 'letters',
+        'printLetters' => 'letters', 'createMissingAccess' => 'letters', 'printLettersDoc' => 'letters', 'reprintLetters' => 'letters',
         'confirmLockDay' => 'letters', 'lockDay' => 'letters',
-        // date and times are in the letters
-        'saveDay' => 'settings',
+        // invitation by e-mail (sending sets new start passwords)
+        'saveInviteText' => 'inviteText', 'previewInviteText' => 'inviteText', 'inviteConfirm' => 'invite', 'inviteSend' => 'invite',
+        // date, times and teams (only the rooms stay open: saveRooms)
+        'saveDay' => 'settings', 'saveTeam' => 'settings', 'saveTeams' => 'settings', 'saveTeamsNext' => 'settings', 'saveTeamsClasses' => 'settings', 'addTeam' => 'settings',
+        'confirmDeleteTeam' => 'settings', 'deleteTeam' => 'settings',
+        // other classes of the day
+        'dayClasses' => 'settings', 'askClasses' => 'settings', 'askClassAgain' => 'settings', 'confirmDropClass' => 'settings', 'dropClass' => 'settings',
+        // finer settings
+        'saveMail' => 'mail', 'saveClasses' => 'classes', 'editClass' => 'classes', 'saveClass' => 'classes',
     ];
 
     /** Row actions of the account list that stay possible. */
@@ -80,7 +82,17 @@ final class DayLock
         }
     }
 
-    /** Only when the entry itself is deleted. */
+    /**
+     * "Versand annullieren": everything can be changed again and nothing
+     * counts as sent, also no single invitation by e-mail.
+     */
+    public function annul(int $entryId): void
+    {
+        $this->delete($entryId);
+        (new InvitationLog($this->db))->delete($entryId);
+    }
+
+    /** Only the lock; used by annul() and when the entry itself is deleted. */
     public function delete(int $entryId): void
     {
         if ($this->db->tableExists(self::TABLE)) {

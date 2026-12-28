@@ -20,11 +20,13 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetup;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupService;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\DateMove;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\PoolDelete;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\RegistrationCodes;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObjectRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\PoolColumns;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
@@ -105,15 +107,15 @@ final class BookingSetupGui
         };
     }
 
-    /** Anchors of the sections, the steps link to them. */
-    private const STEP_ANCHORS = [1 => 'xsa_bks_step1', 2 => 'xsa_bks_step2'];
     private const DANGER_ANCHOR = 'xsa_bks_danger';
 
     /**
-     * Step "3. Access": status, the kind of access, "Set up access" with
-     * the state, the list of accounts or codes. The fine settings (home
-     * category, start page after login, bookings per company, deleting)
-     * are under "Advanced › Access (fine settings)".
+     * Step "3. Access" (user decision 2026-12-27, "viel zu viel text"): not
+     * set up yet = one sentence, the kind of access and the button; set up =
+     * one line of state and the next step. Everything else is collapsed
+     * ("Show accounts", "Advanced"); a warning is only visible if there is
+     * something to do. The fine settings (home category, start page after
+     * login, bookings per company, deleting) are under "Settings › Access".
      */
     private function show(?\ilPropertyFormGUI $form = null): string
     {
@@ -121,16 +123,56 @@ final class BookingSetupGui
         // codes for letters that came in since (e.g. corrections in "Resolve issues")
         AutoAccess::runQuietly($this->gui->getEntry());
         $status = new StepStatus($this->gui, $this->plugin);
-        // not set up yet: the panel "Set up access" says so, with its button
+        if (!$this->isSetUp($setup)) {
+            $html = $this->locked() ? $status->box(3, 'bookingSetup') : '';
+            return $html . $this->renderProblems($setup)
+                . $this->render($this->ui->panel()->standard(
+                    $this->txt('bks_plan_title_create'),
+                    $this->ui->legacy('<p>' . $this->e($this->txt('bks_info')) . '</p>' . ($form ?? $this->form($setup, false))->getHTML())
+                ))
+                . $status->next(3);
+        }
+        $open = !$this->locked() && !$status->state(3)['done'];
         return $status->box(3, 'bookingSetup')
-            . Intro::html($this->plugin, 'bks_info')
-            . $this->anchor(1) . $this->render($this->ui->panel()->standard(
-                $this->txt('bks_settings'),
-                $this->ui->legacy(($form ?? $this->form($setup, false))->getHTML())
-            ))
-            . $this->anchor(2) . $this->renderState($setup)
-            . ($this->service->groupExists($setup) ? $this->renderPathAccess() . $this->renderAccess($setup) : '')
-            . $status->next(3);
+            . $this->renderProblems($setup)
+            . ($open ? '<p>' . $this->render($this->updateButton($setup, true)) . '</p>' : '')
+            . $this->renderPathAccess()
+            . $this->renderAccessWarnings($setup)
+            . ($open ? '' : '<p>' . $this->e($this->countLine($setup)) . '</p>')
+            . $status->next(3)
+            . $this->renderMore($setup, $form, !$open);
+    }
+
+    /** Group and booking list exist. */
+    private function isSetUp(BookingSetup $setup): bool
+    {
+        return $this->service->groupExists($setup) && $this->service->poolExists($setup);
+    }
+
+    private function updateButton(BookingSetup $setup, bool $primary): \ILIAS\UI\Component\Button\Button
+    {
+        $link = $this->ctrl->getLinkTarget($this->gui, 'previewBookingSetup');
+        $button = $primary
+            ? $this->ui->button()->primary($this->txt('bks_update_button'), $link)
+            : $this->ui->button()->standard($this->txt('bks_update_button'), $link);
+        return $this->locked() || $this->service->problems($setup) !== [] ? $button->withUnavailableAction() : $button;
+    }
+
+    /** Collapsed: the accounts (or codes) and what is rarely needed. */
+    private function renderMore(BookingSetup $setup, ?\ilPropertyFormGUI $form, bool $withUpdate): string
+    {
+        $access = $this->renderAccess($setup);
+        $accordion = new \ilAccordionGUI();
+        $accordion->setId('xsa_bks_more_' . $this->entryId);
+        $accordion->setBehaviour(\ilAccordionGUI::ALL_CLOSED);
+        $accordion->setAllowMultiOpened(true);
+        // sorting or paging the table loads the page again: it stays open
+        $accordion->setUseSessionStorage(true);
+        $accordion->addItem($this->e($this->txt($setup->usesAccounts() ? 'bks_show_accounts' : 'bks_show_codes')), $access, $this->found !== []);
+        $accordion->addItem($this->e($this->txt('bks_more')), $this->renderState($setup, $withUpdate)
+            . ($form ?? $this->form($setup, false))->getHTML()
+            . ($this->locked() ? '' : AccountRefresh::button($this->plugin, $this->ctrl->getFormAction($this->gui, 'refreshAccounts'), 'refreshAccounts')), $form !== null);
+        return $accordion->getHTML();
     }
 
     /**
@@ -187,32 +229,31 @@ final class BookingSetupGui
     private function showAdvanced(?\ilPropertyFormGUI $form = null): string
     {
         $setup = $this->setup();
-        return Intro::html($this->plugin, 'bks_advanced_info')
+        return (new StepStatus($this->gui, $this->plugin))->lockBox() . Intro::html($this->plugin, 'bks_advanced_info')
             . $this->render($this->ui->panel()->standard(
                 $this->txt('bks_advanced'),
                 $this->ui->legacy(($form ?? $this->form($setup, true))->getHTML())
             ))
             . $this->renderObjects($setup)
-            . $this->renderDangerZone($setup);
+            . ($this->locked() ? '' : $this->renderDangerZone($setup));
     }
 
-    /** Links to the core group and pool for staff, each opening in a new tab, with what they are for. */
+    /** Links to the core group and pool for staff, each opening in a new tab. */
     private function renderObjects(BookingSetup $setup): string
     {
         $links = [];
         if ($this->service->groupExists($setup)) {
-            $links[] = [\ilLink::_getStaticLink($setup->grpRefId, 'grp'), 'bks_open_group', 'bks_open_group_info'];
+            $links[] = [\ilLink::_getStaticLink($setup->grpRefId, 'grp'), 'bks_open_group'];
         }
         if ($this->service->poolExists($setup)) {
-            $links[] = [$this->poolLink($setup), 'bks_open_pool', 'bks_open_pool_info'];
+            $links[] = [$this->poolLink($setup), 'bks_open_pool'];
         }
         if ($links === []) {
             return '';
         }
         $html = '';
-        foreach ($links as [$url, $label, $info]) {
-            $html .= '<p>' . $this->render($this->ui->link()->standard($this->txt($label), $url)->withOpenInNewViewport(true))
-                . '<br><small>' . $this->e($this->txt($info)) . '</small></p>';
+        foreach ($links as [$url, $label]) {
+            $html .= '<p>' . $this->render($this->ui->link()->standard($this->txt($label), $url)->withOpenInNewViewport(true)) . '</p>';
         }
         return $this->render($this->ui->panel()->standard($this->txt('bks_objects'), $this->ui->legacy($html)));
     }
@@ -224,18 +265,12 @@ final class BookingSetupGui
         return $issue === null ? '' : vsprintf($this->txt($issue[0]), $issue[1]);
     }
 
-    /** Jump target of a step (plain anchor, no CSS/JS). */
-    private function anchor(int $step): string
-    {
-        return '<a id="' . self::STEP_ANCHORS[$step] . '"></a>';
-    }
-
     /** The stored setup with the defaults of the administration. */
     private function setup(): BookingSetup
     {
         $setup = $this->service->setup();
         if ($setup->catRefId <= 0) {
-            $setup->catRefId = (new EntityAreaRepository($this->dic->database()))->getHomeArea(Entity::COMPANIES) ?? 0;
+            $setup->catRefId = (new EntityAreaRepository($this->dic->database()))->getHomeArea(Audience::entity(Audience::ofEntry($this->dic->database(), $this->entryId))) ?? 0;
         }
         if (!in_array($setup->loginTarget, BookingSetup::LOGIN_TARGETS, true)) {
             $default = (new Settings())->get(self::DEFAULT_LOGIN_SETTING, BookingSetup::LOGIN_VIEW);
@@ -244,33 +279,13 @@ final class BookingSetupGui
         return $setup;
     }
 
-    /**
-     * One compact row of buttons (primary first), then the state as a
-     * property listing; deleting lives in the danger zone at the end.
-     */
-    private function renderState(BookingSetup $setup): string
+    /** Collapsed under "Advanced": group, booking list and times, "Update …" (unless it is already on top). */
+    private function renderState(BookingSetup $setup, bool $withUpdate): string
     {
         $entry = $this->gui->getEntry();
         $day = (new DaySettingsRepository($this->dic->database()))->get($this->entryId);
         $teams = (new TeamRepository($this->dic->database()))->getByEntry($this->entryId);
-        $created = $this->service->groupExists($setup);
-        $poolExists = $this->service->poolExists($setup);
-        $problems = $this->service->problems($setup);
-
-        $main = $this->ui->button()->primary(
-            $this->txt(!$created ? 'bks_create_button' : ($poolExists ? 'bks_update_button' : 'bks_create_pool_button')),
-            $this->ctrl->getLinkTarget($this->gui, 'previewBookingSetup')
-        );
-        if ($problems !== []) {
-            $main = $main->withUnavailableAction();
-        }
-        // the only button here; opening group and pool is under "Advanced › Access (fine settings)"
-        $buttons = [$main];
-
-        $notCreated = $this->txt('bks_not_created');
         $list = $this->ui->listing()->property()
-            ->withProperty($this->txt('bks_group'), $created ? (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->grpRefId)) : $notCreated)
-            ->withProperty($this->txt('bks_pool'), $poolExists ? (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->poolRefId)) : $notCreated)
             ->withProperty($this->txt('bks_day'), sprintf(
                 $this->txt('bks_day_value'),
                 $entry->eventDate !== null ? date('d.m.Y', (int) strtotime($entry->eventDate)) : $this->txt('bks_no_date'),
@@ -279,39 +294,41 @@ final class BookingSetupGui
                 $day->slotMinutes,
                 $day->getSlotCount()
             ))
-            ->withProperty($this->txt('tcd_set_teams'), (string) count($teams));
-        if ($poolExists) {
-            $list = $list
-                ->withProperty($this->txt('bks_columns'), $this->txt(
-                    (new PoolColumns($this->plugin))->exists((int) \ilObject::_lookupObjId($setup->poolRefId)) ? 'bks_columns_on_short' : 'bks_columns_off_short'
-                ))
-                ->withProperty($this->txt('bks_delete_label'), $this->ui->link()->standard(
-                    $this->txt('bks_delete_see_danger'),
-                    $this->ctrl->getLinkTarget($this->gui, 'bookingAdvanced', self::DANGER_ANCHOR)
-                ));
-        }
+            ->withProperty($this->txt('tcd_set_teams'), (string) count($teams))
+            ->withProperty($this->txt('bks_group'), (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->grpRefId)))
+            ->withProperty($this->txt('bks_pool'), (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->poolRefId)))
+            ->withProperty($this->txt('bks_columns'), $this->txt(
+                (new PoolColumns($this->plugin))->exists((int) \ilObject::_lookupObjId($setup->poolRefId)) ? 'bks_columns_on_short' : 'bks_columns_off_short'
+            ))
+            ->withProperty($this->txt('bks_delete_label'), $this->ui->link()->standard(
+                $this->txt('bks_delete_see_danger'),
+                $this->ctrl->getLinkTarget($this->gui, 'bookingAdvanced', self::DANGER_ANCHOR)
+            ));
+        return '<p>' . $this->e($this->txt('bks_state_info_created')) . '</p>'
+            . ($withUpdate ? '<p>' . $this->render($this->updateButton($setup, false)) . '</p>' : '')
+            . $this->render($list);
+    }
 
-        $content = [
-            $this->ui->legacy('<p>' . implode(' ', array_map(fn($b) => $this->render($b), $buttons)) . '</p>'),
-            $list,
-            $this->ui->legacy('<p>' . $this->e($this->txt($created ? 'bks_state_info_created' : 'bks_state_info_new')) . '</p>'),
-        ];
+    /** Boxes for what must be fixed first: group in the trash or deleted, no date, no team … */
+    private function renderProblems(BookingSetup $setup): string
+    {
+        $boxes = [];
         // group in the trash: one warning with "Restore"; deleted for good: say so
         $groupState = $this->service->groupState($setup);
         if ($groupState === BookingSetupService::GROUP_TRASH) {
-            $content[] = $this->ui->messageBox()->failure($this->e($this->txt('bks_group_in_trash')))
+            $boxes[] = $this->ui->messageBox()->failure($this->e($this->txt('bks_group_in_trash')))
                 ->withButtons([$this->ui->button()->standard(
                     $this->txt('bks_group_restore'),
                     $this->ctrl->getLinkTarget($this->gui, 'restoreBookingGroup')
                 )]);
         } elseif ($groupState === BookingSetupService::GROUP_DELETED) {
-            $content[] = $this->ui->messageBox()->info($this->e($this->txt('bks_group_deleted')));
+            $boxes[] = $this->ui->messageBox()->info($this->e($this->txt('bks_group_deleted')));
         }
-        $problems = array_values(array_diff($problems, ['bks_group_in_trash']));
+        $problems = array_values(array_diff($this->service->problems($setup), ['bks_group_in_trash']));
         if ($problems !== []) {
-            $content[] = $this->problemsBox($problems);
+            $boxes[] = $this->problemsBox($problems);
         }
-        return $this->render($this->ui->panel()->standard($this->txt('bks_state'), $content));
+        return $boxes === [] ? '' : $this->render($boxes);
     }
 
     /**
@@ -357,15 +374,24 @@ final class BookingSetupGui
 
         if (!$advanced) {
             $access = new \ilRadioGroupInputGUI($this->txt('acc_mode'), 'access_mode');
-            $access->setInfo($this->txt('acc_mode_info'));
+            // the two options explain themselves; what a change does only matters once set up
+            $created = $this->isSetUp($setup);
+            if ($created) {
+                $access->setInfo($this->txt('acc_mode_info'));
+            }
             foreach (BookingSetup::ACCESS_MODES as $mode) {
                 $option = new \ilRadioOption($this->txt('acc_mode_' . $mode), $mode);
                 $option->setInfo($this->txt('acc_mode_' . $mode . '_info'));
                 $access->addOption($option);
             }
             $access->setValue($setup->accessMode);
+            $access->setDisabled($this->locked());
             $form->addItem($access);
-            $form->addCommandButton('saveBookingSetup', $this->dic->language()->txt('save'));
+            if (!$this->locked()) {
+                // not set up yet: one button that keeps the choice and shows what will be created
+                $form->addCommandButton('saveBookingSetup', !$created && $this->service->problems($setup) === []
+                    ? $this->txt('bks_create_button') : $this->dic->language()->txt('save'));
+            }
             return $form;
         }
 
@@ -411,7 +437,11 @@ final class BookingSetupGui
         $max->setValue((string) $setup->maxBookings);
         $form->addItem($max);
 
-        $form->addCommandButton('saveBookingAdvanced', $this->dic->language()->txt('save'));
+        if ($this->locked()) {
+            array_map(static fn($item) => $item instanceof \ilNonEditableValueGUI ? null : $item->setDisabled(true), $form->getItems());
+        } else {
+            $form->addCommandButton('saveBookingAdvanced', $this->dic->language()->txt('save'));
+        }
         return $form;
     }
 
@@ -447,12 +477,20 @@ final class BookingSetupGui
         }
         // after a mode change the letters get the access of the new mode
         AutoAccess::runQuietly($this->gui->getEntry());
+        if (!$advanced && !$this->isSetUp($setup) && $this->service->problems($setup) === []) {
+            $this->ctrl->redirect($this->gui, 'previewBookingSetup');
+        }
         $this->message('success', $this->dic->language()->txt('msg_obj_modified'), true);
         $this->ctrl->redirect($this->gui, $advanced ? 'bookingAdvanced' : 'bookingSetup');
         return '';
     }
 
-    /** Confirmation screen: what "Create now" / "Update" will do; only the button creates. */
+    /**
+     * Confirmation screen: only the button creates. Visible is what a
+     * teacher has to know (accounts, appointments, bookings per account) and
+     * what she has to do afterwards; the ILIAS objects are collapsed under
+     * "Technical details" (user decision 2026-12-27).
+     */
     private function preview(BookingSetup $setup): string
     {
         $problems = $this->service->problems($setup);
@@ -460,27 +498,99 @@ final class BookingSetupGui
             $this->message('failure', $this->e(implode(' ', array_map(fn(string $k) => $this->txt($k), $problems))), true);
             $this->ctrl->redirect($this->gui, 'bookingSetup');
         }
+        $new = !$this->isSetUp($setup);
         $plan = $this->service->plan($setup);
-        $text = new TeamText($this->plugin);
-        $items = [];
-        $items[] = $plan['group'] === BookingSetupService::CREATE
-            ? sprintf($this->txt('bks_plan_group_create'), $this->groupTitle(), (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->catRefId)))
-            : $this->txt('bks_plan_group_keep');
-        $items[] = $plan['pool'] === BookingSetupService::CREATE ? $this->txt('bks_plan_pool_create') : $this->txt('bks_plan_pool_keep');
         $slots = $plan['slots'];
-        $items[] = sprintf($this->txt('bks_plan_limit'), $setup->maxBookings);
-        $items[] = sprintf($this->txt('bks_plan_slots_create'), count($slots['create']));
-        if ($slots['update'] !== []) {
-            $items[] = sprintf($this->txt('bks_plan_slots_update'), count($slots['update']));
+        $outdated = $setup->usesAccounts() ? AutoAccess::countOutdated($this->entryId) : 0;
+        $hasRole = (new AutoCodes($this->dic->database()))->role($this->entryId) !== null;
+        $renames = $this->renames($setup);
+
+        $numbers = [];
+        if ($hasRole) {
+            $numbers[$setup->usesAccounts() ? 'bks_plan_n_accounts' : 'bks_plan_n_codes'] = (new AutoAccess($this->dic->database(), $this->plugin))->countMissing($this->gui->getEntry());
         }
-        if ($slots['keep'] !== []) {
-            $items[] = sprintf($this->txt('bks_plan_slots_keep'), count($slots['keep']));
+        $numbers['bks_plan_n_renew'] = $outdated;
+        $numbers[$new ? 'bks_plan_n_slots' : 'bks_plan_n_slots_new'] = count($slots['create']);
+        $numbers['bks_plan_n_removed'] = count($slots['remove']);
+        $numbers['bks_plan_n_booked'] = count($slots['keep']) + count($slots['orphans']);
+        $list = $this->ui->listing()->property();
+        foreach (array_filter($numbers) as $key => $number) {
+            $list = $list->withProperty($this->txt($key), (string) $number);
         }
-        if ($slots['remove'] !== []) {
-            $items[] = sprintf($this->txt('bks_plan_slots_remove'), count($slots['remove']));
+        if ($new) {
+            $list = $list->withProperty($this->txt('bks_plan_n_limit'), sprintf($this->txt('bks_plan_at_most'), $setup->maxBookings));
+        }
+
+        $texts = '<p>' . $this->e($this->txt($new ? 'bks_plan_create_info' : 'bks_plan_update_info')) . '</p>';
+        if (!$new && array_filter($numbers) === [] && $renames === []) {
+            $texts = '<p>' . $this->e($this->txt('bks_plan_nothing_new')) . '</p>';
+        }
+
+        // only what somebody has to do
+        $todo = [];
+        if (!$hasRole) {
+            $todo[] = $this->txt('bks_codes_no_role');
+        }
+        if ($renames !== [] || $outdated > 0) {
+            $todo[] = $this->txt('bks_plan_print_again');
         }
         foreach ($slots['orphans'] as $object) {
-            $items[] = sprintf($this->txt('bks_plan_slots_orphan'), \ilBookingObject::lookupTitle($object->objectId));
+            $todo[] = sprintf($this->txt('bks_plan_slots_orphan'), \ilBookingObject::lookupTitle($object->objectId));
+        }
+
+        $toolbar = new \ilToolbarGUI();
+        $toolbar->setFormAction($this->ctrl->getFormAction($this->gui, 'applyBookingSetup'));
+        $toolbar->addFormButton($this->txt($new ? 'bks_create' : 'bks_update'), 'applyBookingSetup', null, true);
+        $toolbar->addFormButton($this->dic->language()->txt('cancel'), 'bookingSetup');
+
+        $content = [
+            $this->ui->legacy($texts),
+            $list,
+        ];
+        if ($todo !== []) {
+            $content[] = $this->ui->messageBox()->info(implode('<br>', array_map([$this, 'e'], $todo)));
+        }
+        $content[] = $this->ui->legacy($toolbar->getHTML());
+        return Intro::compose(
+            $this->plugin,
+            $this->render($this->ui->panel()->standard($this->txt($new ? 'bks_plan_title_create' : 'bks_plan_title_update'), $content)),
+            $this->render($this->ui->listing()->unordered(array_map([$this, 'e'], $this->technicalDetails($setup, $plan, $renames)))),
+            'bks_plan',
+            'bks_plan_details'
+        );
+    }
+
+    /** @return list<array{usr_id: int, old: string, new: string}> never used accounts whose login follows an older scheme */
+    private function renames(BookingSetup $setup): array
+    {
+        if (!$setup->usesAccounts()) {
+            return [];
+        }
+        $parents = Audience::isParents(Audience::ofEntry($this->dic->database(), $this->entryId));
+        return (new AccountService($this->dic->database()))->renamePlan($this->entryId, AccountAccess::loginPrefix($parents), $parents);
+    }
+
+    /**
+     * What happens in ILIAS, for the administration.
+     *
+     * @param list<array{usr_id: int, old: string, new: string}> $renames
+     * @return list<string>
+     */
+    private function technicalDetails(BookingSetup $setup, array $plan, array $renames): array
+    {
+        $text = new TeamText($this->plugin);
+        $slots = $plan['slots'];
+        $items = [
+            $plan['group'] === BookingSetupService::CREATE
+                ? sprintf($this->txt('bks_plan_group_create'), $this->groupTitle($this->gui->getEntry()->eventDate), (string) \ilObject::_lookupTitle(\ilObject::_lookupObjId($setup->catRefId)))
+                : $this->txt('bks_plan_group_keep'),
+            $this->txt($plan['pool'] === BookingSetupService::CREATE ? 'bks_plan_pool_create' : 'bks_plan_pool_keep'),
+            sprintf($this->txt('bks_plan_limit'), $setup->maxBookings),
+        ];
+        foreach (['create', 'update', 'keep', 'remove'] as $kind) {
+            if ($slots[$kind] !== []) {
+                $items[] = sprintf($this->txt('bks_plan_slots_' . $kind), count($slots[$kind]));
+            }
         }
         if ($this->service->offlineObjects($setup) > 0) {
             $items[] = $this->txt('bks_plan_online');
@@ -488,15 +598,12 @@ final class BookingSetupGui
         // trainers book only in the booking view of the plugin
         $items[] = $this->txt($this->service->bookingLinkRefId($setup) > 0 ? 'bks_plan_link_keep' : 'bks_plan_link_create');
         $items[] = $this->txt('bks_plan_pool_hidden');
-        if ($setup->usesAccounts()) {
-            $renames = (new AccountService($this->dic->database()))->renamePlan($this->entryId, AccountAccess::loginPrefix());
-            if ($renames !== []) {
-                $items[] = sprintf(
-                    $this->txt('acc_plan_rename'),
-                    count($renames),
-                    implode(', ', array_map(static fn(array $r) => $r['old'] . ' → ' . $r['new'], $renames))
-                );
-            }
+        if ($renames !== []) {
+            $items[] = sprintf(
+                $this->txt('acc_plan_rename'),
+                count($renames),
+                implode(', ', array_map(static fn(array $r) => $r['old'] . ' → ' . $r['new'], $renames))
+            );
         }
         $items[] = sprintf($this->txt('bks_plan_admins'), $plan['admins'] === [] ? '–' : implode(', ', array_map(fn(int $id) => $text->name($id), $plan['admins'])));
         $items[] = sprintf($this->txt('bks_plan_login'), $this->txt('bks_login_' . $setup->loginTarget));
@@ -504,51 +611,20 @@ final class BookingSetupGui
         if ($issue !== '') {
             $items[] = $issue;
         }
-        $outdated = $setup->usesAccounts() ? AutoAccess::countOutdated($this->entryId) : 0;
-        if ($outdated > 0) {
-            $items[] = sprintf($this->txt('acc_plan_renew'), $outdated);
-        }
-        $items[] = (new AutoCodes($this->dic->database()))->companyRole() === null
-            ? $this->txt('bks_codes_no_role')
-            : sprintf(
-                $this->txt($setup->usesAccounts() ? 'acc_plan_accounts' : 'bks_plan_codes'),
-                (new AutoAccess($this->dic->database(), $this->plugin))->countMissing($this->gui->getEntry())
-            );
-
-        $form = new \ilPropertyFormGUI();
-        $form->setFormAction($this->ctrl->getFormAction($this->gui, 'applyBookingSetup'));
-        $form->setShowTopButtons(false);
-        $form->addCommandButton('applyBookingSetup', $this->txt($plan['group'] === BookingSetupService::CREATE ? 'bks_create' : 'bks_update'));
-        $form->addCommandButton('bookingSetup', $this->dic->language()->txt('cancel'));
-
-        return $this->render($this->ui->messageBox()->confirmation($this->txt('bks_preview_info')))
-            . $this->render($this->ui->panel()->standard($this->txt('bks_preview'), $this->ui->listing()->unordered(array_map([$this, 'e'], $items))))
-            . $form->getHTML();
+        return $items;
     }
 
     private function apply(): string
     {
         $setup = $this->setup();
-        $first = !$this->service->groupExists($setup);
-        $text = new TeamText($this->plugin);
-        $numbers = [];
-        foreach ((new TeamRepository($this->dic->database()))->getByEntry($this->entryId) as $i => $team) {
-            $numbers[$team->id] = $i + 1;
-        }
+        $first = !$this->isSetUp($setup);
         try {
+            $slots = count($this->service->plan($setup)['slots']['create']);
             $result = $this->service->apply(
                 $setup,
-                $this->groupTitle(),
+                $this->groupTitle($this->gui->getEntry()->eventDate),
                 $this->gui->getEntry()->title,
-                fn(Team $team) => [
-                    'team' => $text->shortLabel($team, $numbers[$team->id] ?? 1),
-                    'room' => trim($team->room),
-                    // description: room and the teachers once, "Raum B1.11 · Frau A, Herr B"
-                    'teachers' => implode(' · ', array_filter([
-                        trim($team->room) !== '' ? sprintf($this->txt('bks_desc_room'), trim($team->room)) : '',
-                        implode(', ', $text->teachers($team)),
-                    ], 'strlen')),
-                ],
+                $this->slotTexts(),
                 new PoolColumns($this->plugin)
             );
         } catch (\Throwable $e) {
@@ -558,8 +634,7 @@ final class BookingSetupGui
         // never used accounts get a login name of the current scheme (letters must be printed again)
         $renamed = 0;
         if ($setup->usesAccounts()) {
-            $accounts = new AccountService($this->dic->database());
-            $renamed = $accounts->rename($this->entryId, $accounts->renamePlan($this->entryId, AccountAccess::loginPrefix()));
+            $renamed = (new AccountService($this->dic->database()))->rename($this->entryId, $this->renames($setup));
         }
         // the button creates the accounts (or codes) of all letters without one
         try {
@@ -571,16 +646,55 @@ final class BookingSetupGui
             $this->dic->logger()->root()->warning('xsa create access: ' . $e->getMessage());
             $codes = 0;
         }
-        $this->message('success', sprintf($this->txt($first ? 'bks_created' : 'bks_updated'), $result['created'], $result['updated'], $result['kept'], $result['removed'])
-            . ' ' . sprintf($this->txt($setup->usesAccounts() ? 'acc_created' : 'bks_codes_created'), $codes)
-            . ' ' . $this->txt($result['columns'] ? 'bks_columns_done' : 'bks_columns_failed')
+        // only numbers a teacher knows: accounts and appointments, not the ILIAS objects
+        $done = $first || $codes + $slots > 0
+            ? sprintf($this->txt(($first ? 'bks_done_created_' : 'bks_done_updated_') . $setup->accessMode), $codes, $slots)
+            : $this->txt('bks_done_updated');
+        $this->message('success', $done
+            . ($result['columns'] ? '' : ' ' . $this->txt('bks_columns_failed'))
             . ($renamed > 0 ? ' ' . sprintf($this->txt('acc_renamed'), $renamed) : ''), true);
         $this->ctrl->redirect($this->gui, 'bookingSetup');
     }
 
-    private function groupTitle(): string
+    /** @return callable(Team): array{team: string, room: string, teachers: string} texts of the appointments of a team */
+    private function slotTexts(): callable
     {
-        $date = $this->gui->getEntry()->eventDate;
+        $text = new TeamText($this->plugin);
+        $numbers = [];
+        foreach ((new TeamRepository($this->dic->database()))->getByEntry($this->entryId) as $i => $team) {
+            $numbers[$team->id] = $i + 1;
+        }
+        return fn(Team $team): array => [
+            'team' => $text->shortLabel($team, $numbers[$team->id] ?? 1),
+            'room' => trim($team->room),
+            // description: room and the teachers once, "Raum 102 · Frau A, Herr B"
+            'teachers' => implode(' · ', array_filter([
+                trim($team->room) !== '' ? sprintf($this->txt('bks_desc_room'), trim($team->room)) : '',
+                implode(', ', $text->teachers($team)),
+            ], 'strlen')),
+        ];
+    }
+
+    /** A new room on a locked day: also in the texts of the booking list. */
+    public function rewriteSlotTexts(): void
+    {
+        $this->service->rewriteTexts($this->service->setup(), $this->slotTexts(), new PoolColumns($this->plugin));
+    }
+
+    /** The day moved: group and pool named after the date, and the end of the access, follow. */
+    public function moveDate(?string $oldDate): void
+    {
+        $this->service->renameObjects($this->service->setup(), $this->groupTitle($oldDate), $this->groupTitle($this->gui->getEntry()->eventDate));
+        (new DateMove($this->dic->database()))->run($this->entryId, $oldDate, $this->gui->getEntry()->eventDate);
+    }
+
+    private function locked(): bool
+    {
+        return \SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock::lockedQuietly($this->entryId);
+    }
+
+    private function groupTitle(?string $date): string
+    {
         return sprintf($this->txt('bks_group_title'), $date !== null ? date('d.m.Y', (int) strtotime($date)) : '');
     }
 
@@ -598,26 +712,12 @@ final class BookingSetupGui
         );
     }
 
-    /** Panel "Access": mode, validity, counts; tables of accounts (and codes in code mode). Read-only besides the row actions. */
-    private function renderAccess(BookingSetup $setup): string
+    /** "Access is set up: 29 of 29 invitations have an account." */
+    private function countLine(BookingSetup $setup): string
     {
         $accounts = $setup->usesAccounts();
-        $content = [$this->ui->legacy(Intro::html($this->plugin, $accounts ? 'acc_info' : 'bks_codes_info'))];
-        $content[] = $this->ui->listing()->descriptive([
-            $this->txt('acc_mode') => $this->e($this->txt('acc_mode_' . $setup->accessMode)),
-        ]);
-        $until = AccountAccess::accessUntil($this->gui->getEntry()->eventDate);
-        if ($until !== null) {
-            $content[] = $this->ui->legacy('<p>' . $this->e(sprintf($this->txt('bks_codes_until'), date('d.m.Y', (int) strtotime($until)))) . '</p>');
-        }
-        if (!$accounts && !PublicLinks::registrationWithCodes()) {
-            $content[] = $this->ui->messageBox()->info($this->txt('bks_codes_reg_off'));
-        }
-        if ((new AutoCodes($this->dic->database()))->companyRole() === null) {
-            $content[] = $this->ui->messageBox()->info($this->txt('bks_codes_no_role'));
-        }
-        $recipients = $this->recipients();
         $db = $this->dic->database();
+        $recipients = $this->recipients();
         $stored = array_flip(array_map(
             [CodeSync::class, 'storedKey'],
             array_map('strval', array_keys($accounts
@@ -625,11 +725,35 @@ final class BookingSetupGui
                 : (new RegistrationCodes($db))->getAll($this->entryId)))
         ));
         $with = count(array_filter(array_keys($recipients), static fn($k) => isset($stored[CodeSync::storedKey((string) $k)])));
-        $content[] = $this->ui->legacy('<p>' . $this->e(sprintf($this->txt($accounts ? 'acc_count' : 'bks_codes_count'), count($recipients), $with)) . '</p>');
-        $html = $this->render($this->ui->panel()->standard($this->txt('acc_panel'), $content))
-            . AccountRefresh::button($this->plugin, $this->ctrl->getFormAction($this->gui, 'refreshAccounts'), 'refreshAccounts')
-            . $this->renderAccountTable($setup, $recipients)
-            . AccountRefresh::foundTable($this->plugin, $this->found, $this->ctrl->getLinkTarget($this->gui, 'takeFoundAccounts'), self::NS_FOUND);
+        return sprintf($this->txt($accounts ? 'acc_count' : 'bks_codes_count'), $with, count($recipients));
+    }
+
+    /** Visible only if something is missing that somebody has to set. */
+    private function renderAccessWarnings(BookingSetup $setup): string
+    {
+        $html = '';
+        if (!$setup->usesAccounts() && !PublicLinks::registrationWithCodes()) {
+            $html .= $this->render($this->ui->messageBox()->info($this->txt('bks_codes_reg_off')));
+        }
+        if ((new AutoCodes($this->dic->database()))->role($this->entryId) === null) {
+            $html .= $this->render($this->ui->messageBox()->info($this->txt('bks_codes_no_role')));
+        }
+        return $html;
+    }
+
+    /** Collapsed: validity, tables of accounts (and codes in code mode). Read-only besides the row actions. */
+    private function renderAccess(BookingSetup $setup): string
+    {
+        $accounts = $setup->usesAccounts();
+        $recipients = $this->recipients();
+        $html = '<p>' . $this->e($this->txt($accounts ? 'acc_info' : 'bks_codes_info')) . '</p>'
+            . ($accounts ? '' : Intro::more($this->plugin, 'bks_codes_info'));
+        $until = AccountAccess::accessUntil($this->gui->getEntry()->eventDate);
+        if ($until !== null) {
+            $html .= '<p>' . $this->e(sprintf($this->txt('bks_codes_until'), date('d.m.Y', (int) strtotime($until)))) . '</p>';
+        }
+        $html .= AccountRefresh::foundTable($this->plugin, $this->found, $this->ctrl->getLinkTarget($this->gui, 'takeFoundAccounts'), self::NS_FOUND)
+            . $this->renderAccountTable($setup, $recipients);
         return $accounts ? $html : $html . $this->renderCodeTable($recipients);
     }
 
@@ -669,7 +793,7 @@ final class BookingSetupGui
                     'bookings' => $bookings[$usrId] ?? 0,
                 ],
                 'sort' => ['company' => $company, 'last' => $info['last_login'], 'login' => $info['login']],
-                'disabled' => $row['origin'] === AccountRepository::ORIGIN_ACCOUNT ? [] : ['reprint'],
+                'disabled' => $this->locked() ? ['reprint', 'delete'] : ($row['origin'] === AccountRepository::ORIGIN_ACCOUNT ? [] : ['reprint']),
             ];
         }
         $column = $this->ui->table()->column();
@@ -685,7 +809,7 @@ final class BookingSetupGui
             ->withRowAction('mail', $this->txt('acc_mail'), $link, LettersGui::NS_ACCOUNTS)
             ->withStandardAction('reprint', $this->txt('acc_reprint'), $link, LettersGui::NS_ACCOUNTS)
             ->withStandardAction('delete', $this->txt('acc_delete'), $link, LettersGui::NS_ACCOUNTS);
-        return Intro::html($this->plugin, 'acc_table_info') . $table->render();
+        return '<p>' . $this->e($this->txt('acc_table_info')) . '</p>' . $table->render();
     }
 
     /** @param array<string, Recipient> $recipients */
@@ -909,6 +1033,9 @@ final class BookingSetupGui
     private function notifyDelete(array $byUser): int
     {
         $entry = $this->gui->getEntry();
+        if (\SchoolAdministration\Demo\Demo::isDemo($entry->objId)) {
+            return 0;
+        }
         $mail = new \ilMail((int) $this->dic->user()->getId());
         $sent = 0;
         foreach ($byUser as $userId => $appointments) {

@@ -76,54 +76,6 @@ final class PlaceholderMapRepository
         );
     }
 
-    /**
-     * Saved mapping in the form of a pattern ("ph:<key>" => column,
-     * "@group" => column), see MappingPattern.
-     *
-     * @param array{map: array<string, string>, group: ?string} $saved
-     * @return array<string, string>
-     */
-    public static function toPatternMap(array $saved): array
-    {
-        $map = [];
-        foreach ($saved['map'] as $key => $column) {
-            $map['ph:' . $key] = $column;
-        }
-        $map[PlaceholderMapping::GROUP] = $saved['group'] ?? '';
-        return $map;
-    }
-
-    /** @return array{map: array<string, string>, group: ?string} */
-    public static function fromPatternMap(array $map): array
-    {
-        $result = ['map' => [], 'group' => null];
-        foreach ($map as $key => $column) {
-            if ($key === PlaceholderMapping::GROUP) {
-                $result['group'] = (string) $column !== '' ? (string) $column : null;
-            } elseif (str_starts_with((string) $key, 'ph:')) {
-                $result['map'][substr((string) $key, 3)] = (string) $column;
-            }
-        }
-        return $result;
-    }
-
-    /**
-     * Number of entries per mapping hash (see MappingPattern), to show how
-     * often a pattern is used.
-     *
-     * @return array<string, int>
-     */
-    public function countByHash(): array
-    {
-        $set = $this->db->query('SELECT DISTINCT entry_id FROM ' . self::TABLE);
-        $counts = [];
-        while ($row = $this->db->fetchAssoc($set)) {
-            $hash = MappingPattern::hashOf(self::toPatternMap($this->get((int) $row['entry_id'])));
-            $counts[$hash] = ($counts[$hash] ?? 0) + 1;
-        }
-        return $counts;
-    }
-
     private function put(int $entryId, string $key, string $column): void
     {
         if ($key === '') {

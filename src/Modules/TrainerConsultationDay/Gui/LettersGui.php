@@ -15,22 +15,26 @@ use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Import\StandardField;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\Trainee;
+use SchoolAdministration\Letters\EmptyHint;
 use SchoolAdministration\Letters\Letter;
+use SchoolAdministration\Letters\LetterFile;
 use SchoolAdministration\Letters\PdfConverter;
 use SchoolAdministration\Letters\Placeholders;
 use SchoolAdministration\Letters\TemplateMerger;
 use SchoolAdministration\Letters\XmlTemplate;
+use SchoolAdministration\Modules\TrainerConsultationDay\Data\InvitationState;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\MappingDraft;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlaceholderMapping;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlaceholderMapRepository;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlausibilityService;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\EntryTemplates;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutation;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\AutoAccess;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\AutoCodes;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\CodeSync;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\RegistrationCodes;
 use SchoolAdministration\Modules\TrainerConsultationDay\Notify\ReminderMerge;
@@ -59,7 +63,7 @@ final class LettersGui
     /** Sub tab "Preview & print". */
     public const PREVIEW_COMMANDS = [
         'letters', 'letterPreview', 'letterPreviewDoc', 'printLetters', 'printLettersDoc', 'reprintLetters',
-        'confirmLockDay', 'lockDay',
+        'confirmLockDay', 'lockDay', 'confirmUnlockDay', 'unlockDay', 'createMissingAccess',
     ];
     /** Namespace of the account table (Set up booking), its row ids are user ids. */
     public const NS_ACCOUNTS = 'xsa_acc';
@@ -111,7 +115,10 @@ final class LettersGui
             'deleteTemplate' => $this->delete(),
             'fieldList' => $this->fieldList(),
             'confirmLockDay' => $this->confirmLock(),
+            'createMissingAccess' => $this->createMissingAccess(),
             'lockDay' => $this->lock(),
+            'confirmUnlockDay' => $this->confirmUnlock(),
+            'unlockDay' => $this->unlock(),
             'letterPreview' => $this->output([$this->recipientIndex()], true, true),
             'letterPreviewDoc' => $this->output([$this->recipientIndex()], false, false),
             // printing sets start passwords: only as POST (form), never by a link
@@ -144,9 +151,12 @@ final class LettersGui
             return $this->render($this->ui->messageBox()->info($this->txt('ltr_none'))->withButtons([$upload, $pick]))
                 . (new StepStatus($this->gui, $this->plugin))->toPreview();
         }
-        $toolbar = $this->dic->toolbar();
-        $toolbar->addComponent($upload);
-        $toolbar->addComponent($pick);
+        $locked = $this->locked();
+        if (!$locked) {
+            $toolbar = $this->dic->toolbar();
+            $toolbar->addComponent($upload);
+            $toolbar->addComponent($pick);
+        }
         $html = Intro::html($this->plugin, 'ltr_info');
         $active = $this->templates->getSelected();
         $records = [];
@@ -168,6 +178,9 @@ final class LettersGui
             if ($t['kind'] === EntryTemplates::SCHOOL) {
                 $disabled[] = 'delete';
             }
+            if ($locked) {
+                array_push($disabled, 'activate', 'reread', 'delete');
+            }
             $records[] = [
                 'id' => $t['key'],
                 'data' => [
@@ -178,7 +191,7 @@ final class LettersGui
                     'active' => ListTable::text($isActive ? $this->txt('ltr_active') : ''),
                 ],
                 'sort' => ['title' => $t['title'], 'kind' => $t['kind'], 'file' => $t['file_name'], 'active' => $isActive ? '0' : '1'],
-                'disabled' => $disabled,
+                'disabled' => array_values(array_unique($disabled)),
             ];
         }
         $column = $this->ui->table()->column();
@@ -518,7 +531,7 @@ final class LettersGui
     }
 
     // ---------------------------------------------------------------------
-    // Lock "Briefe sind versendet" (final)
+    // Lock "Als verschickt markieren", "Versand annullieren"
     // ---------------------------------------------------------------------
 
     /** Outdated accounts (new data): no printing until "Aktualisieren" in step 3. */
@@ -536,19 +549,24 @@ final class LettersGui
         return DayLock::lockedQuietly($this->gui->getEntry()->id);
     }
 
+    private function byMail(): bool
+    {
+        return (new DaySettingsRepository($this->dic->database()))->get($this->gui->getEntry()->id)->byMail();
+    }
+
     /** The lock box of steps 1-4 (StepStatus) also on the preview page. */
     private function lockBox(): string
     {
         return $this->locked() ? (new StepStatus($this->gui, $this->plugin))->box(4, 'letters') : '';
     }
 
-    /** "Briefe sind versendet – sperren …" with one line of explanation (write permission). */
-    private function lockButton(): string
+    /** "Als verschickt markieren …": sends nothing, records it and locks the day; with a short explanation (write permission). */
+    public function lockButton(): string
     {
-        if ($this->locked() || !$this->gui->mayWrite() || $this->templates->getSelected() === null) {
+        if ($this->locked() || !$this->gui->mayWrite() || (!$this->byMail() && $this->templates->getSelected() === null)) {
             return '';
         }
-        return '<h3>' . $this->e($this->txt('lock_title')) . '</h3><p>' . $this->e($this->txt('lock_info')) . '</p><p>'
+        return '<h3>' . $this->e($this->txt($this->byMail() ? 'lock_title_mail' : 'lock_title')) . '</h3><p>' . $this->e($this->txt($this->byMail() ? 'lock_info_mail' : 'lock_info')) . '</p><p>'
             . $this->render($this->ui->button()->standard($this->txt('lock_button'), $this->ctrl->getLinkTarget($this->gui, 'confirmLockDay')))
             . '</p>';
     }
@@ -556,13 +574,13 @@ final class LettersGui
     private function confirmLock(): string
     {
         if (!$this->gui->mayWrite()) {
-            $this->redirect('letters');
+            $this->redirect($this->byMail() ? 'invite' : 'letters');
         }
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->ctrl->getFormAction($this->gui, 'lockDay'));
-        $confirm->setHeaderText($this->e($this->txt('lock_confirm')));
+        $confirm->setHeaderText($this->e($this->txt('lock_confirm') . DayClassesGui::openHint($this->plugin, $this->gui->getEntry()->id)));
         $confirm->setConfirm($this->txt('lock_run'), 'lockDay');
-        $confirm->setCancel($this->dic->language()->txt('cancel'), 'letters');
+        $confirm->setCancel($this->dic->language()->txt('cancel'), $this->byMail() ? 'invite' : 'letters');
         return $confirm->getHTML();
     }
 
@@ -572,7 +590,61 @@ final class LettersGui
             (new DayLock($this->dic->database()))->lock($this->gui->getEntry()->id, (int) $this->dic->user()->getId());
             $this->message('success', $this->txt('lock_done'), true);
         }
-        $this->redirect('letters');
+        $this->redirect($this->byMail() ? 'invite' : 'letters');
+    }
+
+    /** "Versand annullieren …": asks once more, with what it means for the invitations and bookings. */
+    private function confirmUnlock(): string
+    {
+        $page = $this->byMail() ? 'invite' : 'letters';
+        if (!$this->locked() || !$this->gui->mayWrite()) {
+            $this->redirect($page);
+        }
+        $db = $this->dic->database();
+        $entryId = $this->gui->getEntry()->id;
+        [$sent, $total] = (new InvitationState($db))->invited($entryId);
+        $setup = (new BookingSetupRepository($db))->get($entryId);
+        $bookings = $setup->poolRefId > 0 ? count(BookingPool::get($setup->poolRefId)?->getReservations() ?? []) : 0;
+        $items = [
+            sprintf($this->txt('unlock_invitations'), $this->byMail() && $sent > 0 ? $sent : $total),
+            sprintf($this->txt('unlock_bookings'), $bookings),
+            $this->txt($this->byMail() ? 'unlock_sent_mail' : 'unlock_sent_letter'),
+        ];
+        if ($setup->usesAccounts()) {
+            $items[] = $this->txt($this->byMail() ? 'unlock_password_mail' : 'unlock_password_letter');
+        }
+        $form = new \ilPropertyFormGUI();
+        $form->setFormAction($this->ctrl->getFormAction($this->gui, 'unlockDay'));
+        $form->setShowTopButtons(false);
+        $form->addCommandButton('unlockDay', $this->txt('unlock_run'));
+        $form->addCommandButton($page, $this->dic->language()->txt('cancel'));
+        return $this->render($this->ui->messageBox()->confirmation($this->e($this->txt('unlock_confirm'))))
+            . $this->render($this->ui->panel()->standard($this->txt('unlock_title'), $this->ui->listing()->unordered(array_map([$this, 'e'], $items))))
+            . $form->getHTML();
+    }
+
+    private function unlock(): string
+    {
+        if ($this->gui->mayWrite() && $this->isPost() && $this->locked()) {
+            (new DayLock($this->dic->database()))->annul($this->gui->getEntry()->id);
+            $this->message('success', $this->txt('unlock_done'), true);
+        }
+        $this->redirect($this->byMail() ? 'invite' : 'letters');
+    }
+
+    /** The active letter template prints the rooms (then a changed room is not in the letters sent). */
+    public function printsRooms(): bool
+    {
+        try {
+            $template = $this->templates->getSelected();
+            if ($this->byMail() || $template === null || !$template['available']) {
+                return false;
+            }
+            $names = (new TemplateMerger($this->templates->getContent($template), $template['file_name']))->getPlaceholders();
+            return array_intersect([Placeholders::ROOMS, Placeholders::TEAMS], array_map([Placeholders::class, 'canonical'], $names)) !== [];
+        } catch (\Throwable) {
+            return false;
+        }
     }
 
     /**
@@ -601,13 +673,21 @@ final class LettersGui
         try {
             $names = (new TemplateMerger($this->templates->getContent($template), $template['file_name']))->getPlaceholders();
             $letter = $letters[$index];
-            $unknown = array_filter($names, static fn(string $n) => $letter->lookup($n) === null
+            $unknown = array_filter($names, static fn(string $n) => XmlTemplate::isFieldName($n) && $letter->lookup($n) === null
                 && !in_array(XmlTemplate::key($n), [XmlTemplate::key(XmlTemplate::BLOCK_START), XmlTemplate::key(XmlTemplate::BLOCK_END)], true));
             if ($unknown !== []) {
-                $box = $this->ui->messageBox()->info($this->e(sprintf($this->txt('ltr_unknown'), '[' . implode('], [', $unknown) . ']')));
+                $box = $this->ui->messageBox()->info($this->e(sprintf($this->txt($navCommand === 'mapping' ? 'ltr_unknown_mapping' : 'ltr_unknown'), implode(', ', $unknown))));
                 // everyday use never needs the field mapping; only if a field stays empty
                 $content[] = $navCommand === 'mapping' ? $box : $box->withButtons([
                     $this->ui->button()->standard($this->txt('ltr_change_mapping'), $this->ctrl->getLinkTarget($this->gui, 'mapping')),
+                ]);
+            }
+            // before printing: what is missing in the data, and in whose letter
+            $gaps = $withPrint && !$this->locked() ? $this->emptyHint($template, $letters, $unknown) : '';
+            if ($gaps !== '') {
+                $box = $this->ui->messageBox()->info($this->e(sprintf($this->txt('ltr_empty'), $gaps)));
+                $content[] = !(new DayGapsGui($this->gui, $this->plugin))->isAvailable() ? $box : $box->withButtons([
+                    $this->ui->button()->standard($this->txt('mng_sub_gaps'), $this->ctrl->getLinkTarget($this->gui, 'gaps_show')),
                 ]);
             }
             // old placeholder: still filled, but the template should use the new name
@@ -646,12 +726,12 @@ final class LettersGui
             $content[] = $this->ui->button()->standard($this->txt('ltr_preview_doc'), $this->recLink('letterPreviewDoc', $index));
         }
 
-        if (!$withPrint) {
+        // sent: nothing is printed any more (printing sets new start passwords)
+        if (!$withPrint || $this->locked()) {
             return $this->render($this->ui->panel()->standard($title, $content));
         }
 
         // print: for all records, open problems never block; only a code for every letter is needed
-        $state = $this->dataState();
         $noCode = $this->lettersWithoutAccess($letters);
         $outdated = $this->usesAccounts() && AutoAccess::isOutdated($this->gui->getEntry()->id);
         $printable = $noCode === 0 && !$outdated;
@@ -660,13 +740,20 @@ final class LettersGui
             // printing sets new start passwords: older printouts stop working
             $content[] = $this->ui->messageBox()->info($this->txt('acc_print_warning'));
         }
-        $hint = $this->openHintLine($state);
+        $hint = $this->noCompanyLine();
         if ($hint !== null) {
             $content[] = $hint;
         }
         if ($outdated) {
             $content[] = $this->ui->messageBox()->failure($this->e($this->txt('acc_print_outdated')))
                 ->withButtons([$this->ui->button()->standard($this->txt('bks_tab'), $this->ctrl->getLinkTarget($this->gui, 'bookingSetup'))]);
+        } elseif ($noCode > 0 && $this->groupReady()) {
+            // group and roles are there: one click creates what is missing, the page stays
+            $content[] = $this->ui->messageBox()->failure($this->e(sprintf($this->txt($this->usesAccounts() ? 'acc_print_missing' : 'bks_print_missing'), $noCode)))
+                ->withButtons([$this->ui->button()->standard(
+                    $this->txt($this->usesAccounts() ? 'acc_create_missing' : 'bks_create_missing'),
+                    $this->ctrl->getLinkTarget($this->gui, 'createMissingAccess')
+                )]);
         } elseif ($noCode > 0) {
             $content[] = $this->ui->messageBox()->failure($this->e(sprintf($this->txt($this->usesAccounts() ? 'acc_print_no_account' : 'bks_print_no_code'), $noCode)))
                 ->withButtons([$this->ui->button()->standard($this->txt('bks_tab'), $this->ctrl->getLinkTarget($this->gui, 'bookingSetup'))]);
@@ -745,17 +832,29 @@ final class LettersGui
             $service->setStartPassword($usrId, $password);
         }
         $this->pendingPasswords = [];
-        $name = (preg_replace('/[^A-Za-z0-9_-]+/', '_', $this->gui->getEntry()->title) ?: 'letters')
-            . ($indexes !== null ? '_' . ($indexes[0] + 1) : '') . '.' . $ext;
-        $http = $this->dic->http();
-        $http->saveResponse($http->response()
-            ->withHeader('Content-Type', $mime)
-            ->withHeader('Content-Disposition', ($inline ? 'inline' : 'attachment') . '; filename="' . $name . '"')
-            ->withHeader('Cache-Control', 'private, no-store')
-            ->withBody(Streams::ofString($bytes)));
-        $http->sendResponse();
-        $http->close();
-        exit;
+        LetterFile::send($this->dic, $bytes, $this->letterFileName($letters) . '.' . $ext, $mime, $inline);
+    }
+
+    /**
+     * "Einladung Sprechtag 2027 BFS1 27.12.2026", for one letter also the recipient.
+     *
+     * @param list<Letter> $letters
+     */
+    private function letterFileName(array $letters): string
+    {
+        $classes = [];
+        foreach ($this->letterMeta as $meta) {
+            foreach ($meta['recipient']->getTrainees() as $trainee) {
+                $classes[] = $trainee->get(StandardField::TRAINEE_CLASS->value);
+            }
+        }
+        return LetterFile::name(
+            $this->txt('ltr_file_name'),
+            $this->gui->getEntry()->title,
+            LetterFile::className($classes, \ilObjSchoolAdministration::lookupClassTitle($this->gui->getSchoolObjId())),
+            count($letters) === 1 ? $letters[0]->label : '',
+            date('d.m.Y')
+        );
     }
 
     /**
@@ -831,6 +930,9 @@ final class LettersGui
         $system[Placeholders::REG_LINK] = $accounts ? '' : PublicLinks::letterAddress();
         $system[Placeholders::LOGIN_URL] = PublicLinks::letterAddress();
         $neutral = NeutralSalutation::forDay($s, $this->plugin);
+        // salutations of trainers chosen by hand in "Betriebe" (user decision 2026-12-27)
+        $trainers = new \SchoolAdministration\School\TrainerSalutations($db);
+        $choice = static fn(string $company, string $contact): string => $trainers->chosen($company, $contact);
         $letters = [];
         foreach ($recipients as $key => $r) {
             $stored = CodeSync::storedKey((string) $key);
@@ -849,7 +951,7 @@ final class LettersGui
                     ? ($planned ?? $this->txt('acc_pw_used'))
                     : $this->txt(AccountService::lastLogin($usrId) === '' ? 'acc_pw_preview' : 'acc_pw_used');
             }
-            $letters[] = Placeholders::letter($r, $system + $access + $this->teamValues($teams, $r), $columns, $neutral);
+            $letters[] = Placeholders::letter($r, $system + $access + $this->teamValues($teams, $r), $columns, $neutral, $choice);
             $this->letterMeta[] = ['key' => $stored, 'usrId' => $usrId, 'recipient' => $r];
         }
         return $letters;
@@ -895,6 +997,29 @@ final class LettersGui
             Placeholders::TEACHERS => implode(', ', array_values(array_unique(array_merge([], ...array_column($mine, 'names'))))),
             Placeholders::ROOMS => implode(', ', array_values(array_unique(array_filter(array_column($mine, 'room'), 'strlen')))),
         ];
+    }
+
+    /** Group of the day and the roles exist: accounts or codes can be created without step 3. */
+    private function groupReady(): bool
+    {
+        $codes = new AutoCodes($this->dic->database());
+        return $codes->memberRole($this->gui->getEntry()->id) !== null && $codes->role($this->gui->getEntry()->id) !== null;
+    }
+
+    /** "Konten jetzt anlegen" in step 4: creates the accounts (or codes) of letters without one. */
+    private function createMissingAccess(): string
+    {
+        if (!$this->groupReady()) {
+            $this->redirect('bookingSetup');
+        }
+        $count = 0;
+        try {
+            $count = (new AutoAccess($this->dic->database(), $this->plugin))->run($this->gui->getEntry());
+        } catch (\Throwable $e) {
+            $this->dic->logger()->root()->warning('xsa create missing access: ' . $e->getMessage());
+        }
+        $this->message('success', sprintf($this->txt($this->usesAccounts() ? 'acc_created' : 'bks_codes_created'), $count), true);
+        $this->redirect('letters');
     }
 
     public function usesAccounts(): bool
@@ -953,40 +1078,46 @@ final class LettersGui
         return count(array_filter($letters, static fn(Letter $l) => trim((string) $l->lookup($check)) === ''));
     }
 
-    /** @return array{clean: bool, unchecked: int, errors: int, first: ?int} */
-    private function dataState(): array
+    /**
+     * Fields without a value and the letters concerned. Not the fields no
+     * letter knows ($unknown, own message) and not the missing access:
+     * that locks printing (lettersWithoutAccess).
+     *
+     * @param list<Letter> $letters
+     * @param array<string> $unknown
+     */
+    private function emptyHint(array $template, array $letters, array $unknown): string
     {
-        $service = new PlausibilityService($this->dic->database(), $this->dic->resourceStorage());
-        $service->ensureChecked($this->gui->getEntry()->id);
-        return $service->state($this->gui->getEntry()->id);
+        $skip = [...array_map([XmlTemplate::class, 'key'], $unknown)];
+        $access = $this->usesAccounts() ? [Placeholders::USERNAME, Placeholders::START_PASSWORD] : [Placeholders::REG_CODE];
+        $info = array_values(array_filter(
+            (new TemplateMerger($this->templates->getContent($template), $template['file_name']))->getPlaceholderInfo(),
+            static fn(array $f): bool => XmlTemplate::isFieldName($f['name']) && !in_array($f['key'], $skip, true)
+                && !in_array(Placeholders::canonical($f['name']), $access, true)
+        ));
+        $empty = [];
+        foreach ($letters as $letter) {
+            foreach ($letter->emptyFields($info) as $name) {
+                $empty[$name][] = $letter->label;
+            }
+        }
+        return EmptyHint::text($empty, count($letters), $this->txt(...));
     }
 
     /**
-     * One info line, never blocking: "N records still have open hints"
-     * (link to the check) and, with accounts, how many get the name as
-     * company because the company is empty.
+     * One info line, never blocking: with accounts, how many get the name
+     * as company because the company is empty (gaps are in "Lücken finden").
      */
-    private function openHintLine(array $state): ?\ILIAS\UI\Component\Legacy\Legacy
+    private function noCompanyLine(): ?\ILIAS\UI\Component\Legacy\Legacy
     {
-        $parts = [];
-        if ($state['records'] > 0) {
-            $this->ctrl->setParameter($this->gui, ReviewGui::PARAM_SOURCE, $state['first']);
-            $parts[] = $this->render($this->ui->link()->standard(
-                sprintf($this->txt($state['records'] === 1 ? 'chk_open_hint_one' : 'chk_open_hint'), $state['records']),
-                $this->ctrl->getLinkTarget($this->gui, 'findings')
-            ));
-            $this->ctrl->setParameter($this->gui, ReviewGui::PARAM_SOURCE, null);
+        if (!$this->usesAccounts()) {
+            return null;
         }
-        if ($this->usesAccounts()) {
-            $noCompany = count(array_filter(
-                (new \SchoolAdministration\Modules\TrainerConsultationDay\Booking\AutoCodes($this->dic->database()))->recipients($this->gui->getEntry()->id),
-                static fn($r) => trim($r->get(\SchoolAdministration\Import\StandardField::COMPANY->value)) === ''
-            ));
-            if ($noCompany > 0) {
-                $parts[] = $this->e(sprintf($this->txt('chk_open_hint_company'), $noCompany));
-            }
-        }
-        return $parts === [] ? null : $this->ui->legacy('<p class="text-muted">' . implode(' · ', $parts) . '</p>');
+        $noCompany = count(array_filter(
+            (new \SchoolAdministration\Modules\TrainerConsultationDay\Booking\AutoCodes($this->dic->database()))->recipients($this->gui->getEntry()->id),
+            static fn($r) => trim($r->get(\SchoolAdministration\Import\StandardField::COMPANY->value)) === ''
+        ));
+        return $noCompany === 0 ? null : $this->ui->legacy('<p class="text-muted">' . $this->e(sprintf($this->txt('chk_open_hint_company'), $noCompany)) . '</p>');
     }
 
     private function recipientIndex(): int
@@ -1015,7 +1146,6 @@ final class LettersGui
         if ($this->recheck) {
             // the fields of the new template get their suggested columns (everyday use needs no field mapping)
             (new MappingGui($this->gui, $this->plugin))->applySuggestionsQuietly();
-            (new PlausibilityService($this->dic->database(), $this->dic->resourceStorage()))->check($this->gui->getEntry()->id);
         }
         $this->ctrl->redirect($this->gui, $command);
         exit;

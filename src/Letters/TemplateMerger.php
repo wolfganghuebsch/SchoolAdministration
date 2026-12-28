@@ -91,7 +91,7 @@ final class TemplateMerger
                 $xml = $this->read($zip, $part);
                 $xml = $part === $main
                     ? $this->mergeBody($xml, $letters)
-                    : (new XmlTemplate($xml, $this->format))->render($letters[0]->lookup(...));
+                    : (new XmlTemplate($xml, $this->format))->render($letters[0]->lookup(...), [], $letters[0]->exactNames);
                 if ($this->format === 'docx') {
                     // keep spaces at the start/end of runs after replacing
                     $xml = str_replace('<w:t>', '<w:t xml:space="preserve">', $xml);
@@ -126,7 +126,7 @@ final class TemplateMerger
             $template = new XmlTemplate($body, 'docx');
             $out = [];
             foreach (array_values($letters) as $n => $letter) {
-                $out[] = $this->uniqueIds($template->render($letter->lookup(...), $letter->itemLookups()), $n);
+                $out[] = $this->uniqueIds($template->render($letter->lookup(...), $letter->itemLookups(), $letter->exactNames), $n);
             }
             return $head . implode(self::DOCX_BREAK, $out) . $sect . $tail;
         }
@@ -144,7 +144,7 @@ final class TemplateMerger
         $template = new XmlTemplate($body, 'odt');
         $out = [];
         foreach (array_values($letters) as $letter) {
-            $out[] = $template->render($letter->lookup(...), $letter->itemLookups());
+            $out[] = $template->render($letter->lookup(...), $letter->itemLookups(), $letter->exactNames);
         }
         $style = '<style:style style:name="' . self::ODT_BREAK_STYLE . '" style:family="paragraph">'
             . '<style:paragraph-properties fo:break-before="page"/></style:style>';

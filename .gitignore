@@ -10,3 +10,4 @@
 !/resources/demo/*.xlsx
 .phpunit.result.cache
 CLAUDE.local.md
+/testdata/absent/

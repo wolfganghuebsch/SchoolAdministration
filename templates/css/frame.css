@@ -1,0 +1,31 @@
+/*
+ * SchoolAdministration – object of a group (Hub\Gui\GroupFrame): the view
+ * control with the former sub tabs breaks into several lines instead of
+ * running out of the screen; touch targets of 44 px as in touch.css.
+ */
+.c-toolbar__main-body,
+.c-toolbar__group {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+.c-toolbar__item {
+    max-width: 100%;
+}
+.c-toolbar__item .il-viewcontrol-mode.l-bar__element {
+    flex-wrap: wrap;
+    max-width: 100%;
+}
+.c-toolbar__item .il-viewcontrol-mode .btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+@media (any-pointer: coarse) {
+    .c-toolbar__item .il-viewcontrol-mode .btn {
+        min-height: 44px;
+    }
+    #ilSubTab > li > a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}

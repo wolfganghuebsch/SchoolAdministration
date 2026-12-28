@@ -10,6 +10,7 @@ use SchoolAdministration\Config\Entity;
 use SchoolAdministration\Config\EntityRoleRepository;
 use SchoolAdministration\Config\RoleCatalog;
 use SchoolAdministration\Hub\Entry;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettings;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
@@ -128,7 +129,7 @@ final class BookingSetupService
             return 0;
         }
         $participants = \ilGroupParticipants::_getInstanceByObjId((int) \ilObject::_lookupObjId($setup->grpRefId));
-        $companyRole = (new AutoCodes($this->dic->database()))->companyRole();
+        $companyRole = (new AutoCodes($this->dic->database()))->role($this->entry->id);
         $review = $this->dic->rbac()->review();
         $changes = 0;
         foreach (array_keys((new AccountRepository($this->dic->database()))->byEntry($this->entry->id)) as $userId) {
@@ -248,6 +249,77 @@ final class BookingSetupService
     }
 
     /**
+     * The times or teams of the day changed after "Create" / "Update": the
+     * booking list lacks appointments or still has ones that no longer fit
+     * (booked ones stay on purpose and do not count).
+     */
+    public function slotsOutdated(BookingSetup $setup): bool
+    {
+        $teamIds = array_map(static fn(Team $t) => $t->id, $this->teams->getByEntry($this->entry->id));
+        $slots = SlotPlan::slots($this->day->start, $this->day->end, $this->day->slotMinutes);
+        if ($teamIds === [] || $slots === [] || $this->poolHasSchedule($setup)) {
+            return false;
+        }
+        $plan = SlotSync::plan($teamIds, $slots, $this->existingSlotObjects($setup), static fn(int $objectId) => false);
+        if ($plan['create'] !== []) {
+            return true;
+        }
+        foreach ($plan['remove'] as $object) {
+            if (!$this->hasBookings($object->objectId)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Only title, description and columns of the existing appointments, for
+     * a new room on a locked day: nothing is created or removed, the
+     * reservations are not touched.
+     *
+     * @param callable(Team): array{team: string, room: string, teachers: string} $texts
+     */
+    public function rewriteTexts(BookingSetup $setup, callable $texts, PoolColumns $columns): void
+    {
+        if (!$this->poolExists($setup)) {
+            return;
+        }
+        $poolObjId = (int) \ilObject::_lookupObjId($setup->poolRefId);
+        try {
+            $columnIds = $columns->ensure($poolObjId);
+        } catch (\Throwable) {
+            $columnIds = null;
+        }
+        $teams = [];
+        foreach ($this->teams->getByEntry($this->entry->id) as $team) {
+            $teams[$team->id] = $team;
+        }
+        foreach ($this->existingSlotObjects($setup) as $object) {
+            if (isset($teams[$object->teamId])) {
+                $this->writeSlot($poolObjId, $object->objectId, $texts($teams[$object->teamId]), $object->from, $object->to, $columns, $columnIds);
+            }
+        }
+    }
+
+    /**
+     * Group and pool are named after the date ("Sprechtag 12.02.2027"): the
+     * new date also there, unless somebody gave them another title.
+     */
+    public function renameObjects(BookingSetup $setup, string $old, string $new): void
+    {
+        foreach ([[$this->groupExists($setup), $setup->grpRefId], [$this->poolExists($setup), $setup->poolRefId]] as [$exists, $refId]) {
+            if (!$exists || $old === $new) {
+                continue;
+            }
+            $object = \ilObjectFactory::getInstanceByRefId($refId, false);
+            if ($object instanceof \ilObject && $object->getTitle() === $old) {
+                $object->setTitle($new);
+                $object->update();
+            }
+        }
+    }
+
+    /**
      * Creates or updates everything of the plan.
      *
      * Booked appointments get new texts too (title, description, columns),
@@ -287,19 +359,8 @@ final class BookingSetupService
             $columnIds = null;
         }
         $result['columns'] = $columnIds !== null;
-        $write = function (int $objectId, Team $team, string $from, string $to) use ($texts, $poolObjId, $columns, $columnIds): int {
-            $t = $texts($team);
-            $title = SlotSync::title($t['team'], $from, $to, $columnIds === null ? $t['room'] : '');
-            if ($objectId > 0) {
-                $this->updateObject($objectId, $title, $t['teachers']);
-            } else {
-                $objectId = $this->createObject($poolObjId, $title, $t['teachers']);
-            }
-            if ($columnIds !== null) {
-                $columns->write($poolObjId, $objectId, $columnIds, $t['team'], $t['room']);
-            }
-            return $objectId;
-        };
+        $write = fn(int $objectId, Team $team, string $from, string $to): int
+            => $this->writeSlot($poolObjId, $objectId, $texts($team), $from, $to, $columns, $columnIds);
         $teams = [];
         foreach ($this->teams->getByEntry($this->entry->id) as $team) {
             $teams[$team->id] = $team;
@@ -407,7 +468,7 @@ final class BookingSetupService
     public function trainerRoles(BookingSetup $setup): array
     {
         $rbac = $this->dic->rbac();
-        $roles = (new RoleCatalog($rbac->review()))->filterValid((new EntityRoleRepository($this->dic->database()))->getRoles(Entity::COMPANIES));
+        $roles = (new RoleCatalog($rbac->review()))->filterValid((new EntityRoleRepository($this->dic->database()))->getRoles(Audience::entity($this->day->audience)));
         if ($this->groupExists($setup)) {
             $member = (new \ilObjGroup($setup->grpRefId, true))->getDefaultMemberRole();
             if ($member > 0) {
@@ -497,9 +558,12 @@ final class BookingSetupService
         $db = $this->dic->database();
         $set = $db->queryF(
             'SELECT DISTINCT e.obj_id, b.grp_ref_id FROM xsa_tcd_booking b JOIN xsa_entry e ON e.id = b.entry_id '
-            . 'WHERE b.login_target = %s AND e.obj_id <> %s AND e.event_date >= %s AND b.grp_ref_id > 0',
-            ['text', 'integer', 'date'],
-            [BookingSetup::LOGIN_VIEW, $this->entry->objId, date('Y-m-d')]
+            . 'LEFT JOIN xsa_tcd_day d ON d.entry_id = b.entry_id '
+            . 'WHERE b.login_target = %s AND e.obj_id <> %s AND e.event_date >= %s AND b.grp_ref_id > 0 '
+            // companies and parents have different roles, each with its own start page
+            . 'AND CASE WHEN COALESCE(d.audience, %s) = %s THEN 1 ELSE 0 END = %s',
+            ['text', 'integer', 'date', 'text', 'text', 'integer'],
+            [BookingSetup::LOGIN_VIEW, $this->entry->objId, date('Y-m-d'), Audience::COMPANIES, Audience::COMPANIES, $this->day->forParents() ? 0 : 1]
         );
         $titles = [];
         while ($row = $db->fetchAssoc($set)) {
@@ -694,11 +758,11 @@ final class BookingSetupService
         return array_values(array_filter($path, static fn(int $id) => $id !== $refId));
     }
 
-    /** @return list<int> valid global roles of the companies */
+    /** @return list<int> valid global roles of the companies, on a day for parents of the parents */
     private function companyRoles(): array
     {
         $review = $this->dic->rbac()->review();
-        return array_values((new RoleCatalog($review))->filterValid((new EntityRoleRepository($this->dic->database()))->getRoles(Entity::COMPANIES)));
+        return array_values((new RoleCatalog($review))->filterValid((new EntityRoleRepository($this->dic->database()))->getRoles(Audience::entity($this->day->audience))));
     }
 
     private function areaAccess(): AreaAccessService
@@ -737,6 +801,11 @@ final class BookingSetupService
         $group->putInTree($parentRefId);
         $group->setPermissions($parentRefId);
         $group->updateGroupType(\ilGroupConstants::GRP_TYPE_CLOSED);
+        if ($this->day->forParents()) {
+            // parents do not see each other's names (only stored by update())
+            $group->setShowMembers(false);
+            $group->update();
+        }
 
         $sort = new \ilContainerSortingSettings($group->getId());
         $sort->setSortMode(\ilContainer::SORT_TITLE);
@@ -838,6 +907,26 @@ final class BookingSetupService
         $object->setNrOfItems(1);
         $object->save();
         return $object->getId();
+    }
+
+    /**
+     * One appointment object with its texts; $objectId 0 = a new one.
+     *
+     * @param array{team: string, room: string, teachers: string} $t
+     * @param array|null $columnIds null = the pool has no columns, the room goes into the title
+     */
+    private function writeSlot(int $poolObjId, int $objectId, array $t, string $from, string $to, PoolColumns $columns, ?array $columnIds): int
+    {
+        $title = SlotSync::title($t['team'], $from, $to, $columnIds === null ? $t['room'] : '');
+        if ($objectId > 0) {
+            $this->updateObject($objectId, $title, $t['teachers']);
+        } else {
+            $objectId = $this->createObject($poolObjId, $title, $t['teachers']);
+        }
+        if ($columnIds !== null) {
+            $columns->write($poolObjId, $objectId, $columnIds, $t['team'], $t['room']);
+        }
+        return $objectId;
     }
 
     /** Only title and description; reservations are not touched. */

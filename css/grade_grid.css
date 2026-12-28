@@ -1,0 +1,74 @@
+/*
+ * Notenabfrage: compact grid like a spreadsheet. The UI framework has no
+ * grid input, hence own CSS. Fine grid lines, inputs fill the cell, sticky
+ * header and name column inside an own scroll area.
+ */
+.xsa-grade-scroll {
+    max-height: 70vh; overflow: auto; display: inline-block; max-width: 100%;
+    border: 1px solid #b0b0b0; margin-bottom: 8px;
+}
+.xsa-grade-grid { border-collapse: separate; border-spacing: 0; width: auto; background: #fff; }
+.xsa-grade-grid th, .xsa-grade-grid td {
+    border-right: 1px solid #c8c8c8; border-bottom: 1px solid #c8c8c8; padding: 0; height: 26px;
+}
+/* header: vertical titles, stays on top */
+.xsa-grade-grid thead th {
+    position: sticky; top: 0; z-index: 2; background: #f3f3f3; vertical-align: bottom; text-align: center; padding: 4px 2px;
+}
+.xsa-grade-grid th.xsa-vert > span {
+    display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg);
+    white-space: nowrap; max-height: 12em; overflow: hidden; text-overflow: ellipsis; font-weight: normal;
+}
+/* name column: as wide as the longest name, stays on the left */
+.xsa-grade-grid th.xsa-name {
+    position: sticky; left: 0; z-index: 1; background: #f8f8f8; white-space: nowrap; text-align: left;
+    padding: 0 6px; font-weight: normal;
+}
+.xsa-grade-grid thead th.xsa-corner { z-index: 3; background: #f3f3f3; vertical-align: bottom; padding: 4px 6px; font-weight: bold; }
+/* cells: narrow, the input fills them completely */
+.xsa-grade-grid td.xsa-cell { width: 36px; min-width: 36px; max-width: 36px; text-align: center; vertical-align: middle; position: relative; }
+.xsa-grade-grid input.xsa-grade {
+    display: block; width: 100%; height: 26px; margin: 0; padding: 0; border: 0; border-radius: 0;
+    box-shadow: none; outline: none; background: transparent; text-align: center; font: inherit;
+}
+.xsa-grade-grid input.xsa-grade::-webkit-calendar-picker-indicator { display: none !important; }
+/* active cell */
+.xsa-grade-grid td.xsa-cell:focus-within { outline: 2px solid #1a73e8; outline-offset: -2px; background: #fff; }
+/* changed, not yet saved */
+.xsa-grade-grid td.xsa-dirty { background: #fff8d6; }
+/* row hover instead of zebra */
+.xsa-grade-grid tbody tr:hover td, .xsa-grade-grid tbody tr:hover th.xsa-name { background-color: #eef4fb; }
+/* not editable (other teachers' subjects, mean) */
+.xsa-grade-grid td.xsa-locked { background: #f0f0f0; color: #555; }
+/* grades of other teachers: small corner mark, the values show on hover */
+.xsa-grade-grid td.xsa-others::after {
+    content: ""; position: absolute; top: 1px; right: 1px; pointer-events: none;
+    border-style: solid; border-width: 0 6px 6px 0; border-color: transparent #6c757d transparent transparent;
+}
+/* a grade that is not in the scale: red; a refused key flashes */
+.xsa-grade-grid td.xsa-invalid { background: #f8d7da; }
+.xsa-grade-grid td.xsa-refused { background: #f5c2c7; transition: background 0.1s; }
+.xsa-grade-error[hidden] { display: none; }
+/* Schüler*innen › Tabelle bearbeiten: the same grid with text cells */
+.xsa-data-grid thead th { text-align: left; font-weight: bold; padding: 4px 6px; white-space: nowrap; }
+.xsa-data-grid td.xsa-cell { width: auto; min-width: 10em; max-width: none; text-align: left; }
+.xsa-data-grid input.xsa-grade { text-align: left; padding: 0 6px; }
+.xsa-data-grid td.xsa-locked { padding: 0 6px; }
+.xsa-data-grid th.xsa-sel, .xsa-data-grid td.xsa-sel { width: 28px; min-width: 28px; text-align: center; vertical-align: middle; padding: 0 4px; }
+.xsa-data-grid td.xsa-text { padding: 0 6px; white-space: nowrap; }
+.xsa-sheet-actions { margin: 8px 0; }
+/* Schüler*innen › Übersicht: narrow centred yes/no columns */
+.xsa-data-grid td.xsa-text.xsa-center { min-width: 0; text-align: center; padding: 0 12px; }
+.xsa-data-grid td.xsa-center img.icon { width: 16px; height: 16px; vertical-align: middle; }
+/* lists of Schüler*innen, Eltern, Betriebe: rows striped, the name column not coloured on its own */
+.xsa-data-grid tbody th.xsa-name { background: #fff; }
+.xsa-data-grid tbody tr:nth-child(even) td, .xsa-data-grid tbody tr:nth-child(even) th.xsa-name { background-color: #f2f6fa; }
+.xsa-data-grid tbody tr:hover td, .xsa-data-grid tbody tr:hover th.xsa-name { background-color: #e1ecf7; }
+.xsa-data-grid tbody tr td.xsa-dirty { background-color: #fff8d6; }
+/* Klassengeschäfte › Abhaken: tick columns narrow and centred, note columns wider, totals at the bottom */
+.xsa-sbm-grid thead th { white-space: normal; max-width: 10em; vertical-align: bottom; }
+.xsa-sbm-grid thead th.xsa-sbm-checkhead { text-align: center; }
+.xsa-sbm-grid td.xsa-sbm-check { min-width: 4em; width: auto; text-align: center; }
+.xsa-grade-grid input.xsa-grade[type="checkbox"] { display: inline-block; width: 16px; height: 16px; margin: 0; vertical-align: middle; cursor: pointer; }
+.xsa-sbm-grid td.xsa-sbm-note { min-width: 14em; }
+.xsa-sbm-grid tfoot th, .xsa-sbm-grid tfoot td { background: #f3f3f3; font-weight: bold; border-top: 2px solid #b0b0b0; }

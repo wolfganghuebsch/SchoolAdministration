@@ -34,7 +34,7 @@ final class AccountDefaults
 
     public function skipPassword(): bool
     {
-        return $this->settings->getBool(self::SKIP_PASSWORD, false);
+        return $this->settings->getBool(self::SKIP_PASSWORD, true);
     }
 
     public function skipProfile(): bool

@@ -1,0 +1,23 @@
+/* A letter as a sheet of paper (Letters\LetterSheet): every length is a
+   multiple of --xsa-pt, one point of the page, so the sheet shrinks as a
+   whole and never runs out of a small screen. */
+.xsa-paper { container-type: inline-size; max-width: 720px; margin: 0 0 1.5em; }
+.xsa-paper-page {
+    --xsa-pt: calc(100cqw / var(--xsa-w));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    color: #000;
+    box-shadow: 0 0 0 1px #ccc, 0 2px 8px rgba(0, 0, 0, .15);
+    overflow: hidden;
+    -webkit-text-size-adjust: none;
+    text-size-adjust: none;
+}
+.xsa-paper-p { position: relative; margin: 0; white-space: pre-wrap; overflow-wrap: break-word; }
+.xsa-paper-foot { margin-top: auto; }
+.xsa-paper-box { position: absolute; box-sizing: border-box; text-indent: 0; text-align: left; }
+.xsa-paper-tab { position: absolute; white-space: nowrap; }
+.xsa-paper table { border-collapse: collapse; }
+.xsa-paper td { vertical-align: top; padding: 0 calc(var(--xsa-pt) * 5.4); }
+.xsa-paper .xsa-paper-lines td { border: 1px solid #000; }

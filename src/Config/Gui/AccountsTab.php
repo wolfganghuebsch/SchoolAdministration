@@ -71,6 +71,9 @@ final class AccountsTab extends ConfigTab
                 'prefix' => $field->text($this->txt('tp_login_prefix'), $this->txt('tp_login_prefix_info'))
                     ->withMaxLength(LoginName::PREFIX_LENGTH)
                     ->withValue(AccountAccess::loginPrefix()),
+                'prefix_el' => $field->text($this->txt('tp_login_prefix_el'), $this->txt('tp_login_prefix_el_info'))
+                    ->withMaxLength(LoginName::PREFIX_LENGTH)
+                    ->withValue(AccountAccess::loginPrefix(true)),
                 'days' => $field->numeric($this->txt('tp_access_days'), $this->txt('tp_access_days_info'))
                     ->withRequired(true)
                     ->withValue($service->accessDays())
@@ -99,6 +102,7 @@ final class AccountsTab extends ConfigTab
         }
         $service = new AccountAccess();
         $service->saveLoginPrefix((string) ($data['acc']['prefix'] ?? ''));
+        $service->saveLoginPrefix((string) ($data['acc']['prefix_el'] ?? ''), true);
         $service->saveAccessDays((int) $data['acc']['days']);
         StartPasswordFormat::save((string) ($data['acc']['pw_format'] ?? ''), (int) ($data['acc']['pw_length'] ?? 0));
         $this->success('cfg_saved');

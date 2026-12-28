@@ -1,0 +1,26 @@
+Turn the timetable I give you into a file for the class book in ILIAS.
+
+Give me the result as a CSV file (UTF-8, separator semicolon) or as an Excel file with exactly one sheet. In Excel all cells must be text, otherwise "1-2" becomes a date.
+
+If it is a plan for the week, exactly like this:
+- Row 1: Lesson;Monday;Tuesday;Wednesday;Thursday;Friday
+- Then one row per lesson, on the left the number of the lesson (1, 2, 3 …).
+- The cells hold only the subject, short, at most 10 characters: no rooms, no teachers, no times.
+- Free lessons stay empty.
+- If the plan changes every two weeks, the column "Week" follows "Lesson". Every lesson is then there twice, once with "odd" and once with "even".
+
+If it is topics for single days, exactly like this:
+- Row 1: Date;Lesson;Subject;Content
+- Then one row per lesson, the date as DD.MM.YYYY. Double lessons as "1-2".
+
+Example for the week:
+Lesson;Monday;Tuesday;Wednesday;Thursday;Friday
+1;German;Maths;LF 1;LF 2;English
+2;German;Maths;LF 1;LF 2;English
+3;Politics;Sport;LF 1;LF 3;
+
+Example for single days:
+Date;Lesson;Subject;Content
+11.01.2027;1-2;German;Writing business letters
+
+Do not name any students. Ask only if a lesson cannot be read. Otherwise give me the file directly.

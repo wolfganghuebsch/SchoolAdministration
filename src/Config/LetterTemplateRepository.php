@@ -35,11 +35,11 @@ final class LetterTemplateRepository
         return self::DEFAULT_SETTING . $module;
     }
 
-    /** @return list<array{id: int, title: string, rid: string, file_name: string, created: int}> */
+    /** @return list<array{id: int, title: string, rid: string, file_name: string, created: int, src_ref_id: int, src_version: int}> */
     public function getAll(): array
     {
         $set = $this->db->queryF(
-            'SELECT id, title, rid, file_name, created FROM ' . self::TABLE . ' WHERE module = %s ORDER BY title, id',
+            'SELECT id, title, rid, file_name, created, src_ref_id, src_version FROM ' . self::TABLE . ' WHERE module = %s ORDER BY title, id',
             ['text'],
             [$this->module]
         );
@@ -54,7 +54,7 @@ final class LetterTemplateRepository
     public function get(int $id): ?array
     {
         $set = $this->db->queryF(
-            'SELECT id, title, rid, file_name, created FROM ' . self::TABLE . ' WHERE id = %s AND module = %s',
+            'SELECT id, title, rid, file_name, created, src_ref_id, src_version FROM ' . self::TABLE . ' WHERE id = %s AND module = %s',
             ['integer', 'text'],
             [$id, $this->module]
         );
@@ -62,7 +62,8 @@ final class LetterTemplateRepository
         return $row ? $this->toArray($row) : null;
     }
 
-    public function add(string $title, string $rid, string $fileName, int $ownerId): int
+    /** $srcRefId/$srcVersion: the template is a copy of that version of an ILIAS file object. */
+    public function add(string $title, string $rid, string $fileName, int $ownerId, int $srcRefId = 0, int $srcVersion = 0): int
     {
         $id = $this->db->nextId(self::TABLE);
         $this->db->insert(self::TABLE, [
@@ -73,8 +74,29 @@ final class LetterTemplateRepository
             'file_name' => ['text', $fileName],
             'created' => ['integer', time()],
             'owner' => ['integer', $ownerId],
+            'src_ref_id' => ['integer', $srcRefId],
+            'src_version' => ['integer', $srcVersion],
         ]);
         return $id;
+    }
+
+    /** A newer copy of the ILIAS file (the caller removes the old resource). */
+    public function replaceFile(int $id, string $rid, string $fileName, int $srcVersion): void
+    {
+        $this->db->update(self::TABLE, [
+            'rid' => ['text', $rid],
+            'file_name' => ['text', $fileName],
+            'src_version' => ['integer', $srcVersion],
+        ], ['id' => ['integer', $id], 'module' => ['text', $this->module]]);
+    }
+
+    /** The template is no longer a copy of an ILIAS file ("Aktualisieren" no longer applies). */
+    public function unlinkSource(int $id): void
+    {
+        $this->db->update(self::TABLE, [
+            'src_ref_id' => ['integer', 0],
+            'src_version' => ['integer', 0],
+        ], ['id' => ['integer', $id], 'module' => ['text', $this->module]]);
     }
 
     /** Id of the default template: the one set, else the first uploaded; 0 if there is none. */
@@ -123,6 +145,8 @@ final class LetterTemplateRepository
             'rid' => (string) $row['rid'],
             'file_name' => (string) ($row['file_name'] ?? ''),
             'created' => (int) ($row['created'] ?? 0),
+            'src_ref_id' => (int) ($row['src_ref_id'] ?? 0),
+            'src_version' => (int) ($row['src_version'] ?? 0),
         ];
     }
 }

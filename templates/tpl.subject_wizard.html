@@ -1,0 +1,14 @@
+<div id="{ELEMENT_ID}" class="xsa-subjwzd form-inline">
+	<!-- BEGIN row -->
+	<div class="wzdrow">
+		<input type="text" class="form-control" size="30" maxlength="255" id="{ID}_{INDEX}_title" name="{POST_VAR}[title][{INDEX}]" value="{TITLE}" placeholder="{TITLE_LABEL}" aria-label="{TITLE_LABEL}"/>
+		<select class="form-control" id="{ID}_{INDEX}_usr" name="{POST_VAR}[usr][{INDEX}]" aria-label="{USR_LABEL}">
+			<!-- BEGIN option -->
+			<option value="{OPT_VALUE}"{OPT_SELECTED}>{OPT_TEXT}</option>
+			<!-- END option -->
+		</select>
+		<button type="button" class="xsasubj_add btn btn-link" aria-label="{ADD_LABEL}" onclick="javascript: void(0); return false;">{ADD_BUTTON}</button>
+		<button type="button" class="xsasubj_remove btn btn-link" aria-label="{REMOVE_LABEL}" onclick="javascript: void(0); return false;">{REMOVE_BUTTON}</button>
+	</div>
+	<!-- END row -->
+</div>

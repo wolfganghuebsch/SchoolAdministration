@@ -52,6 +52,12 @@ final class TrashPurge
     {
         $db = $this->dic->database();
         (new EntryService($this->plugin, new EntryRepository($db)))->deleteAll($objId, (new AccountDefaults())->deleteMail());
+        // appointments of tab "Termine" leave the group and school calendars at once (user decision 2026-12-18)
+        (new \SchoolAdministration\Events\EventCalendar($db, new \SchoolAdministration\Events\EventRepository($db)))->deleteObject($objId, true);
+        // the tab "Schulias" of its group offers to set it up again
+        (new GroupLink($db))->delete($objId);
+        // it takes part in no consultation day of another class any more
+        (new \SchoolAdministration\Modules\TrainerConsultationDay\Data\DayClasses($db))->deleteObject($objId);
         $rbac = $this->dic->rbac();
         (new AreaAccessService($db, $rbac->review(), $rbac->admin()))->resetStartingPointsTo($refIds);
     }

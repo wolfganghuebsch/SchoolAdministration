@@ -18,9 +18,10 @@ final class Intro
 
     /**
      * Any visible HTML and any hidden HTML (e.g. several paragraphs).
-     * $id must be unique on the page.
+     * $id must be unique on the page, $label is the language key of the
+     * line to open it.
      */
-    public static function compose(\ilPlugin $plugin, string $visible, string $hidden, string $id): string
+    public static function compose(\ilPlugin $plugin, string $visible, string $hidden, string $id, string $label = 'more_info'): string
     {
         if ($hidden === '') {
             return $visible;
@@ -28,7 +29,7 @@ final class Intro
         $accordion = new \ilAccordionGUI();
         $accordion->setId('xsa_more_' . $id);
         $accordion->setBehaviour(\ilAccordionGUI::ALL_CLOSED);
-        $accordion->addItem(self::e($plugin->txt('more_info')), $hidden);
+        $accordion->addItem(self::e($plugin->txt($label)), $hidden);
         return $visible . $accordion->getHTML();
     }
 

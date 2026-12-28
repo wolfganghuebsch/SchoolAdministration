@@ -61,14 +61,47 @@ final class DeleteSourcesJob extends \ilCronJob
             global $DIC;
             $result = new \ilCronJobResult();
             $service = new RetentionService(new Settings(), $DIC->database());
-            if (!$service->isEnabled()) {
-                $result->setStatus(\ilCronJobResult::STATUS_NO_ACTION);
-                $result->setMessage($this->plugin->txt('cron_result_retention_off'));
-                return $result;
+            $messages = [];
+            $count = 0;
+            if ($service->isEnabled()) {
+                $count = $service->run();
+                $messages[] = sprintf($this->plugin->txt('cron_result_deleted'), $count);
+            } else {
+                $messages[] = $this->plugin->txt('cron_result_retention_off');
             }
-            $count = $service->run();
+            // Absentismus has its own periods (Modules › Absentismus) and always runs,
+            // also when the module is switched off (its data still exist)
+            $absent = (new \SchoolAdministration\Modules\Absent\AbsentRetention($this->plugin, $DIC->database(), $DIC->resourceStorage()))->run();
+            $count += $absent['cases'] + $absent['classes'];
+            $messages[] = sprintf($this->plugin->txt('cron_result_absent_deleted'), $absent['cases'], $absent['classes']);
+            // central class lists (Verwaltung › Klassenlisten): same period as Absentismus classes
+            $absentSettings = new \SchoolAdministration\Modules\Absent\Config\AbsentSettings();
+            $filed = \SchoolAdministration\School\FiledLetters::purge($DIC->database(), $DIC->resourceStorage(), $absentSettings);
+            $count += $filed;
+            $messages[] = sprintf($this->plugin->txt('cron_result_filed_deleted'), $filed);
+            $lists = $absentSettings->keepOn()
+                ? (new \SchoolAdministration\School\ClassListRetention($DIC->database(), $absentSettings->keepClassDays(), $DIC->resourceStorage()))->run()
+                : 0;
+            $count += $lists;
+            $messages[] = sprintf($this->plugin->txt('cron_result_class_lists_deleted'), $lists);
+            // Notenabfrage: a query is deleted its period after the deadline (also when the module is off)
+            $grades = (new \SchoolAdministration\Modules\Grades\GradeRetention($this->plugin, $DIC->database()))->run();
+            $count += $grades;
+            $messages[] = sprintf($this->plugin->txt('cron_result_grades_deleted'), $grades);
+            // Gefährdung der Versetzung: a conference is deleted its period after the conference date (also when the module is off)
+            $promoRisk = (new \SchoolAdministration\Modules\PromoRisk\PromoRiskRetention($this->plugin, $DIC->database(), $DIC->resourceStorage()))->run();
+            $count += $promoRisk;
+            $messages[] = sprintf($this->plugin->txt('cron_result_pr_deleted'), $promoRisk);
+            // Klassenbuch: a period after the school year the class left in (also when the module is off)
+            $books = (new \SchoolAdministration\Modules\ClassBook\ClassBookRetention($this->plugin, $DIC->database()))->run();
+            $count += $books;
+            $messages[] = sprintf($this->plugin->txt('cron_result_cb_deleted'), $books);
+            // accounts of the plugin: the period after the end of their access
+            $accounts = (new \SchoolAdministration\Accounts\AccountRetention($DIC->database()))->run();
+            $count += $accounts;
+            $messages[] = sprintf($this->plugin->txt('cron_result_accounts_deleted'), $accounts);
             $result->setStatus($count > 0 ? \ilCronJobResult::STATUS_OK : \ilCronJobResult::STATUS_NO_ACTION);
-            $result->setMessage(sprintf($this->plugin->txt('cron_result_deleted'), $count));
+            $result->setMessage(implode(' ', $messages));
             return $result;
         });
     }

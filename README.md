@@ -1,8 +1,8 @@
-# School Administration for ILIAS 10 (SchoolAdministration)
+# Schulias – Class Data Manager for ILIAS 10 (SchoolAdministration)
 
 **English** · [Deutsch](README.de.md)
 
-Repository object plugin for ILIAS 10 (ID `xsa`) for the everyday work of a school. A "School Administration" object holds modules; the first one is the **trainer consultation day** (*Ausbildungssprechtag*): read the class list, write letters with login data to the companies, and let the trainers book appointments with the teachers. The plugin works with native ILIAS objects (groups, booking pools, roles, local accounts, mail) and only puts a simpler interface on top. German and English.
+Repository object plugin for ILIAS 10 (ID `xsa`) for the everyday work of a school. A "Schulias" object holds modules; the first one is the **consultation day** (*Sprechtag*): read the class list, write letters with login data to the companies, and let the trainers book appointments with the teachers. The second module, **Brief schreiben** (*write a letter*, off by default), offers every letter that fits one student, e.g. about absence from school with the whole procedure: letters from Word templates, talks, notes with attachments, reminders and automatic deletion. The plugin works with native ILIAS objects (groups, booking pools, roles, local accounts, mail) and only puts a simpler interface on top. German and English.
 
 Contents: [Quick install](#quick-install) · [ILIAS in Docker](#ilias-in-docker) · [Update](#update) · [Uninstall](#uninstall) · [Overview](#overview) · [Data protection](#data-protection) · [License](#license)
 
@@ -34,9 +34,9 @@ cd "$ILIAS" && sudo -u "$(stat -c '%U' vendor)" env COMPOSER_ALLOW_SUPERUSER=1 c
 
 1. **Administration → Plugins → SchoolAdministration → Install**, then **Activate**.
 2. **Configure → System** checks the server and the ILIAS settings (✓ found, ✗ missing) and shows the install command for exactly the missing packages.
-3. **Administration → System Settings and Maintenance → Cron Jobs:** activate the two jobs of the plugin ("School administration: booking mails" and "School Administration: delete files"). For mails to the outside also **Communication → Mail → External E-Mails**.
-4. **Configure → General:** roles (teachers, companies …), areas and permissions (who may create the object, where), letter details (school name, ILIAS address in the letter). **Accounts & access:** start password (default 6 digits) and defaults of the trainer accounts. **Modules → Trainer consultation day:** defaults, mails, letter templates.
-5. **Try it out:** **Configure → System → Demo data** offers an invented class list (18 trainees, 10 companies, same columns as a school export). Create a School Administration object, add a trainer consultation day and upload the file in step 1. A sample letter template is in `resources/letters/` ([docs/LETTER_TEMPLATE.md](docs/LETTER_TEMPLATE.md)).
+3. **Administration → System Settings and Maintenance → Cron Jobs:** activate the two jobs of the plugin ("Schulias – Class Data Manager: booking mails" and "Schulias – Class Data Manager: delete files"). For mails to the outside also **Communication → Mail → External E-Mails**.
+4. **Configure → General:** roles (teachers, companies …), areas and permissions (who may create the object, where), letter details (school name, ILIAS address in the letter). **Accounts & access:** start password (default 6 digits) and defaults of the trainer accounts. **Modules → Consultation day:** defaults, mails, letter templates.
+5. **Try it out:** the invented [demo data set](resources/demo/README.md) sets up a test installation in a few minutes: read in `demo_settings.zip` under **Configure → System → Back up settings**, create a "Schulias" object, choose the programme "Demo: Berufsfachschule" and click "Fill with demo data". Excel lists for practice are included. All files together: **Configure → System → Download demo data set**.
 
 ## ILIAS in Docker
 
@@ -73,6 +73,18 @@ docker exec ilias10 sh -c 'apt-get update && apt-get install -y --no-install-rec
 
 **Update:** on the host `sudo -u www-data git -C /var/www/html/ilias/public/Customizing/global/plugins/Services/Repository/RepositoryObject/SchoolAdministration pull --ff-only`, then block 2, then **Update** in the administration.
 
+## Tab "Schulias" in groups and courses
+
+Optional: the small extra plugin `SchoolAdministrationTab` shows teachers the tab "Schulias" in every group and course. It comes with the plugin and is copied once to its own folder, again after every update:
+
+```sh
+PLUGINS=/var/www/html/ilias/public/Customizing/global/plugins/Services     # adjust
+sudo -u www-data mkdir -p "$PLUGINS/UIComponent/UserInterfaceHook"
+sudo -u www-data cp -R "$PLUGINS/Repository/RepositoryObject/SchoolAdministration/companion/vendor/SchoolAdministrationTab" "$PLUGINS/UIComponent/UserInterfaceHook/"
+```
+
+Then `composer du` as above and **Administration → Plugins → SchoolAdministrationTab → Install** and **Activate**. What is still missing then stands on top of every page of the configuration of SchoolAdministration, each with a button. There **Create folder …** also makes the "Folder for Schulias objects": it holds what teachers make with the tab. You confirm place and roles first; the chosen roles get "visible" and "read" there. An existing category is chosen under **General → Areas**; then you set the permissions yourself. Nothing changes in the groups themselves. Assign existing objects to their group once under **General → Assignment**. **General → Areas** also sets where teachers make new objects: only with the tab (new installations), only in the repository, or both (after an update). With "only as a tab" this extra plugin is required.
+
 ## Update
 
 Without Docker (with Docker: [ILIAS in Docker](#ilias-in-docker)):
@@ -87,28 +99,32 @@ cd "$ILIAS" && sudo -u "$(stat -c '%U' vendor)" env COMPOSER_ALLOW_SUPERUSER=1 c
 
 Then **Administration → Plugins → SchoolAdministration → Update**. Between `composer du` and this click the plugin is inactive for everyone (ILIAS reports "update required"). The data of the plugin stay.
 
+Back up the database, the ILIAS data directory and the plugin folder first: the way back needs the old plugin folder **and** the database backup. After an update from 1.0.0 the automatic deletion of the companies' accounts is off; switch it on in **Configure → Modules → Consultation Day → Retention**.
+
 ## Uninstall
 
-Uninstalling in ILIAS deletes **all School Administration objects** with everything that belongs to them: data sources, settings, teams, letters, the ILIAS groups and booking pools of the consultation days, and the trainer accounts the plugin created (they get a notice mail first if this is switched on under Accounts & access). Then all tables `xsa_…` and the settings of the plugin are deleted. Global roles, the start page rules of the roles, the login page and uploaded ILIAS files stay. To keep a consultation day, do not uninstall; deactivate the plugin instead.
+Uninstalling in ILIAS deletes **all Schulias objects** with everything that belongs to them: data sources, settings, teams, letters, the ILIAS groups and booking pools of the consultation days, and the trainer accounts the plugin created (they get a notice mail first if this is switched on under Accounts & access). Then all tables `xsa_…` and the settings of the plugin are deleted. Global roles, the start page rules of the roles, the login page and uploaded ILIAS files stay. To keep a consultation day, do not uninstall; deactivate the plugin instead.
 
 ## Overview
 
-The trainer consultation day is one workflow in five steps for teachers:
+The consultation day is one workflow in five steps for teachers:
 
-1. **Date:** day, times, length of a talk, teams (room, teachers, classes).
-2. **Data:** upload the class list (CSV, XLSX, XLS, ODS) or pick ILIAS files; map the columns; a plausibility check shows missing or odd values (it never blocks).
-3. **Access:** one ILIAS account per company letter (or a registration code); group and booking pool are created by the plugin.
-4. **Letter:** Word/ODT template of the school with merge fields, preview, print (Word or PDF); start passwords are set when printing. "Letters are sent" locks the day.
-5. **Bookings:** trainers book in a simple timetable; overview, Excel/CSV export and door signs for the teachers; booking mails and a reminder mail.
+1. **Date:** day, times, length of a talk, who is invited (companies or parents), invitation by letter or by e-mail, teams (room, teachers, classes).
+2. **Data:** the students of the object (tab "Students", missing or wrong values under "Find gaps"); choose who gets an invitation (trainer or company; for parents: only of minors or all).
+3. **Access:** one ILIAS account per invitation (or a registration code); group and booking pool are created by the plugin.
+4. **Letter:** Word/ODT template of the school with merge fields, preview, print (Word or PDF); start passwords are set when printing. "Mark as sent" locks the day, "Annul sending" opens it again. Or **E-mail:** mail text, preview and sending of the invitations.
+5. **Bookings:** trainers or parents book in a simple timetable; overview, Excel/CSV export and door signs for the teachers; booking mails and a reminder mail.
+
+Further modules, switched on one by one in the administration: **Brief schreiben** (single letters, also with procedures for absence from school), **Notenabfrage** (collect grades or assessments from the teachers of a class), **Klassenbuch** (class register: attendance, remarks, subject and content per lesson, statistics) and **Gefährdung der Versetzung** (promotion at risk: levels per subject in a matrix, notices as a mail merge from the Word template of the education programme, to parents or adult students).
 
 Details for administrators: [docs/FEATURES.md](docs/FEATURES.md). Recommended login page for companies and parents: [docs/LOGIN_PAGE.md](docs/LOGIN_PAGE.md).
 
 ## Data protection
 
-The plugin stores the uploaded class lists in the ILIAS database and deletes them after a set number of days after the consultation day (cron job "School Administration: delete files", default 90 days). Start passwords are never stored. Mails only go through the ILIAS mail system. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Schools are responsible for using the plugin in line with their data protection rules. The software is provided without warranty (see GPL-3.0).
+The plugin stores the uploaded class lists in the ILIAS database and deletes them after a set number of days after the consultation day (cron job "Schulias – Class Data Manager: delete files", default 90 days). Start passwords are never stored. Mails only go through the ILIAS mail system. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Schools are responsible for using the plugin in line with their data protection rules. The software is provided without warranty (see GPL-3.0).
 
 ## License
 
 Copyright © 2026 Wolfgang Hübsch and contributors.
 
-School Administration is distributed under the **GNU General Public License, version 3 or later** (SPDX: `GPL-3.0-or-later`). See [LICENSE](LICENSE). ILIAS and separately installed tools retain their own licenses.
+Schulias is distributed under the **GNU General Public License, version 3 or later** (SPDX: `GPL-3.0-or-later`). See [LICENSE](LICENSE). ILIAS and separately installed tools retain their own licenses.

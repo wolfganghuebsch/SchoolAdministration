@@ -5,18 +5,15 @@ declare(strict_types=1);
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
 use SchoolAdministration\Import\StandardField as F;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedBy;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetup;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObject;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\TrainerBooking;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\MissingLetterData;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\MissingRepository;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\PlausibilityService;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Recipients\Recipient;
 use SchoolAdministration\Recipients\RecipientGrouper;
-use SchoolAdministration\Recipients\TraineeFilter;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -35,7 +32,7 @@ use SchoolAdministration\UI\ListTable;
  */
 final class StaffOverviewGui
 {
-    public const COMMANDS = ['exportPlanExcel', 'exportPlanCsv', 'printPlan', 'printMissing', 'saveMissingColumns'];
+    public const COMMANDS = ['exportPlanExcel', 'exportPlanCsv', 'printPlan'];
 
     private \ILIAS\DI\Container $dic;
     private \ILIAS\UI\Factory $ui;
@@ -44,8 +41,6 @@ final class StaffOverviewGui
     private ?array $bookings = null;
     /** @var list<Recipient>|null */
     private ?array $without = null;
-    /** @var list<array<string, mixed>>|null rows of the missing letter data */
-    private ?array $missing = null;
 
     /**
      * @param array<int, Team> $teams number => team
@@ -74,11 +69,21 @@ final class StaffOverviewGui
         return $mine !== [] ? $mine : $this->teams;
     }
 
+    /** The booking list is missing: who sets up the day gets the button to the step. */
+    private function noPool(): string
+    {
+        $box = $this->ui->messageBox()->info($this->txt('view_overview_no_pool'));
+        if ($this->gui->mayWrite() && $this->gui->mayCommand('bookingSetup')) {
+            $box = $box->withButtons([$this->ui->button()->standard($this->txt('step_3'), $this->link('bookingSetup'))]);
+        }
+        return $this->render($box);
+    }
+
     public function renderTeacher(int $userId): string
     {
         $html = '<p>' . $this->e($this->txt('staff_teacher_info')) . '</p>';
         if ($this->booking === null) {
-            return $html . $this->render($this->ui->messageBox()->info($this->txt('view_overview_no_pool')));
+            return $html . $this->noPool();
         }
         $panels = [];
         foreach ($this->myTeams($userId) as $number => $team) {
@@ -130,7 +135,7 @@ final class StaffOverviewGui
     {
         $html = Intro::html($this->plugin, 'staff_manager_info');
         if ($this->booking === null) {
-            return $html . $this->render($this->ui->messageBox()->info($this->txt('view_overview_no_pool'))) . $this->missingData();
+            return $html . $this->noPool();
         }
         $toolbar = $this->dic->toolbar();
         $toolbar->addComponent($this->ui->button()->standard($this->txt('staff_export_excel'), $this->link('exportPlanExcel')));
@@ -145,7 +150,7 @@ final class StaffOverviewGui
             $toolbar->addText($this->e($last));
         }
 
-        return $html . $this->figures() . $this->withoutBooking() . $this->missingData() . $this->grid();
+        return $html . $this->figures() . $this->withoutBooking() . $this->grid();
     }
 
     /** Key figures as cards: booked / total, companies with and without booking, per team. */
@@ -171,7 +176,6 @@ final class StaffOverviewGui
             $card($this->txt('staff_fig_booked'), sprintf($this->txt('view_overview_count'), $booked, $total)),
             $card($this->txt('staff_fig_companies'), (string) $companies),
             $card($this->txt('staff_fig_without'), (string) count($this->without())),
-            $card($this->txt('staff_fig_missing'), (string) $this->lettersMissing()),
         ])->withSmallCardsSize();
         return $this->render($deck)
             . $this->render($this->ui->panel()->secondary()->legacy(
@@ -195,160 +199,6 @@ final class StaffOverviewGui
             sprintf($this->txt('staff_without_title'), count($without)),
             $this->ui->legacy($this->render($this->ui->listing()->unordered($items)))
         ));
-    }
-
-    /**
-     * "Missing data in the letters": one row per trainee with class, name,
-     * company, what is missing and what was entered since (stays listed),
-     * the print view for the office, and further columns to check.
-     */
-    private function missingData(): string
-    {
-        $rows = $this->missing();
-        $candidates = $this->missingService()->candidates($this->gui->getEntry()->id);
-        $extra = (new MissingRepository($this->dic->database()))->extraColumns($this->gui->getEntry()->id);
-        if ($rows === [] && $candidates === [] && $extra === []) {
-            return '';
-        }
-        $content = [$this->ui->legacy(Intro::html($this->plugin, 'staff_missing_info'))];
-        if ($rows !== []) {
-            $content[] = $this->ui->link()->standard($this->txt('staff_missing_print'), $this->link('printMissing'))->withOpenInNewViewport(true);
-            $column = $this->ui->table()->column();
-            $records = [];
-            foreach ($rows as $i => $r) {
-                $records[] = [
-                    'id' => (string) $i,
-                    'data' => [
-                        'class' => ListTable::text($r['class']),
-                        'last' => ListTable::text($r['last']),
-                        'first' => ListTable::text($r['first']),
-                        'company' => ListTable::text($r['company']),
-                        'open' => ListTable::text(implode(', ', $r['open'])),
-                        'done' => ListTable::text($this->doneText($r['done'])),
-                    ],
-                    'sort' => ['open' => count($r['open'])],
-                ];
-            }
-            $content[] = $this->ui->legacy((new ListTable('xsa_tcd_missing', $this->txt('staff_missing_table'), [
-                'class' => $column->text($this->txt('staff_missing_class')),
-                'last' => $column->text($this->txt('staff_missing_last')),
-                'first' => $column->text($this->txt('staff_missing_first')),
-                'company' => $column->text($this->txt('tcd_field_company')),
-                'open' => $column->text($this->txt('staff_missing_open')),
-                'done' => $column->text($this->txt('staff_missing_done'))->withIsSortable(false),
-            ], $records, 50))->render());
-        } else {
-            $content[] = $this->ui->messageBox()->success($this->txt('staff_missing_none'));
-        }
-        $html = $this->render($this->ui->panel()->standard(
-            sprintf($this->txt('staff_missing_title'), count(array_filter($rows, static fn(array $r) => $r['open'] !== []))),
-            $content
-        ));
-        if ($candidates !== [] || $extra !== []) {
-            $html .= $this->render($this->extraColumnsForm($candidates, $extra));
-        }
-        return $html;
-    }
-
-    /** @param list<array{field: string, value: string}> $done */
-    private function doneText(array $done): string
-    {
-        return implode(', ', array_map(
-            fn(array $d) => $d['field'] . ': ' . ($d['value'] !== '' ? $d['value'] : $this->txt('chk_empty_value')),
-            $done
-        ));
-    }
-
-    /**
-     * "Also check these columns": mostly filled columns (with share) and
-     * the ones chosen before.
-     *
-     * @param array<string, int> $candidates column => percent
-     * @param list<string> $extra
-     */
-    private function extraColumnsForm(array $candidates, array $extra): \ILIAS\UI\Component\Input\Container\Form\Standard
-    {
-        $options = [];
-        foreach ($extra as $column) {
-            $options[$column] = $column;
-        }
-        foreach ($candidates as $column => $percent) {
-            $options[$column] = sprintf($this->txt('staff_missing_share'), $column, $percent);
-        }
-        $field = $this->ui->input()->field();
-        return $this->ui->input()->container()->form()->standard($this->link('saveMissingColumns'), [
-            'columns' => $field->multiSelect($this->txt('staff_missing_extra'), $options, $this->txt('staff_missing_extra_info'))
-                ->withValue(array_values(array_intersect($extra, array_keys($options)))),
-        ])->withSubmitLabel($this->txt('staff_missing_extra_save'));
-    }
-
-    private function saveMissingColumns(): void
-    {
-        $entryId = $this->gui->getEntry()->id;
-        $candidates = $this->missingService()->candidates($entryId);
-        $repo = new MissingRepository($this->dic->database());
-        $allowed = array_merge(array_keys($candidates), $repo->extraColumns($entryId));
-        $form = $this->extraColumnsForm($candidates, $repo->extraColumns($entryId))->withRequest($this->dic->http()->request());
-        $data = $form->getData();
-        $chosen = is_array($data) ? array_values(array_intersect(array_map('strval', (array) ($data['columns'] ?? [])), $allowed)) : null;
-        if ($chosen !== null) {
-            $repo->saveExtraColumns($entryId, $chosen);
-            // the check shows the empty values of these columns too (with a suggestion of the same company)
-            (new PlausibilityService($this->dic->database(), $this->dic->resourceStorage()))->check($entryId);
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->txt('staff_missing_extra_saved'), true);
-        }
-        $this->dic->ctrl()->redirect($this->gui, 'bookingOverview');
-    }
-
-    /** Print view for the office (browser: print or save as PDF), with an empty column for the correction. */
-    private function printMissing(): void
-    {
-        $entry = $this->gui->getEntry();
-        $tpl = $this->plugin->getTemplate('tpl.missing.html', true, true);
-        $tpl->setVariable('TITLE', $this->e(sprintf($this->txt('staff_missing_print_title'), $entry->title)));
-        $tpl->setVariable('HINT', $this->e($this->txt('staff_print_hint')));
-        $tpl->setVariable('DATE', $this->e(date('d.m.Y')));
-        foreach (['class' => 'staff_missing_class', 'last' => 'staff_missing_last', 'first' => 'staff_missing_first', 'company' => 'tcd_field_company',
-            'open' => 'staff_missing_open', 'done' => 'staff_missing_done', 'fix' => 'staff_missing_fix'] as $var => $key) {
-            $tpl->setVariable('COL_' . strtoupper($var), $this->e($this->txt($key)));
-        }
-        foreach ($this->missing() as $r) {
-            $tpl->setCurrentBlock('row');
-            $tpl->setVariable('CLASS', $this->e($r['class']));
-            $tpl->setVariable('LAST', $this->e($r['last']));
-            $tpl->setVariable('FIRST', $this->e($r['first']));
-            $tpl->setVariable('COMPANY', $this->e($r['company']));
-            $tpl->setVariable('OPEN', $this->e(implode(', ', $r['open'])));
-            $tpl->setVariable('DONE', $this->e($this->doneText($r['done'])));
-            $tpl->parseCurrentBlock();
-        }
-        header('Content-Type: text/html; charset=utf-8');
-        echo $tpl->get();
-    }
-
-    private function missingService(): MissingLetterData
-    {
-        return new MissingLetterData($this->dic->database(), $this->dic->resourceStorage());
-    }
-
-    /** @return list<array{class: string, last: string, first: string, company: string, email: string, recipient: string, open: list<string>, done: list<array{field: string, value: string}>}> */
-    private function missing(): array
-    {
-        if ($this->missing === null) {
-            try {
-                $this->missing = $this->missingService()->report($this->gui->getEntry()->id);
-            } catch (\Throwable $e) {
-                $this->dic->logger()->root()->warning('xsa missing letter data: ' . $e->getMessage());
-                $this->missing = [];
-            }
-        }
-        return $this->missing;
-    }
-
-    /** Letters (recipients) with something still missing. */
-    private function lettersMissing(): int
-    {
-        return count(array_unique(array_column(array_filter($this->missing(), static fn(array $r) => $r['open'] !== []), 'recipient')));
     }
 
     /** Grid like the trainer view: rows = times, columns = teams; company per cell, details on click. */
@@ -423,15 +273,13 @@ final class StaffOverviewGui
 
     public function execute(string $command): string
     {
-        if (!$this->gui->mayWrite() || ($this->booking === null && !in_array($command, ['printMissing', 'saveMissingColumns'], true))) {
+        if (!$this->gui->mayWrite() || $this->booking === null) {
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->dic->language()->txt('permission_denied'), true);
             $this->dic->ctrl()->redirect($this->gui, 'showEntry');
         }
         match ($command) {
             'exportPlanExcel' => $this->exportExcel(),
             'exportPlanCsv' => $this->exportCsv(),
-            'printMissing' => $this->printMissing(),
-            'saveMissingColumns' => $this->saveMissingColumns(),
             default => $this->printPlan(),
         };
         exit;
@@ -555,15 +403,14 @@ final class StaffOverviewGui
         $entryId = $this->gui->getEntry()->id;
         $sources = new SourceRepository($this->dic->database());
         $recipients = (new RecipientGrouper())->group($sources->getTrainees($entryId), $sources->getGroupColumn($entryId));
-        $byEmail = TraineeFilter::byEmail($recipients);
-        $bookedEmails = [];
+        $bookedBy = BookedBy::ofEntry($this->dic->database(), $entryId, $recipients);
+        $booked = [];
         $this->bookings = [];
         foreach (BookingPool::get($this->setup->poolRefId)?->getReservations() ?? [] as $r) {
             $userId = $r['user_id'];
             $email = (string) \ilObjUser::_lookupEmail($userId);
-            $key = TraineeFilter::key($email);
-            $bookedEmails[$key] = true;
-            $recipient = $byEmail[$key] ?? null;
+            $booked[$userId] = $email;
+            $recipient = $bookedBy->recipient($userId, $email);
             $company = $recipient?->get(F::COMPANY->value) ?? '';
             if ($company === '' && \ilObject::_exists($userId, false, 'usr')) {
                 $company = trim((new \ilObjUser($userId))->getInstitution());
@@ -581,10 +428,7 @@ final class StaffOverviewGui
                 'note' => $r['message'] ?? '',
             ];
         }
-        $this->without = array_values(array_filter(
-            $recipients,
-            static fn(Recipient $r) => $r->getEmail() === '' || !isset($bookedEmails[TraineeFilter::key($r->getEmail())])
-        ));
+        $this->without = $bookedBy->without($booked);
         return $this->bookings;
     }
 

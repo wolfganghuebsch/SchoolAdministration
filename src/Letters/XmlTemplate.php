@@ -14,6 +14,9 @@ namespace SchoolAdministration\Letters;
  * in one table row the row is repeated, in one paragraph the text between
  * the markers, else the paragraphs between them (marker-only paragraphs
  * are dropped).
+ *
+ * A field without a value leaves nothing behind, never its name in brackets;
+ * a line that only held such fields is dropped (EmptyLines).
  */
 final class XmlTemplate
 {
@@ -46,17 +49,18 @@ final class XmlTemplate
     /**
      * @param callable(string): ?string $letter value of a placeholder for the letter, null if unknown
      * @param list<callable(string): ?string> $items values per repetition (trainees)
+     * @param bool $keepUnknown true: brackets that are no field of the letter are ordinary text and stay
      */
-    public function render(callable $letter, array $items = []): string
+    public function render(callable $letter, array $items = [], bool $keepUnknown = false): string
     {
-        $out = self::fill($this->pre, $letter, $this->format);
+        $out = self::fill($this->pre, $letter, $this->format, $keepUnknown);
         if ($this->hasBlock) {
             foreach ($items as $item) {
-                $out .= self::fill($this->block, static fn(string $n) => $item($n) ?? $letter($n), $this->format);
+                $out .= self::fill($this->block, static fn(string $n) => $item($n) ?? $letter($n), $this->format, $keepUnknown);
             }
-            $out .= self::fill($this->post, $letter, $this->format);
+            $out .= self::fill($this->post, $letter, $this->format, $keepUnknown);
         }
-        return $out;
+        return EmptyLines::drop($out, $this->format);
     }
 
     /**
@@ -122,6 +126,12 @@ final class XmlTemplate
         return $found;
     }
 
+    /** "[1]" or "[…]" is ordinary text, a field name has a letter. */
+    public static function isFieldName(string $name): bool
+    {
+        return preg_match('/\p{L}/u', $name) === 1;
+    }
+
     /** Placeholder names are compared without case and spaces. */
     public static function key(string $name): string
     {
@@ -159,7 +169,7 @@ final class XmlTemplate
     }
 
     /** @param list<string|array{name: string, tags: string, raw: string}> $parts */
-    private static function fill(array $parts, callable $values, string $format): string
+    private static function fill(array $parts, callable $values, string $format, bool $keepUnknown): string
     {
         $out = '';
         foreach ($parts as $part) {
@@ -173,7 +183,11 @@ final class XmlTemplate
                 continue;
             }
             $value = $values($part['name']);
-            $out .= $value === null ? $part['raw'] : self::escape($value, $format) . $part['tags'];
+            if ($value === null && ($keepUnknown || !self::isFieldName($part['name']))) {
+                $out .= $part['raw'];
+                continue;
+            }
+            $out .= (trim((string) $value) === '' ? EmptyLines::MARK : self::escape($value, $format)) . $part['tags'];
         }
         return $out;
     }

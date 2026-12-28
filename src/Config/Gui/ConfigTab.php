@@ -18,7 +18,8 @@ abstract class ConfigTab
     protected \ilCtrlInterface $ctrl;
 
     public function __construct(
-        protected readonly \ilSchoolAdministrationConfigGUI $gui,
+        /** the plugin configuration or the tab "Verwaltung" of an object (ilSchoolAdministrationManageGUI) */
+        protected readonly object $gui,
         protected readonly \ilSchoolAdministrationPlugin $plugin
     ) {
         global $DIC;
@@ -74,6 +75,20 @@ abstract class ConfigTab
         exit;
     }
 
+    /** Integer query parameter, 0 if missing. */
+    protected function queryInt(string $name): int
+    {
+        $query = $this->dic->http()->wrapper()->query();
+        return $query->has($name) ? $query->retrieve($name, $this->dic->refinery()->kindlyTo()->int()) : 0;
+    }
+
+    /** String query parameter, '' if missing. */
+    protected function queryString(string $name): string
+    {
+        $query = $this->dic->http()->wrapper()->query();
+        return $query->has($name) ? $query->retrieve($name, $this->dic->refinery()->kindlyTo()->string()) : '';
+    }
+
     protected function txt(string $key): string
     {
         return $this->plugin->txt($key);
@@ -118,6 +133,9 @@ abstract class ConfigTab
 
     protected function render(mixed $component): string
     {
+        if ($component instanceof \ILIAS\UI\Component\Input\Container\Form\Form) {
+            \SchoolAdministration\UI\Braces::protect($component);
+        }
         return $this->renderer->render($component);
     }
 

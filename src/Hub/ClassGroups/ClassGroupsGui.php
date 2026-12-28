@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Hub\ClassGroups;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
+use SchoolAdministration\Module\LockableEntry;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -66,8 +67,18 @@ final class ClassGroupsGui
         $input->setValue($current);
         $form->addItem($input);
 
-        $form->addCommandButton('saveClasses', $this->dic->language()->txt('save'));
+        if ($this->isLocked()) {
+            $input->setDisabled(true);
+        } else {
+            $form->addCommandButton('saveClasses', $this->dic->language()->txt('save'));
+        }
         return $form;
+    }
+
+    private function isLocked(): bool
+    {
+        $module = $this->gui->getModule();
+        return $module instanceof LockableEntry && $module->isLocked($this->gui->getEntry());
     }
 
     private function show(): string
@@ -117,6 +128,7 @@ final class ClassGroupsGui
                     'class' => ListTable::text($className),
                 ],
                 'sort' => ['group' => $title, 'class' => $className],
+                'disabled' => $this->isLocked() ? ['edit'] : [],
             ];
         }
         $column = $this->ui->table()->column();

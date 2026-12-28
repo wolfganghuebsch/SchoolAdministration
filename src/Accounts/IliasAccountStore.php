@@ -23,7 +23,9 @@ final class IliasAccountStore implements AccountStore
         private readonly \ilDBInterface $db,
         private readonly int $objId,
         private readonly int $groupRefId,
-        private readonly string $loginPrefix = LoginName::DEFAULT_PREFIX
+        private readonly string $loginPrefix = LoginName::DEFAULT_PREFIX,
+        /** Accounts of parents: login from the last name, first name "Eltern". */
+        private readonly bool $parents = false
     ) {
     }
 
@@ -52,11 +54,11 @@ final class IliasAccountStore implements AccountStore
             : ['from' => $now - 60, 'until' => (int) $until, 'unlimited' => false];
     }
 
-    /** First name of an account whose profile question is skipped ("Betrieb"). */
-    public static function firstWord(): string
+    /** First name of an account whose profile question is skipped ("Betrieb", "Eltern"). */
+    public static function firstWord(bool $parents = false): string
     {
         global $DIC;
-        return $DIC['component.factory']->getPlugin('xsa')->txt('acc_default_firstname');
+        return $DIC['component.factory']->getPlugin('xsa')->txt($parents ? 'acc_default_firstname_parents' : 'acc_default_firstname');
     }
 
     public static function loginTaken(string $login): bool
@@ -66,14 +68,21 @@ final class IliasAccountStore implements AccountStore
 
     public function existingKeys(int $entryId): array
     {
-        return array_map('strval', array_keys((new AccountRepository($this->db))->accountsByKey($entryId)));
+        // accounts deleted in the user administration do not count (a new one is created)
+        $keys = [];
+        foreach ((new AccountRepository($this->db))->accountsByKey($entryId) as $key => $usrId) {
+            if (\ilObject::_exists((int) $usrId, false, 'usr')) {
+                $keys[] = (string) $key;
+            }
+        }
+        return $keys;
     }
 
     public function create(int $entryId, string $key, string $company, string $email, int $companyRole, int $memberRole, ?string $accessUntil): void
     {
         global $DIC;
-        $company = trim($company) !== '' ? trim($company) : 'Betrieb';
-        $login = LoginName::make($company, [self::class, 'loginTaken'], $this->loginPrefix);
+        $company = trim($company) !== '' ? trim($company) : self::firstWord($this->parents);
+        $login = LoginName::make($this->parents ? LoginName::family($company) : $company, [self::class, 'loginTaken'], $this->loginPrefix);
         $profile = self::profile($company);
 
         $user = new \ilObjUser();
@@ -100,7 +109,7 @@ final class IliasAccountStore implements AccountStore
         $user->saveAsNew();
         $user->updateOwner();
         // questions after the login, profile, mail forwarding, language: administration defaults
-        (new \SchoolAdministration\Config\AccountDefaults())->apply($user, $company, true, self::firstWord());
+        (new \SchoolAdministration\Config\AccountDefaults())->apply($user, $company, true, self::firstWord($this->parents));
 
         $DIC->rbac()->admin()->assignUser($companyRole, $user->getId());
         if ($this->groupRefId > 0) {

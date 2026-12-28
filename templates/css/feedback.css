@@ -1,0 +1,162 @@
+/*
+ * SchoolAdministration – "Idee oder Problem?" and "Rückmeldungen" (user
+ * decision 2026-12-26). Only what the ILIAS UI framework does not offer:
+ * three kinds side by side to tap, rows with a state. Colours as in
+ * overview.css; contrast (WCAG AA = 4.5):
+ *   #56606b on #fff     6.4    #3d526e on #eef2f7  7.1
+ *   #7a4a00 on #fdf1dc  6.7    #1e5a23 on #e3f1e0  7.05
+ */
+.xsa-fb-open .btn,
+.xsa-fb .btn:not(.btn-link) {
+    min-height: 44px;
+}
+.xsa-fb-open .btn {
+    white-space: nowrap;
+}
+
+/* --- form ---------------------------------------------------------------- */
+.xsa-fb textarea,
+.xsa-fb select {
+    font-size: 16px;
+}
+.xsa-fb select {
+    min-height: 44px;
+}
+.xsa-fb textarea {
+    min-height: 130px;
+}
+.xsa-fb .c-field-radio {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+.xsa-fb .c-field-radio .c-field-radio__item {
+    position: relative;
+    margin: 0;
+    padding: 12px 14px 12px 40px;
+    min-height: 64px;
+    border: 1px solid #b5bfca;
+    border-radius: 6px;
+}
+.xsa-fb .c-field-radio__item:has(input:checked) {
+    border-color: #4c6586;
+    box-shadow: inset 0 0 0 1px #4c6586;
+    background: #eef2f7;
+}
+.xsa-fb .c-field-radio__item:has(input:focus-visible) {
+    outline: 2px solid #1f2933;
+    outline-offset: 2px;
+}
+.xsa-fb .c-field-radio__item input {
+    position: absolute;
+    left: 14px;
+    top: 16px;
+    margin: 0;
+}
+.xsa-fb .c-field-radio__item label {
+    margin: 0;
+    font-weight: 600;
+}
+/* the request not to name anybody must be seen */
+.xsa-fb-write .c-input:has(textarea):not(:has(.c-input)) > .c-input__help-byline {
+    margin-top: 8px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 1rem;
+    background: #fdf1dc;
+    color: #7a4a00;
+}
+/* a short form needs its button once */
+.xsa-fb-write .c-form.c-form--horizontal .c-form__header {
+    display: none;
+}
+/* the whole box can be tapped */
+.xsa-fb .c-field-radio__item label::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}
+
+/* --- lists --------------------------------------------------------------- */
+.xsa-fb-views {
+    margin: 0 0 14px;
+}
+.xsa-fb-list {
+    list-style: none;
+    margin: 0 0 16px;
+    padding: 0;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+}
+.xsa-fb .panel .xsa-fb-list {
+    margin: 0;
+    border: 0;
+}
+.xsa-fb-list > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    min-height: 64px;
+    padding: 10px 18px;
+}
+.xsa-fb-list > li + li {
+    border-top: 1px solid #e6eaef;
+}
+.xsa-fb-list label {
+    flex: 1 1 260px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    font-weight: 400;
+    cursor: pointer;
+}
+.xsa-fb-list input[type="checkbox"] {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin: 0;
+}
+.xsa-fb-text {
+    flex: 1 1 200px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.xsa-fb-text b,
+.xsa-fb-text small {
+    display: block;
+}
+.xsa-fb-text b {
+    font-size: 1rem;
+    font-weight: 600;
+}
+.xsa-fb-text small {
+    font-size: .875rem;
+    color: #56606b;
+}
+.xsa-fb-text p {
+    margin: 4px 0 0;
+}
+.xsa-fb-state {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: .875rem;
+    background: #eef2f7;
+    color: #3d526e;
+}
+.xsa-fb-new {
+    background: #fdf1dc;
+    color: #7a4a00;
+}
+.xsa-fb-done {
+    background: #e3f1e0;
+    color: #1e5a23;
+}
+.xsa-fb-message {
+    margin: 0;
+    overflow-wrap: anywhere;
+}

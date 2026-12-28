@@ -8,6 +8,7 @@ use SchoolAdministration\Accounts\AccountRepository;
 use SchoolAdministration\Accounts\AccountSync;
 use SchoolAdministration\Accounts\LoginName;
 use SchoolAdministration\Config\AccountAccess;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 
 /**
  * "Refresh from the database" of the account lists (all accounts in the
@@ -31,10 +32,8 @@ final class AccountListRefresh
     public function run(?int $entryId): array
     {
         $repo = new AccountRepository($this->db);
-        $rows = $this->rows($entryId);
-        $dead = self::deadRows($rows, $this->liveUsers(array_keys($rows)), $this->liveEntries($rows));
-        $repo->delete($dead);
-        $rows = array_diff_key($rows, array_flip($dead));
+        $dead = $this->removeDead($entryId);
+        $rows = array_diff_key($this->rows($entryId), array_flip($dead));
 
         $companies = $this->companies(array_values(array_unique(array_column($rows, 'entry_id'))));
         $changes = self::labelChanges($rows, $companies);
@@ -42,6 +41,21 @@ final class AccountListRefresh
             $repo->updateLabel($usrId, $label);
         }
         return ['labels' => count($changes), 'removed' => count($dead), 'found' => $this->found($entryId)];
+    }
+
+    /**
+     * Forgets rows whose ILIAS user, entry or object no longer exists (e.g. an
+     * account deleted in the user administration), so its letter gets a new
+     * account at the next "Aktualisieren".
+     *
+     * @return list<int> removed user ids
+     */
+    public function removeDead(?int $entryId): array
+    {
+        $rows = $this->rows($entryId);
+        $dead = self::deadRows($rows, $this->liveUsers(array_keys($rows)), $this->liveEntries($rows));
+        (new AccountRepository($this->db))->delete($dead);
+        return $dead;
     }
 
     /**
@@ -57,7 +71,11 @@ final class AccountListRefresh
         if ($role === null) {
             return [];
         }
-        $entries = $this->accountEntries($entryId);
+        // the search goes by the role and the company names: not on a day for parents
+        $entries = array_values(array_filter(
+            $this->accountEntries($entryId),
+            fn(int $id): bool => !Audience::isParents(Audience::ofEntry($this->db, $id))
+        ));
         if ($entries === []) {
             return [];
         }

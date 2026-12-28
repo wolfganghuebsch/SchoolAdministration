@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
+use SchoolAdministration\Accounts\AccountRepository;
 use SchoolAdministration\Hub\ClassGroups\ClassGroupsGui;
 use SchoolAdministration\Hub\EntryRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedChange;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupService;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObjectRepository;
+use SchoolAdministration\Modules\TrainerConsultationDay\Data\SchoolSource;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Import\StandardField;
+use SchoolAdministration\Modules\TrainerConsultationDay\Notify\MailDefaults;
+use SchoolAdministration\Modules\TrainerConsultationDay\Notify\ReminderMerge;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
+use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettings;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutation;
@@ -21,8 +30,8 @@ use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
 /**
- * Management pages of a consultation day: step "1. Date" (checklist of all
- * steps, date, times, length of a conversation, one form per team),
+ * Management pages of a consultation day: step "1. Date" (invitation by
+ * letter or e-mail, date, times, length of a conversation, one form per team),
  * "Advanced › Mails", and the forwarding to the letters (step "4. Letter",
  * LettersGui) and the class groups (Advanced). The module tells the entry
  * GUI the tab and sub tab of each command (see getSubTabId()); the entry
@@ -31,8 +40,8 @@ use SchoolAdministration\UI\ListTable;
 final class SettingsGui
 {
     public const COMMANDS = [
-        'settings', 'saveDay',
-        'teams', 'addTeam', 'editTeam', 'saveTeam', 'saveTeams', 'saveTeamsNext', 'confirmDeleteTeam', 'deleteTeam', 'moveTeamUp', 'moveTeamDown',
+        'settings', 'saveDay', 'saveRooms',
+        'teams', 'addTeam', 'editTeam', 'saveTeam', 'saveTeams', 'saveTeamsNext', 'saveTeamsClasses', 'confirmDeleteTeam', 'deleteTeam', 'moveTeamUp', 'moveTeamDown',
         'mail', 'saveMail',
         ...ReminderMailGui::COMMANDS,
         ...LettersGui::COMMANDS,
@@ -65,7 +74,7 @@ final class SettingsGui
     public static function getSubTabId(string $command): ?string
     {
         return match (true) {
-            in_array($command, ['settings', 'saveDay', 'teams', 'addTeam', 'editTeam', 'saveTeam', 'saveTeams', 'saveTeamsNext', 'confirmDeleteTeam', 'deleteTeam', 'moveTeamUp', 'moveTeamDown'], true) => 'date',
+            in_array($command, ['settings', 'saveDay', 'saveRooms', 'teams', 'addTeam', 'editTeam', 'saveTeam', 'saveTeams', 'saveTeamsNext', 'saveTeamsClasses', 'confirmDeleteTeam', 'deleteTeam', 'moveTeamUp', 'moveTeamDown'], true) => 'date',
             in_array($command, ['mail', 'saveMail', ...ReminderMailGui::TEXT_COMMANDS], true) => 'mail',
             in_array($command, ReminderMailGui::SEND_COMMANDS, true) => 'overview',
             in_array($command, LettersGui::TEMPLATE_COMMANDS, true) => 'template',
@@ -81,7 +90,7 @@ final class SettingsGui
             return (new LettersGui($this->gui, $this->plugin))->execute($command);
         }
         if (in_array($command, ClassGroupsGui::COMMANDS, true)) {
-            return (new ClassGroupsGui($this->gui))->execute($command);
+            return (new StepStatus($this->gui, $this->plugin))->lockBox() . (new ClassGroupsGui($this->gui))->execute($command);
         }
         if (in_array($command, ReminderMailGui::SEND_COMMANDS, true)) {
             return (new ReminderMailGui($this->gui, $this->plugin))->execute($command);
@@ -91,8 +100,11 @@ final class SettingsGui
             'teams', 'editTeam', 'moveTeamUp', 'moveTeamDown' => $this->redirect('settings'),
             'addTeam' => $this->saveTeams('add'),
             'saveTeamsNext' => $this->saveTeams('next'),
+            'saveTeamsClasses' => $this->saveTeams('classes'),
             // one form for date, times and teams
             'saveDay', 'saveTeams', 'saveTeam' => $this->saveTeams('save'),
+            // the only change of step 1 on a locked day
+            'saveRooms' => $this->saveRooms(),
             'confirmDeleteTeam' => $this->confirmDeleteTeam(),
             'deleteTeam' => $this->deleteTeam(),
             'mail' => $this->showMail(),
@@ -105,7 +117,7 @@ final class SettingsGui
     }
 
     // ---------------------------------------------------------------------
-    // Step "1. Date": checklist, date form, one form per team
+    // Step "1. Date": date form, one form per team
     // ---------------------------------------------------------------------
 
     /** Lengths of a conversation offered (minutes); a stored other value stays selectable. */
@@ -117,11 +129,13 @@ final class SettingsGui
 
     /** Post variable of the "Remove" button of a team (value: team id). */
     private const POST_REMOVE = 'xsa_remove_team';
+    /** Set once the question about booked appointments was answered with "save anyway". */
+    private const POST_BOOKED_OK = 'xsa_booked_ok';
     /** Id of the form of step 1 ("form_<id>" in the page). */
     private const STEP_FORM = 'xsa_step1_form';
 
     /**
-     * Step "1. Date": the checklist of all steps, then ONE form with the
+     * Step "1. Date": what is still missing, then ONE form with the
      * date, the times and all teams (one section per team). Every button
      * saves everything ("Save", "Save and add another team", "Remove",
      * "Go to 2. Data ›"), so nothing typed gets lost and the date is never
@@ -131,6 +145,9 @@ final class SettingsGui
     private function showDay(?\ilPropertyFormGUI $form = null): string
     {
         $status = new StepStatus($this->gui, $this->plugin);
+        if ($this->locked()) {
+            return $status->box(1, 'settings') . $this->roomForm()->getHTML() . $status->next(1);
+        }
         $s = $this->settings();
         [$doneId, $doneKind] = $this->done();
         if ($doneKind === 'added') {
@@ -140,7 +157,9 @@ final class SettingsGui
         // "Go to 2. Data ›": the one primary button below the form; it submits
         // the form (saves silently) and moves on. Plain HTML "form" attribute:
         // a legacy form has no primary button.
-        $html = $status->checklist()
+        // without a team the empty state says it
+        $hasTeams = $this->teams()->getByEntry($this->entryId) !== [];
+        $html = ($hasTeams ? $status->box(1, 'settings') : '')
             . '<p>' . $this->e(sprintf($this->txt('tcd_set_summary'), $s->start, $s->end, $s->slotMinutes, $s->getSlotCount())) . '</p>'
             . ($form ?? $this->stepForm())->getHTML();
         if (!StepStatus::canLeaveStep1($this->teams()->getByEntry($this->entryId))) {
@@ -150,7 +169,90 @@ final class SettingsGui
         }
         return $html
             . '<p><button type="submit" class="btn btn-primary" form="form_' . self::STEP_FORM . '" name="cmd[saveTeamsNext]">'
-            . $this->e($status->nextLabel(1)) . '</button></p>';
+            . $this->e($status->nextLabel(1)) . '</button></p>'
+            . Intro::compose($this->plugin, '', Intro::more($this->plugin, 'tcd_step1'), 'step1');
+    }
+
+    /** Step 1 of a locked day: date, times and teams to read, only the rooms can be changed. */
+    private function roomForm(): \ilPropertyFormGUI
+    {
+        $s = $this->settings();
+        $form = new \ilPropertyFormGUI();
+        $form->setFormAction($this->ctrl->getFormAction($this->gui, 'saveRooms'));
+        $form->setShowTopButtons(false);
+        $day = new \ilNonEditableValueGUI($this->txt('event_date'));
+        $stored = EventDate::normalize($this->gui->getEntry()->eventDate);
+        $day->setValue($stored !== null ? date('d.m.Y', (int) strtotime($stored)) : '–');
+        $day->setInfo(sprintf($this->txt('tcd_set_summary'), $s->start, $s->end, $s->slotMinutes, $s->getSlotCount()));
+        $form->addItem($day);
+        $dayClasses = new DayClassesGui($this->gui, $this->plugin);
+        if ($dayClasses->isAvailable()) {
+            $classes = new \ilNonEditableValueGUI($this->txt('tcd_cls_classes'));
+            $classes->setValue($dayClasses->line());
+            $form->addItem($classes);
+        }
+        $teams = $this->teams()->getByEntry($this->entryId);
+        if ($teams === []) {
+            return $form;
+        }
+        $heading = new \ilFormSectionHeaderGUI();
+        $heading->setTitle($this->txt('lock_rooms'));
+        $heading->setInfo($this->txt((new LettersGui($this->gui, $this->plugin))->printsRooms() ? 'lock_rooms_in_letter' : 'lock_rooms_info'));
+        $form->addItem($heading);
+        $text = new TeamText($this->plugin);
+        foreach ($teams as $index => $team) {
+            $room = new \ilTextInputGUI($text->shortLabel($team, $index + 1), 'room_' . $team->id);
+            $room->setInfo(implode(', ', $text->teachers($team)));
+            $room->setMaxLength(255);
+            $room->setRequired(true);
+            $room->setValue($team->room);
+            $form->addItem($room);
+        }
+        $form->addCommandButton('saveRooms', $this->lng('save'));
+        return $form;
+    }
+
+    private function saveRooms(): string
+    {
+        if (!$this->locked() || $this->dic->http()->request()->getMethod() !== 'POST') {
+            $this->redirect('settings');
+        }
+        $form = $this->roomForm();
+        if (!$form->checkInput()) {
+            $form->setValuesByPost();
+            $status = new StepStatus($this->gui, $this->plugin);
+            return $status->box(1, 'settings') . $form->getHTML() . $status->next(1);
+        }
+        foreach ($this->teams()->getByEntry($this->entryId) as $team) {
+            $team->room = trim((string) $form->getInput('room_' . $team->id));
+            $this->teams()->save($team);
+        }
+        // the booking list names the room too
+        try {
+            (new BookingSetupGui($this->gui, $this->plugin))->rewriteSlotTexts();
+        } catch (\Throwable $e) {
+            $this->dic->logger()->root()->warning('xsa rooms in the booking list: ' . $e->getMessage());
+        }
+        $this->saved('settings');
+    }
+
+    /**
+     * Companies or parents can only be changed until the access is set up
+     * (group, role and accounts are for one of them), never on a day with a
+     * list of the old upload: that one has companies.
+     */
+    private function audienceFixed(): bool
+    {
+        $db = $this->dic->database();
+        return $this->locked()
+            || (new BookingSetupRepository($db))->get($this->entryId)->grpRefId > 0
+            || (new AccountRepository($db))->byEntry($this->entryId) !== []
+            || !(new SchoolSource($db))->isSchoolDay($this->entryId);
+    }
+
+    private function locked(): bool
+    {
+        return DayLock::lockedQuietly($this->entryId);
     }
 
     private function stepForm(): \ilPropertyFormGUI
@@ -164,11 +266,9 @@ final class SettingsGui
 
         $day = new \ilFormSectionHeaderGUI();
         $day->setTitle($this->txt('tcd_sub_date'));
-        $day->setInfo($this->txt('tcd_sub_date_info'));
         $form->addItem($day);
 
         $date = new \ilDateTimeInputGUI($this->txt('event_date'), 'event_date');
-        $date->setInfo($this->txt('event_date_info'));
         $date->setRequired(true);
         $date->setShowTime(false);
         $stored = EventDate::normalize($this->gui->getEntry()->eventDate);
@@ -177,8 +277,8 @@ final class SettingsGui
         }
         $form->addItem($date);
 
-        $form->addItem($this->timeSelect('start', $this->txt('tcd_set_start'), $this->txt('tcd_set_start_info'), $s->start));
-        $form->addItem($this->timeSelect('end', $this->txt('tcd_set_end'), $this->txt('tcd_set_end_info'), $s->end));
+        $form->addItem($this->timeSelect('start', $this->txt('tcd_set_start'), $s->start));
+        $form->addItem($this->timeSelect('end', $this->txt('tcd_set_end'), $s->end));
 
         $minutes = self::SLOT_OPTIONS;
         if (!in_array($s->slotMinutes, $minutes, true)) {
@@ -186,7 +286,6 @@ final class SettingsGui
             sort($minutes);
         }
         $slot = new \ilSelectInputGUI($this->txt('tcd_set_slot'), 'slot');
-        $slot->setInfo($this->txt('tcd_set_slot_info'));
         $slot->setRequired(true);
         $slot->setOptions(array_combine(
             array_map('strval', $minutes),
@@ -194,6 +293,36 @@ final class SettingsGui
         ));
         $slot->setValue((string) $s->slotMinutes);
         $form->addItem($slot);
+
+        // companies or parents (user decision 2026-12-27)
+        $fixed = $this->audienceFixed();
+        $who = new \ilRadioGroupInputGUI($this->txt('tcd_invite_who'), 'audience');
+        foreach ([Audience::COMPANIES => 'companies', Audience::PARENTS => 'families'] as $value => $key) {
+            $who->addOption(new \ilRadioOption($this->txt('tcd_who_' . $key), $value, $this->txt('tcd_who_' . $key . '_info')));
+        }
+        $who->setValue($s->forParents() ? Audience::PARENTS : Audience::COMPANIES);
+        $who->setDisabled($fixed);
+        if ($fixed) {
+            $who->setInfo($this->txt('tcd_who_fixed'));
+        }
+        $form->addItem($who);
+
+        $invite = new \ilRadioGroupInputGUI($this->txt('tcd_invite_by'), 'invite_by');
+        foreach ([DaySettings::BY_LETTER, DaySettings::BY_MAIL] as $way) {
+            $invite->addOption(new \ilRadioOption($this->txt('tcd_invite_by_' . $way), $way, $this->txt('tcd_invite_by_' . $way . '_info')));
+        }
+        $invite->setValue($s->inviteBy);
+        $form->addItem($invite);
+
+        // other classes (user decision 2026-12-26); the button saves the form first
+        $dayClasses = new DayClassesGui($this->gui, $this->plugin);
+        if ($dayClasses->isAvailable()) {
+            $classes = new \ilCustomInputGUI($this->txt('tcd_cls_classes'), 'day_classes');
+            $classes->setHtml('<p>' . $this->e($dayClasses->line()) . '</p><button type="submit" class="btn btn-default" name="cmd[saveTeamsClasses]">'
+                . $this->e($this->txt('tcd_cls_open')) . '</button>');
+            $classes->setInfo($this->txt('tcd_cls_open_info'));
+            $form->addItem($classes);
+        }
 
         $teams = $this->teams()->getByEntry($this->entryId);
         $heading = new \ilFormSectionHeaderGUI();
@@ -237,7 +366,7 @@ final class SettingsGui
         return $box;
     }
 
-    private function timeSelect(string $postVar, string $label, string $info, string $value): \ilSelectInputGUI
+    private function timeSelect(string $postVar, string $label, string $value): \ilSelectInputGUI
     {
         $options = [];
         for ($m = self::TIME_FIRST; $m <= self::TIME_LAST; $m += self::TIME_STEP) {
@@ -247,7 +376,6 @@ final class SettingsGui
         $options[$value] = $value;
         ksort($options);
         $select = new \ilSelectInputGUI($label, $postVar);
-        $select->setInfo($info);
         $select->setRequired(true);
         $select->setOptions($options);
         $select->setValue($value);
@@ -272,6 +400,8 @@ final class SettingsGui
         $room = new \ilTextInputGUI($this->txt('tcd_team_room'), 'room_' . $id);
         $room->setInfo($this->txt('tcd_team_room_info'));
         $room->setMaxLength(255);
+        // required: the room is in the booking view and every booking mail
+        $room->setRequired(true);
         $room->setValue($team->room);
         $form->addItem($room);
 
@@ -319,7 +449,7 @@ final class SettingsGui
      * date (or with another invalid input) nothing is saved; the form shows
      * the error with everything typed.
      *
-     * @param 'save'|'add'|'next' $then
+     * @param 'save'|'add'|'next'|'classes' $then
      */
     private function saveTeams(string $then): string
     {
@@ -349,16 +479,44 @@ final class SettingsGui
         }
 
         $entry = $this->gui->getEntry();
+        $oldDate = $entry->eventDate;
+        $s = $this->settings();
+        $slot = max(1, (int) $form->getInput('slot'));
+        $dateChanged = EventDate::normalize($oldDate) !== $date;
+        $timesChanged = [$s->start, $s->end, $s->slotMinutes] !== [$start, $end, $slot];
+        $otherTeachers = [];
+        foreach ($teams as $team) {
+            $before = clone $team;
+            $this->readTeam($form, $team);
+            if (BookedChange::otherTeachers($before, $team)) {
+                $otherTeachers[] = $team->id;
+            }
+        }
+        if (!$this->dic->http()->wrapper()->post()->has(self::POST_BOOKED_OK)) {
+            $question = $this->askBooked($then, $teams, $dateChanged, $timesChanged, $otherTeachers);
+            if ($question !== '') {
+                return $question;
+            }
+        }
+
         $entry->eventDate = $date;
         (new EntryRepository($this->dic->database()))->update($entry);
-        $s = $this->settings();
         $s->start = $start;
         $s->end = $end;
-        $s->slotMinutes = max(1, (int) $form->getInput('slot'));
+        $s->slotMinutes = $slot;
+        $s->inviteBy = DaySettings::inviteBy((string) $form->getInput('invite_by'));
+        $audience = Audience::normalize((string) $form->getInput('audience'));
+        if (!$this->audienceFixed() && Audience::isParents($audience) !== $s->forParents()) {
+            $s->audience = $audience;
+            // the template was chosen for the others
+            $s->templateSel = '';
+        }
         $this->repo()->save($s);
         foreach ($teams as $team) {
-            $this->readTeam($form, $team);
             $this->teams()->save($team);
+        }
+        if ($dateChanged) {
+            (new BookingSetupGui($this->gui, $this->plugin))->moveDate($oldDate);
         }
 
         $post = $this->dic->http()->wrapper()->post();
@@ -366,6 +524,9 @@ final class SettingsGui
         if ($remove > 0 && $this->teams()->get($remove, $this->entryId) !== null) {
             $this->ctrl->setParameter($this->gui, self::PARAM_TEAM, $remove);
             $this->redirect('confirmDeleteTeam');
+        }
+        if ($then === 'classes') {
+            $this->redirect('dayClasses');
         }
         if ($then === 'next') {
             if (!StepStatus::canLeaveStep1($this->teams()->getByEntry($this->entryId))) {
@@ -380,6 +541,58 @@ final class SettingsGui
             $this->backToTeams($this->createTeam($teams), 'added');
         }
         $this->saved('settings');
+    }
+
+    /**
+     * Booked appointments are concerned: asks once more before anything is
+     * saved, with everything typed in hidden fields. '' = nothing to ask.
+     *
+     * @param list<Team> $teams
+     * @param list<int> $otherTeachers team ids
+     */
+    private function askBooked(string $then, array $teams, bool $dateChanged, bool $timesChanged, array $otherTeachers): string
+    {
+        if (!$dateChanged && !$timesChanged && $otherTeachers === []) {
+            return '';
+        }
+        $db = $this->dic->database();
+        $setup = (new BookingSetupRepository($db))->get($this->entryId);
+        $slots = (new SlotObjectRepository($db))->byEntry($this->entryId);
+        $booked = [];
+        foreach ($teams as $team) {
+            $booked[$team->id] = count(BookingSetupService::poolOfTeam($team, $setup, $slots)?->getReservations() ?? []);
+        }
+        $all = $setup->poolRefId > 0 ? count(BookingPool::get($setup->poolRefId)?->getReservations() ?? []) : 0;
+        $count = BookedChange::count($dateChanged || $timesChanged, $all, $booked, $otherTeachers);
+        if ($count === 0) {
+            return '';
+        }
+        $text = [sprintf($this->txt('tcd_booked_ask'), $count)];
+        if ($dateChanged) {
+            $text[] = $this->txt('tcd_booked_date');
+        }
+        if ($timesChanged) {
+            $text[] = $this->txt('tcd_booked_times');
+        }
+        if ($otherTeachers !== []) {
+            $text[] = $this->txt('tcd_booked_teachers');
+        }
+        $form = new \ilPropertyFormGUI();
+        $form->setFormAction($this->ctrl->getFormAction($this->gui, 'saveTeams'));
+        $form->setShowTopButtons(false);
+        $posted = (array) $this->dic->http()->request()->getParsedBody();
+        unset($posted['cmd']);
+        foreach (BookedChange::flatten($posted) + [self::POST_BOOKED_OK => '1'] as $name => $value) {
+            // names come from the browser: only the ones of the form
+            if (preg_match('/^[a-z_]+\d*(\[\d+\])*$/', $name) === 1) {
+                $hidden = new \ilHiddenInputGUI($name);
+                $hidden->setValue($value);
+                $form->addItem($hidden);
+            }
+        }
+        $form->addCommandButton(['add' => 'addTeam', 'next' => 'saveTeamsNext', 'classes' => 'saveTeamsClasses'][$then] ?? 'saveTeams', $this->txt('tcd_booked_save'));
+        $form->addCommandButton('settings', $this->lng('cancel'));
+        return $this->render($this->ui->messageBox()->confirmation($this->e(implode(' ', $text)))) . $form->getHTML();
     }
 
     /** The date of the form as "Y-m-d", null if empty or invalid (DE and EN user formats). */
@@ -567,10 +780,10 @@ final class SettingsGui
     {
         $field = $this->ui->input()->field();
         return $field->section([
-            'subject' => $field->text($this->txt('tcd_mail_subject'), $this->txt('tcd_mail_subject_info'))->withRequired(true)->withMaxLength(255)
-                ->withValue($s->subjects[$mail] ?? $this->defaultText('tcd_mail_default_' . $mail . '_subject')),
-            'body' => $field->textarea($this->txt('tcd_mail_body'), $this->txt('tcd_mail_body_info'))->withRequired(true)
-                ->withValue($s->bodies[$mail] ?? $this->defaultText('tcd_mail_default_' . $mail . '_body')),
+            'subject' => $field->text($this->txt('tcd_mail_subject'))->withRequired(true)->withMaxLength(255)
+                ->withValue($s->subjects[$mail] ?? MailDefaults::text($this->plugin, $mail, 'subject', $s->inviteBy)),
+            'body' => $field->textarea($this->txt('tcd_mail_body'))->withRequired(true)
+                ->withValue($s->bodies[$mail] ?? MailDefaults::text($this->plugin, $mail, 'body', $s->inviteBy)),
         ], $this->txt('tcd_mail_' . $mail), $this->txt('tcd_mail_' . $mail . '_info'));
     }
 
@@ -593,13 +806,13 @@ final class SettingsGui
         $subject->setInfo($this->txt('tcd_mail_subject_info'));
         $subject->setRequired(true);
         $subject->setMaxLength(255);
-        $subject->setValue($s->subjects[$mail] ?? $this->defaultText('tcd_mail_default_' . $mail . '_subject'));
+        $subject->setValue($s->subjects[$mail] ?? MailDefaults::text($this->plugin, $mail, 'subject', $s->inviteBy));
         $form->addItem($subject);
         $body = new \ilTextAreaInputGUI($this->txt('tcd_mail_body'), 'body');
         $body->setInfo($this->txt('tcd_mail_body_info'));
         $body->setRequired(true);
         $body->setRows(20);
-        $body->setValue($s->bodies[$mail] ?? $this->defaultText('tcd_mail_default_' . $mail . '_body'));
+        $body->setValue($s->bodies[$mail] ?? MailDefaults::text($this->plugin, $mail, 'body', $s->inviteBy));
         $form->addItem($body);
         $form->addCommandButton('saveReminderText', $this->lng('save'));
         $form->addCommandButton('previewReminderText', $this->txt('rem_preview_button'));
@@ -627,8 +840,8 @@ final class SettingsGui
             return $this->showReminderText($form);
         }
         $s = $this->settings();
-        $s->subjects[DaySettings::INVITATION] = trim((string) $form->getInput('subject'));
-        $s->bodies[DaySettings::INVITATION] = str_replace("\r\n", "\n", (string) $form->getInput('body'));
+        $s->subjects[DaySettings::INVITATION] = MailDefaults::changed($this->plugin, DaySettings::INVITATION, 'subject', $s->inviteBy, trim((string) $form->getInput('subject')));
+        $s->bodies[DaySettings::INVITATION] = MailDefaults::changed($this->plugin, DaySettings::INVITATION, 'body', $s->inviteBy, (string) $form->getInput('body'));
         $this->repo()->save($s);
         $this->message('success', $this->lng('msg_obj_modified'), true);
         $this->ctrl->setParameter($this->gui, ReminderMailGui::PARAM_BACK, ReminderMailGui::backParam());
@@ -653,7 +866,24 @@ final class SettingsGui
 
     private function showMail(): string
     {
+        if ($this->locked()) {
+            return (new StepStatus($this->gui, $this->plugin))->lockBox() . $this->mailTexts();
+        }
         return $this->render($this->mailForm()) . $this->renderPlaceholders();
+    }
+
+    /** The mails of a locked day, only to read. */
+    private function mailTexts(): string
+    {
+        $s = $this->settings();
+        $html = '';
+        foreach (DaySettings::MAILS as $mail) {
+            $html .= $this->render($this->ui->panel()->standard($this->txt('tcd_mail_' . $mail), $this->ui->listing()->descriptive([
+                $this->txt('tcd_mail_subject') => $this->e($s->subjects[$mail] ?? MailDefaults::text($this->plugin, $mail, 'subject', $s->inviteBy)),
+                $this->txt('tcd_mail_body') => nl2br($this->e($s->bodies[$mail] ?? MailDefaults::text($this->plugin, $mail, 'body', $s->inviteBy))),
+            ])));
+        }
+        return $html;
     }
 
     private function saveMail(): string
@@ -674,11 +904,24 @@ final class SettingsGui
         $s->notifyOwner = (bool) ($data['notify']['owner'] ?? false);
         $s->notifyRemind = (bool) ($data['notify']['remind'] ?? false);
         foreach (DaySettings::MAILS as $mail) {
-            $s->subjects[$mail] = trim((string) $data[$mail]['subject']);
-            $s->bodies[$mail] = (string) $data[$mail]['body'];
+            $s->subjects[$mail] = MailDefaults::changed($this->plugin, $mail, 'subject', $s->inviteBy, trim((string) $data[$mail]['subject']));
+            $s->bodies[$mail] = MailDefaults::changed($this->plugin, $mail, 'body', $s->inviteBy, (string) $data[$mail]['body']);
         }
         $this->repo()->save($s);
         $this->saved('mail');
+    }
+
+    /**
+     * On a day for parents [Eltern] in the place of [Betrieb].
+     *
+     * @param list<string> $placeholders
+     * @return list<string>
+     */
+    private function names(array $placeholders): array
+    {
+        return $this->settings()->forParents()
+            ? array_map(static fn(string $n): string => $n === ReminderMerge::COMPANY_NAME ? ReminderMerge::PARENTS_NAME : $n, $placeholders)
+            : $placeholders;
     }
 
     private function renderPlaceholders(): string
@@ -691,20 +934,15 @@ final class SettingsGui
         return Intro::compose(
             $this->plugin,
             '<h3>' . $this->e($this->txt('tcd_mail_placeholders')) . '</h3>'
-            . '<p>' . $codes(DaySettings::MAIL_PLACEHOLDERS) . '</p>',
-            '<p>' . $this->e($this->txt('ph_accounts_info')) . '</p>'
+            . '<p>' . $codes($this->names(DaySettings::MAIL_PLACEHOLDERS)) . '</p>',
+            '<p>' . $this->e($this->txt('tcd_notify_details')) . '</p>'
+            . '<p>' . $this->e($this->txt('ph_accounts_info')) . '</p>'
             . '<p>' . $this->e($this->txt('ph_codes_info')) . '</p>'
-            . '<p>' . $this->e($this->txt('tcd_mail_booking_placeholders')) . ' ' . $codes(DaySettings::BOOKING_PLACEHOLDERS) . '</p>'
+            . '<p>' . $this->e($this->txt('tcd_mail_booking_placeholders')) . ' ' . $codes($this->names(DaySettings::BOOKING_PLACEHOLDERS)) . '</p>'
             . '<p>' . $this->e($this->txt('tcd_mail_reminder_only')) . ' ' . $codes([DaySettings::REMINDER_LIST_PLACEHOLDER]) . '</p>'
             . '<p>' . $this->e($this->txt('tcd_mail_block_info')) . '</p>',
             'mail_placeholders'
         );
-    }
-
-    /** Default texts are language variables; "\n" in them stands for a line break. */
-    private function defaultText(string $key): string
-    {
-        return str_replace('\n', "\n", $this->txt($key));
     }
 
     // ---------------------------------------------------------------------

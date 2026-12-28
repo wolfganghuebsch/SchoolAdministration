@@ -85,21 +85,6 @@ final class RetentionService
             $repo->deleteByEntry($object['entry_id']);
             $count += $object['sources'];
         }
-        // the "always ignore" list belongs to the deleted data too (also of
-        // entries whose files were deleted before)
-        $this->db->manipulateF(
-            'DELETE FROM xsa_tcd_check_ignore WHERE entry_id IN '
-            . '(SELECT id FROM xsa_entry WHERE event_date IS NOT NULL AND event_date < %s)',
-            ['date'],
-            [$this->limit()]
-        );
-        // and the list of missing data (hashes of the persons)
-        $this->db->manipulateF(
-            'DELETE FROM xsa_tcd_missing WHERE entry_id IN '
-            . '(SELECT id FROM xsa_entry WHERE event_date IS NOT NULL AND event_date < %s)',
-            ['date'],
-            [$this->limit()]
-        );
         return $count;
     }
 

@@ -17,24 +17,27 @@ final class AccountAccess
     public const SETTING_ACCESS_DAYS = 'trainer_access_days';
     /** Prefix of the login names of pre-created accounts ('' = none). */
     public const SETTING_LOGIN_PREFIX = 'acc_login_prefix';
+    /** The same for accounts of parents. */
+    public const SETTING_LOGIN_PREFIX_PARENTS = 'acc_login_prefix_parents';
     public const DEFAULT_ACCESS_DAYS = 14;
 
     public function __construct(private readonly Settings $settings = new Settings())
     {
     }
 
-    /** Prefix of new login names, default "az". */
-    public static function loginPrefix(): string
+    /** Prefix of new login names, default "az", for parents "el". */
+    public static function loginPrefix(bool $parents = false): string
     {
         $settings = new Settings();
+        $key = $parents ? self::SETTING_LOGIN_PREFIX_PARENTS : self::SETTING_LOGIN_PREFIX;
         return LoginName::prefix(
-            $settings->has(self::SETTING_LOGIN_PREFIX) ? $settings->get(self::SETTING_LOGIN_PREFIX) : LoginName::DEFAULT_PREFIX
+            $settings->has($key) ? $settings->get($key) : ($parents ? LoginName::PARENTS_PREFIX : LoginName::DEFAULT_PREFIX)
         );
     }
 
-    public function saveLoginPrefix(string $prefix): void
+    public function saveLoginPrefix(string $prefix, bool $parents = false): void
     {
-        $this->settings->set(self::SETTING_LOGIN_PREFIX, LoginName::prefix($prefix));
+        $this->settings->set($parents ? self::SETTING_LOGIN_PREFIX_PARENTS : self::SETTING_LOGIN_PREFIX, LoginName::prefix($prefix));
     }
 
     public function accessDays(): int

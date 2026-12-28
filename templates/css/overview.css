@@ -1,0 +1,287 @@
+/*
+ * SchoolAdministration – tab "Übersicht" (user decision 2026-12-26). Only
+ * what the ILIAS UI framework does not offer: rows to tap as a whole,
+ * calendar leaves, two columns where there is room. Colours as in
+ * booking.css; contrast (WCAG AA = 4.5):
+ *   #56606b on #fff     6.4    #4c6586 on #fff     5.98
+ *   #7a4a00 on #fdf1dc  6.7    #1e5a23 on #e3f1e0  7.05
+ */
+.xsa-ov {
+    container-type: inline-size;
+    color: #1f2933;
+}
+.xsa-ov-head {
+    margin: 0 0 18px;
+    font-size: 1rem;
+}
+.xsa-ov-head b {
+    font-weight: 600;
+}
+
+/* --- one column (iPad upright, phone); two where there is room ---------- */
+.xsa-ov-cols {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+.xsa-ov-col {
+    display: contents;
+}
+.xsa-ov-todo { order: 1; }
+.xsa-ov-dates { order: 2; }
+.xsa-ov-offices { order: 3; }
+.xsa-ov-numbers { order: 4; }
+@container (min-width: 900px) {
+    .xsa-ov-cols {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+    .xsa-ov-col {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
+}
+
+/* --- boxes --------------------------------------------------------------- */
+.xsa-ov .panel {
+    margin: 0;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+    overflow: hidden;
+}
+.xsa-ov .panel .panel-heading.ilHeader {
+    padding: 11px 18px;
+}
+.xsa-ov .panel .panel-body {
+    padding: 0;
+}
+.xsa-ov ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.xsa-ov-foot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 18px;
+    border-top: 1px solid #e6eaef;
+}
+.xsa-ov-foot .btn {
+    margin: 0;
+}
+
+/* --- rows ---------------------------------------------------------------- */
+.xsa-ov-list > li + li {
+    border-top: 1px solid #e6eaef;
+}
+.xsa-ov-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 64px;
+    padding: 10px 18px;
+    color: inherit;
+}
+a.xsa-ov-row:hover,
+a.xsa-ov-row:focus {
+    background: #f5f7f9;
+    color: inherit;
+    text-decoration: none;
+}
+.xsa-ov a:focus-visible {
+    outline: 2px solid #1f2933;
+    outline-offset: -2px;
+}
+.xsa-ov-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+    background: #eef2f7;
+}
+.xsa-ov-icon img.icon {
+    width: 28px;
+    height: 28px;
+    margin: 0;
+}
+.xsa-ov-text {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.xsa-ov-text b {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+a.xsa-ov-row .xsa-ov-text b {
+    color: #4c6586;
+}
+.xsa-ov-text span {
+    display: block;
+    margin-top: 1px;
+    font-size: .875rem;
+    line-height: 1.4;
+    color: #56606b;
+}
+.xsa-ov-due {
+    flex: none;
+    font-size: .8125rem;
+    white-space: nowrap;
+    color: #56606b;
+}
+.xsa-ov-due.xsa-ov-soon {
+    padding: 3px 9px;
+    border-radius: 4px;
+    background: #fdf1dc;
+    color: #7a4a00;
+    font-weight: 600;
+}
+.xsa-ov-go {
+    flex: none;
+    width: 10px;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: #7b8794;
+}
+.xsa-ov-leaf {
+    flex: none;
+    width: 48px;
+    border: 1px solid #d0d7e0;
+    border-radius: 6px;
+    overflow: hidden;
+    text-align: center;
+    background: #fff;
+}
+.xsa-ov-leaf small {
+    display: block;
+    font-size: .72rem;
+    font-weight: 600;
+    line-height: 17px;
+    background: #4c6586;
+    color: #fff;
+}
+.xsa-ov-leaf b {
+    display: block;
+    font-size: 1.2rem;
+    font-weight: 600;
+    line-height: 27px;
+}
+.xsa-ov-none {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    padding: 16px 18px;
+    color: #56606b;
+}
+.xsa-ov-ok {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #e3f1e0;
+    color: #1e5a23;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* --- class offices ------------------------------------------------------- */
+.xsa-ov-people {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.xsa-ov-people > li {
+    padding: 14px 18px;
+    overflow-wrap: anywhere;
+}
+.xsa-ov-people > li:nth-child(even) {
+    border-left: 1px solid #e6eaef;
+}
+.xsa-ov-people > li:nth-child(n+3) {
+    border-top: 1px solid #e6eaef;
+}
+.xsa-ov-people small,
+.xsa-ov-people > li > span {
+    display: block;
+    font-size: .8125rem;
+    color: #56606b;
+}
+.xsa-ov-people b {
+    display: block;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.xsa-ov-people a {
+    display: block;
+    padding: 2px 0;
+    font-size: .875rem;
+}
+/* a button below the rows ("Brief schreiben") */
+.xsa-ov + p {
+    margin-top: 16px;
+}
+@media (any-pointer: coarse) {
+    .xsa-ov-people a {
+        display: flex;
+        align-items: center;
+        min-height: 44px;
+    }
+}
+
+/* --- numbers ------------------------------------------------------------- */
+.xsa-ov-count {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: 14px 6px !important;
+    text-align: center;
+    font-size: .8125rem;
+    color: #56606b;
+}
+.xsa-ov-count b {
+    display: block;
+    font-size: 1.6rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: #1f2933;
+}
+
+/* --- phone: the date below the text, one person per line ---------------- */
+@container (max-width: 520px) {
+    .xsa-ov-row {
+        flex-wrap: wrap;
+        row-gap: 4px;
+        position: relative;
+        padding-right: 36px;
+    }
+    .xsa-ov-text {
+        flex-basis: calc(100% - 70px);
+    }
+    .xsa-ov-due {
+        margin-left: 56px;
+    }
+    .xsa-ov-go {
+        position: absolute;
+        right: 16px;
+        top: calc(50% - .75rem);
+    }
+    .xsa-ov-people {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .xsa-ov-people > li:nth-child(even) {
+        border-left: 0;
+    }
+    .xsa-ov-people > li + li {
+        border-top: 1px solid #e6eaef;
+    }
+}

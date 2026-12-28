@@ -1,0 +1,21 @@
+Create a list of subjects for the import "Gefährdung der Versetzung" (promotion at risk) in ILIAS.
+
+It is based on the list I give you (e.g. the timetable of the class, a report card or a list of grades). Give the result as a CSV file (UTF-8) or as an Excel file with exactly one sheet.
+
+Structure, exactly like this:
+- Row 1: the column header "Fach".
+- Then one subject per row, in the order of my list.
+- Take every subject name exactly as it is in my list. Abbreviations stay abbreviations (e.g. "T-LF1", "WuN"): do not write them out, rename or combine anything.
+- Only subjects that get a grade in the report. Leave out subjects without lessons.
+- Only the subject names: no grades, no hours, no teachers, no further columns.
+- Every subject only once, no empty rows.
+
+Example:
+Fach
+Deutsch
+Englisch
+Mathematik
+Politik
+Sport
+
+Ask only if a name appears twice or is not recognisable as a subject. Otherwise give the file at once.

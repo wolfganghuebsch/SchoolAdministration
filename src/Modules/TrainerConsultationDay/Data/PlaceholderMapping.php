@@ -20,6 +20,9 @@ use SchoolAdministration\Letters\XmlTemplate;
  * - entry values for the automatic fields (Placeholders::FIELDS; a column
  *   only if saved explicitly),
  * - else a column with the same name (status "exact", "recognised"),
+ * - for the contact person of the company the column of the trainer: it is
+ *   the same person (user decision 2026-12-27, "ansprechpartner ist der
+ *   ausbilder"), so [Ansprechpartner] needs no choice (status "exact"),
  * - nothing ("missing"). Similar column names are only suggested.
  *
  * Fixed technical field (not in the letter): "E-Mail (Versand)" (EMAIL),
@@ -49,6 +52,14 @@ final class PlaceholderMapping
     public const AUTOMATIC = Placeholders::AUTOMATIC;
     /** Filled automatically unless a column is chosen for them explicitly. */
     public const OPTIONAL_AUTOMATIC = Placeholders::OPTIONAL_AUTOMATIC;
+
+    /** Names of the trainer = contact person of the company (ColumnMatcher::normalize). */
+    private const CONTACT_NAMES = [
+        'ausbilder', 'ausbilderin', 'ausbildende', 'ausbildender', 'ausbildername', 'nameausbilder', 'namedesausbilders',
+        'ansprechpartner', 'ansprechpartnerin', 'ansprechperson', 'ansprechpartnername', 'nameansprechpartner',
+        'ansprechpartnerbetrieb', 'ansprechpartnerimbetrieb', 'ansprechpersonbetrieb', 'ansprechpersonimbetrieb',
+        'kontaktperson',
+    ];
 
     /**
      * @param list<string>          $header column names of the data
@@ -156,6 +167,28 @@ final class PlaceholderMapping
         return in_array(Placeholders::canonical($placeholder), self::OPTIONAL_AUTOMATIC, true);
     }
 
+    /** A field or column that names the trainer, e.g. [Ansprechpartner/in] or "Ausbilder". */
+    public static function isContact(string $name): bool
+    {
+        return in_array(ColumnMatcher::normalize($name), self::CONTACT_NAMES, true);
+    }
+
+    /**
+     * Column of the trainer: the one saved for another name of the same
+     * person, else (only if nothing is saved for this field) the only
+     * column with such a name. None on a day for parents.
+     */
+    private function contactColumn(bool $saved): ?string
+    {
+        foreach ($this->saved as $key => $name) {
+            if (self::isContact((string) $key) && ($column = $this->column($name)) !== null) {
+                return $column;
+            }
+        }
+        $columns = array_values(array_filter($this->header, self::isContact(...)));
+        return !$saved && count($columns) === 1 ? $columns[0] : null;
+    }
+
     /** @return array{column: ?string, status: string} */
     public function resolve(string $placeholder): array
     {
@@ -168,6 +201,11 @@ final class PlaceholderMapping
             if ($column !== null) {
                 return ['column' => $column, 'status' => self::SAVED];
             }
+            // a column can be chosen for one field only: the other name of the trainer gets it too
+            $contact = self::isContact($placeholder) ? $this->contactColumn(true) : null;
+            if ($contact !== null) {
+                return ['column' => $contact, 'status' => self::EXACT];
+            }
             if ($this->saved[$key] === '') {
                 return ['column' => null, 'status' => self::hasAutomatic($placeholder) ? self::AUTO : self::MISSING];
             }
@@ -179,6 +217,10 @@ final class PlaceholderMapping
         $exact = $this->exact($placeholder);
         if ($exact !== null) {
             return ['column' => $exact, 'status' => self::EXACT];
+        }
+        $contact = self::isContact($placeholder) ? $this->contactColumn(false) : null;
+        if ($contact !== null) {
+            return ['column' => $contact, 'status' => self::EXACT];
         }
         $similar = $this->similar($placeholder);
         return $similar !== null

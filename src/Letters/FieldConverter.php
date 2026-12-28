@@ -20,7 +20,17 @@ final class FieldConverter
 {
     public static function toPlaceholders(string $xml, string $format): string
     {
-        return $format === 'odt' ? self::odt($xml) : self::docxComplex(self::docxSimple($xml));
+        return $format === 'odt' ? self::odt($xml) : self::docxComplex(self::docxSimple(self::expandEmptyText($xml)));
+    }
+
+    /**
+     * "<w:t/>" → "<w:t></w:t>": an empty text written in short form (e.g. by
+     * PHP DOM) must not be read as the start of a text that ends only in a
+     * later run (that would hide the next field).
+     */
+    public static function expandEmptyText(string $xml): string
+    {
+        return (string) preg_replace('#<w:(t|instrText)((?:\s[^>]*?)?)\s*/>#', '<w:$1$2></w:$1>', $xml);
     }
 
     /** Name of a merge field from its instruction, e.g. ` MERGEFIELD "Betrieb" \* MERGEFORMAT `. */

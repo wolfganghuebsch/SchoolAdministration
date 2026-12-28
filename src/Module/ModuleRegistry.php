@@ -5,6 +5,11 @@ declare(strict_types=1);
 namespace SchoolAdministration\Module;
 
 use SchoolAdministration\Config\Settings;
+use SchoolAdministration\Modules\Absent\AbsentModule;
+use SchoolAdministration\Modules\ClassBook\ClassBookModule;
+use SchoolAdministration\Modules\Grades\GradesModule;
+use SchoolAdministration\Modules\PromoRisk\PromoRiskModule;
+use SchoolAdministration\Modules\Submissions\SubmissionsModule;
 use SchoolAdministration\Modules\TrainerConsultationDay\TrainerConsultationDayModule;
 
 /**
@@ -15,7 +20,18 @@ final class ModuleRegistry
     /** @var array<string, class-string<ModuleInterface>> */
     private const MODULES = [
         'trainerday' => TrainerConsultationDayModule::class,
+        'absent' => AbsentModule::class,
+        'grades' => GradesModule::class,
+        'promorisk' => PromoRiskModule::class,
+        'submissions' => SubmissionsModule::class,
+        'classbook' => ClassBookModule::class,
     ];
+
+    /** Modules that are off until the administration switches them on (new or not finished). */
+    private const DEFAULT_OFF = ['absent', 'grades', 'promorisk', 'submissions', 'classbook'];
+
+    /** Modules that can be configured but not yet added to a hub (still being built). */
+    private const NOT_CREATABLE = [];
 
     public static function get(string $id, \ilPlugin $plugin): ModuleInterface
     {
@@ -35,10 +51,13 @@ final class ModuleRegistry
         return array_keys(self::MODULES);
     }
 
-    /** Modules can be switched off in the plugin configuration; all are on by default. */
+    /** Modules can be switched off in the plugin configuration; all are on by default except DEFAULT_OFF. */
     public static function isEnabled(string $id, ?Settings $settings = null): bool
     {
         $settings ??= new Settings();
+        if (in_array($id, self::DEFAULT_OFF, true)) {
+            return in_array($id, json_decode($settings->get('modules_enabled', '[]'), true) ?: [], true);
+        }
         return !in_array($id, json_decode($settings->get('modules_disabled', '[]'), true) ?: [], true);
     }
 
@@ -46,8 +65,9 @@ final class ModuleRegistry
     public static function saveEnabled(array $enabledIds, ?Settings $settings = null): void
     {
         $settings ??= new Settings();
-        $disabled = array_values(array_diff(self::ids(), $enabledIds));
+        $disabled = array_values(array_diff(self::ids(), $enabledIds, self::DEFAULT_OFF));
         $settings->set('modules_disabled', (string) json_encode($disabled));
+        $settings->set('modules_enabled', (string) json_encode(array_values(array_intersect(self::DEFAULT_OFF, $enabledIds))));
     }
 
     /**
@@ -60,7 +80,7 @@ final class ModuleRegistry
     {
         $options = [];
         foreach (self::MODULES as $id => $class) {
-            if ($id === $current || self::isEnabled($id)) {
+            if ($id === $current || (self::isEnabled($id) && !in_array($id, self::NOT_CREATABLE, true))) {
                 $options[$id] = $plugin->txt((new $class($plugin))->getTitleLangKey());
             }
         }

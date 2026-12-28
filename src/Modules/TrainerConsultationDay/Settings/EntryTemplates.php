@@ -7,6 +7,7 @@ namespace SchoolAdministration\Modules\TrainerConsultationDay\Settings;
 use SchoolAdministration\Config\ConfigStakeholder;
 use SchoolAdministration\Config\LetterTemplateRepository;
 use SchoolAdministration\Config\ResourceFiles;
+use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Modules\TrainerConsultationDay\TrainerConsultationDayModule;
 
 /**
@@ -103,9 +104,16 @@ final class EntryTemplates
         return null;
     }
 
+    /** Setting: id of the default template for parents; without it a day for parents starts without a template. */
+    public const PARENTS_SETTING = LetterTemplateRepository::DEFAULT_SETTING . TrainerConsultationDayModule::ID . Audience::TEXT_SUFFIX;
+
     /** Key of the default school template of the administration ('' if there is none). */
     public function defaultKey(): string
     {
+        if ($this->forParents()) {
+            $id = (new Settings())->getInt(self::PARENTS_SETTING);
+            return $id > 0 ? self::SCHOOL . ':' . $id : '';
+        }
         $id = (new LetterTemplateRepository($this->db, TrainerConsultationDayModule::ID))->defaultId();
         return $id > 0 ? self::SCHOOL . ':' . $id : '';
     }
@@ -114,7 +122,8 @@ final class EntryTemplates
      * The active template. Without a choice (new entry) or if the chosen one
      * was deleted: the default school template, which is then stored as the
      * choice (a later change of the default does not change this entry);
-     * else the first available one.
+     * else the first available one (a day for parents: only its own ones, the
+     * templates of the administration are written for companies).
      */
     public function getSelected(): ?array
     {
@@ -133,7 +142,7 @@ final class EntryTemplates
             }
         }
         foreach ($all as $t) {
-            if ($t['available']) {
+            if ($t['available'] && ($t['kind'] !== self::SCHOOL || !$this->forParents())) {
                 return $t;
             }
         }
@@ -294,6 +303,11 @@ final class EntryTemplates
     private function files(): ResourceFiles
     {
         return new ResourceFiles($this->irss);
+    }
+
+    private function forParents(): bool
+    {
+        return $this->settings()->get($this->entryId)->forParents();
     }
 
     private function settings(): DaySettingsRepository

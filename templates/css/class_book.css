@@ -1,0 +1,330 @@
+/*
+ * SchoolAdministration – module Klassenbuch: the blocks of a day as large
+ * buttons, the list like a sheet, the setup form. The UI framework has no
+ * table with inputs, hence own styles. Touch targets as in touch.css.
+ */
+.xsa-cb-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.xsa-cb-nav .btn { min-width: 44px; }
+.xsa-cb-go { display: flex; gap: 6px; margin: 0; }
+.xsa-cb-go input { width: auto; }
+/* Day, lessons, marks and list are one joined sheet: same width, no gaps */
+.xsa-cb-head, .xsa-cb-blocks, .xsa-cb-bar { max-width: 1000px; margin: 0; border: 1px solid #c8c8c8; border-bottom: 0; }
+.xsa-cb-head { padding: 6px 8px; background: #e4eaf1; }
+.xsa-cb-head .xsa-cb-go { margin-left: auto; }
+.xsa-cb-blocks { display: flex; background: #fff; }
+.xsa-cb-block {
+    flex: 1 1 0; min-height: 36px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 8px;
+    border-left: 1px solid #c8c8c8; color: #4c6586; font-weight: bold; padding: 2px 6px; text-align: center;
+}
+.xsa-cb-block:first-child { border-left: 0; }
+.xsa-cb-block small { font-weight: normal; }
+.xsa-cb-block:hover, .xsa-cb-block:focus { text-decoration: none; background: #e9eef5; }
+.xsa-cb-block:focus-visible { outline: 3px solid #0078d7; outline-offset: -3px; }
+.xsa-cb-block.xsa-cb-active, .xsa-cb-block.xsa-cb-active:hover { background: #4c6586; color: #fff; }
+.xsa-cb-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 8px; background: #fff; }
+.xsa-cb-bar .xsa-cb-legends { flex: 1 1 0; margin: 0; }
+@media (pointer: coarse) { .xsa-cb-block { min-height: 44px; } }
+
+/* One colour per mark, the same in the legend, the chosen button and the lesson before: --m strong, --t its text, --p pale.
+   "x" stays pale also when chosen, so that who is missing stands out. */
+[data-mark="x"] { --m: #d9eedf; --t: #1d5b33; --p: transparent; }
+[data-mark="F"] { --m: #c05600; --t: #fff; --p: #fde7c2; }
+[data-mark="V"] { --m: #ffd43b; --t: #3d3000; --p: #fff3b8; }
+[data-mark="I"] { --m: #6b6b6b; --t: #fff; --p: #e4e4e4; }
+[data-mark="E"] { --m: #2a6ebb; --t: #fff; --p: #dce8f6; }
+[data-mark="A"] { --m: #0f7480; --t: #fff; --p: #d3ecee; }
+[data-mark="U"] { --m: #b3261e; --t: #fff; --p: #f8d3d0; }
+
+.xsa-cb-table { border-collapse: collapse; background: #fff; }
+.xsa-cb-table th, .xsa-cb-table td { border: 1px solid #c8c8c8; padding: 4px 8px; text-align: left; font-weight: normal; }
+.xsa-cb-table thead th { background: #f3f3f3; font-weight: bold; }
+.xsa-cb-form .xsa-cb-table { width: 100%; max-width: 1000px; }
+.xsa-cb-form .xsa-cb-table td { padding: 5px 8px; }
+/* Rows apart by shade, areas by space instead of lines on every side */
+.xsa-cb-form .xsa-cb-table tbody th, .xsa-cb-form .xsa-cb-table tbody td { border-color: #dde3ea; border-left: 0; border-right: 0; }
+.xsa-cb-form .xsa-cb-table tbody tr:nth-child(even) { background: #f3f6fa; }
+.xsa-cb-form .xsa-cb-table thead th { background: #e4eaf1; border-left: 0; border-right: 0; border-bottom: 2px solid #4c6586; }
+.xsa-cb-form .xsa-cb-table { border: 1px solid #c8c8c8; }
+.xsa-cb-form .xsa-cb-table tbody th, .xsa-cb-form .xsa-cb-table tbody td { vertical-align: middle; }
+.xsa-cb-form .xsa-cb-table .xsa-cb-remark { width: 40%; }
+.xsa-cb-form .xsa-cb-table .xsa-cb-before { width: 1%; min-width: 48px; padding: 4px; text-align: center; white-space: nowrap; }
+.xsa-cb-before abbr { text-decoration: none; }
+.xsa-cb-tapping { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.xsa-cb-tapping .xsa-cb-tap { flex: 1; }
+.xsa-cb-cell { white-space: nowrap; }
+.xsa-cb-marks { display: inline-flex; gap: 3px; vertical-align: middle; }
+.xsa-cb-marks label { position: relative; margin: 0; font-weight: normal; cursor: pointer; }
+/* .xsa-cb-form: must beat the core rule "input[type=radio]:focus { position: relative }", else a tapped button leaves its place */
+.xsa-cb-form .xsa-cb-marks input[type="radio"], .xsa-cb-form .xsa-cb-marks input[type="checkbox"] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; margin: 0; opacity: 0; cursor: pointer; }
+.xsa-cb-marks label span { display: flex; align-items: center; justify-content: center; width: 40px; height: 34px; border: 1px solid #8a949f; border-radius: 3px; background: #fff; color: #44505c; }
+/* "V" is tapped several times in a row: no zoom by double tap, the minutes beside the letter */
+.xsa-cb-marks label { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.xsa-cb-marks .xsa-cb-late { font-size: 12px; }
+.xsa-cb-marks .xsa-cb-late:not(:empty) { margin-left: 3px; }
+/* what one enters in class | what is cleared up later (another process) */
+.xsa-cb-groups { display: inline-flex; vertical-align: middle; }
+.xsa-cb-form th .xsa-cb-now, .xsa-cb-form th .xsa-cb-later { display: inline-block; }
+.xsa-cb-form th .xsa-cb-now { width: 169px; }
+/* the line runs through all rows: as high as the cell */
+.xsa-cb-groups .xsa-cb-later { margin: -5px 0 -5px 16px; padding: 5px 0 5px 16px; border-left: 2px solid #9fb0c3; }
+.xsa-cb-form th .xsa-cb-later { margin-left: 16px; padding-left: 18px; }
+.xsa-cb-marks input:hover + span { background: #e9eef5; }
+.xsa-cb-marks input:checked + span { background: #4c6586; font-weight: bold; }
+.xsa-cb-marks [value="x"]:checked + span { background: #d9eedf; border-color: #1d5b33; color: #1d5b33; }
+.xsa-cb-marks [value="F"]:checked + span { background: #c05600; border-color: #c05600; color: #fff; }
+.xsa-cb-marks [value="V"]:checked + span { background: #ffd43b; border-color: #ffd43b; color: #3d3000; }
+.xsa-cb-marks [value="E"]:checked + span { background: #2a6ebb; border-color: #2a6ebb; color: #fff; }
+.xsa-cb-marks [value="A"]:checked + span { background: #0f7480; border-color: #0f7480; color: #fff; }
+.xsa-cb-marks [value="U"]:checked + span { background: #b3261e; border-color: #b3261e; color: #fff; }
+.xsa-cb-marks [value="I"]:checked + span, .xsa-cb-marks .xsa-cb-ignore:checked + span { background: #6b6b6b; border-color: #6b6b6b; color: #fff; }
+.xsa-cb-marks input:focus-visible + span { outline: 3px solid #0078d7; outline-offset: -1px; position: relative; z-index: 1; }
+@media (pointer: coarse) { .xsa-cb-marks label span { width: 44px; height: 44px; } .xsa-cb-form th .xsa-cb-now { width: 185px; } }
+@media (min-width: 641px) { .xsa-cb-form .xsa-cb-table tbody th { white-space: nowrap; } }
+.xsa-cb-remark > div { display: flex; flex-wrap: wrap; gap: 6px; }
+.xsa-cb-remark .xsa-cb-note { flex: 1 1 90px; width: 90px; min-width: 0; }
+.xsa-cb-minutes { white-space: nowrap; }
+.xsa-cb-minutes input { display: inline-block; width: 4em; }
+.xsa-cb-minutes[hidden] { display: none; }
+.xsa-cb-tap { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; margin: 0; cursor: pointer; }
+.xsa-cb-tap input[type="checkbox"] { width: 24px; height: 24px; margin: 0; }
+.xsa-cb-before span { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 3px; background: var(--p); color: #44505c; }
+.xsa-cb-table tfoot th { background: #e4eaf1; border-left: 0; border-right: 0; border-top: 2px solid #4c6586; font-weight: bold; }
+.xsa-cb-form .xsa-cb-table tfoot td { border: 0; }
+.xsa-cb-table tfoot label { margin: 0; font-weight: inherit; }
+#xsa_cb_due:not(input) { display: inline-block; padding: 8px 0; }
+.xsa-cb-exc { display: inline-flex; align-items: center; min-height: 36px; }
+@media (pointer: coarse) { .xsa-cb-exc { min-height: 44px; } }
+#xsa_cb_guess { color: #44505c; font-weight: normal; white-space: nowrap; }
+#xsa_cb_subject[data-guess] { color: #5a6673; font-style: italic; }
+/* Subject and content: as high as a row of the list; both grow with the content, a cell needs a height for "100%" */
+.xsa-cb-form .xsa-cb-lesson td { height: 40px; vertical-align: top; }
+.xsa-cb-form .xsa-cb-lesson .form-control { display: block; width: 100%; height: 100%; min-height: 36px; box-sizing: border-box; resize: none; }
+.xsa-cb-form .xsa-cb-lesson textarea { field-sizing: content; padding-top: 7px; padding-bottom: 7px; }
+@media (pointer: coarse) { .xsa-cb-form .xsa-cb-lesson .form-control { min-height: 44px; } }
+@supports not (field-sizing: content) { .xsa-cb-form .xsa-cb-lesson .form-control { min-height: 66px; } }
+/* Phone: per student the name with the remark below it on the left, the buttons in two rows on the right */
+@media (max-width: 640px) {
+    .xsa-cb-form .xsa-cb-table, .xsa-cb-form .xsa-cb-table thead, .xsa-cb-form .xsa-cb-table tbody, .xsa-cb-form .xsa-cb-table tfoot { display: block; }
+    .xsa-cb-form .xsa-cb-table th, .xsa-cb-form .xsa-cb-table td { border: 0; }
+    .xsa-cb-form .xsa-cb-table { border: 1px solid #c8c8c8; border-top: 0; }
+    .xsa-cb-form .xsa-cb-table thead tr, .xsa-cb-form .xsa-cb-table tbody tr { display: grid; grid-template-columns: 1fr auto 202px; border-top: 1px solid #c8c8c8; }
+    .xsa-cb-form .xsa-cb-table tr > :first-child { grid-area: 1 / 1; overflow-wrap: anywhere; align-self: center; }
+    .xsa-cb-form .xsa-cb-table .xsa-cb-before { grid-area: 1 / 2; width: auto; display: flex; align-items: center; justify-content: center; }
+    .xsa-cb-form .xsa-cb-table .xsa-cb-cell { grid-area: 1 / 3 / span 2; white-space: normal; padding: 4px; }
+    .xsa-cb-form .xsa-cb-table .xsa-cb-remark { grid-area: 2 / 1 / auto / span 2; width: auto; align-self: end; }
+    .xsa-cb-form .xsa-cb-table thead .xsa-cb-remark { display: none; }
+    .xsa-cb-head .xsa-cb-go { margin-left: 0; }
+    .xsa-cb-bar .xsa-cb-legends { flex-basis: 100%; }
+    .xsa-cb-marks { flex-wrap: wrap; margin: 0; }
+    .xsa-cb-groups { flex-direction: column; }
+    .xsa-cb-groups .xsa-cb-later { margin: 5px 0 0; padding: 5px 0 0; border-left: 0; border-top: 2px solid #9fb0c3; }
+    .xsa-cb-form th .xsa-cb-later { display: none; }
+    .xsa-cb-form .xsa-cb-table tfoot tr { display: flex; border-top: 1px solid #c8c8c8; }
+    .xsa-cb-form .xsa-cb-table tfoot tr > * { flex: 1 1 54%; height: auto; }
+    .xsa-cb-form .xsa-cb-table tfoot tr > :first-child { flex: 0 0 46%; align-self: stretch; }
+}
+.xsa-cb-form .xsa-cb-table tbody .form-control { height: 34px; border-color: #8a949f; border-radius: 3px; }
+@media (pointer: coarse) { .xsa-cb-form .xsa-cb-table tbody .form-control { height: 44px; } }
+.xsa-cb-open[hidden], .xsa-cb-end [hidden] { display: none; }
+.xsa-cb-closed { color: #1d5b33; }
+.xsa-cb-state { color: #44505c; font-size: 14px; }
+/* seen wherever the list is scrolled to */
+.xsa-cb-state.xsa-cb-failed { position: fixed; left: 50%; bottom: 90px; z-index: 1000; transform: translateX(-50%); width: max-content; max-width: 90vw; padding: 10px 16px; border-radius: 3px; background: #b3261e; color: #fff; font-size: 16px; }
+.xsa-cb-form .xsa-cb-table + p { margin-top: 16px; }
+
+.xsa-cb-scroll { overflow-x: auto; }
+/* The week, view "Unterricht": a band per day, its hours below */
+.xsa-cb-week, .xsa-cb-sheet { width: 100%; max-width: 1000px; }
+.xsa-cb-week { border: 1px solid #c8c8c8; }
+.xsa-cb-week th, .xsa-cb-week td { border-left: 0; border-right: 0; border-color: #dde3ea; vertical-align: top; }
+.xsa-cb-week thead th { background: #fff; border-bottom: 0; }
+.xsa-cb-week .xsa-cb-dayrow th { background: #e4eaf1; border-top: 2px solid #4c6586; font-weight: bold; }
+.xsa-cb-week td:nth-child(3) { width: 34%; }
+.xsa-cb-week td > div { padding: 1px 0; }
+.xsa-cb-week a { display: inline-block; min-width: 44px; }
+.xsa-cb-week .xsa-cb-hour + td + td + td > div { white-space: nowrap; }
+.xsa-cb-hour small { display: block; color: #a34700; }
+.xsa-cb-week .xsa-cb-notyet td { color: #5c6670; padding-top: 1px; padding-bottom: 1px; }
+.xsa-cb-notyet a { padding: 0 6px; }
+/* a finger needs 44 px: taken from the space of the row, so that the line stays */
+@media (pointer: coarse) { .xsa-cb-week a { padding: 12px 0; margin: -10px 0; } .xsa-cb-week td { padding-top: 11px; padding-bottom: 11px; } .xsa-cb-week .xsa-cb-notyet a { padding: 12px 6px; } }
+.xsa-cb-chip { display: inline-block; min-width: 24px; padding: 0 5px; border-radius: 3px; background: var(--m); color: var(--t); font-weight: bold; text-align: center; }
+/* The week, view "Anwesenheit": students in rows, the hours of the days in columns */
+.xsa-cb-sheet { border: 1px solid #c8c8c8; background: #fff; }
+.xsa-cb-matrix { width: 100%; }
+.xsa-cb-matrix th, .xsa-cb-matrix td { border: 0; border-top: 1px solid #dde3ea; padding: 3px 2px; text-align: center; }
+.xsa-cb-matrix thead th { background: #e4eaf1; border-top: 0; }
+.xsa-cb-matrix thead tr:last-child th { border-bottom: 2px solid #4c6586; font-weight: normal; }
+.xsa-cb-matrix .xsa-cb-first { border-left: 2px solid #9fb0c3; }
+.xsa-cb-matrix tr > th:first-child:not(.xsa-cb-first) { position: sticky; left: 0; z-index: 1; padding: 3px 8px; text-align: left; white-space: nowrap; }
+.xsa-cb-matrix tbody th { background: #fff; }
+.xsa-cb-matrix tbody tr:nth-child(even), .xsa-cb-matrix tbody tr:nth-child(even) th { background: #f3f6fa; }
+.xsa-cb-matrix thead tr:first-child th:first-child { border-bottom: 2px solid #4c6586; vertical-align: bottom; }
+.xsa-cb-matrix a { display: flex; align-items: center; justify-content: center; min-height: 28px; min-width: 28px; }
+@media (pointer: coarse) { .xsa-cb-matrix a { min-height: 44px; } }
+.xsa-cb-matrix td span { display: flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; border-radius: 3px; background: var(--m); color: var(--t); font-weight: bold; }
+.xsa-cb-matrix td [data-mark="x"] { background: none; color: #6b7681; font-weight: normal; }
+.xsa-cb-matrix small { margin-left: 1px; font-size: 11px; }
+@media (max-width: 640px) {
+    .xsa-cb-week, .xsa-cb-week tbody { display: block; }
+    .xsa-cb-week thead { display: none; }
+    .xsa-cb-week tr { display: grid; grid-template-columns: 54px 1fr; border-top: 1px solid #dde3ea; }
+    .xsa-cb-week tr th, .xsa-cb-week tr td, .xsa-cb-week td:nth-child(3) { border: 0; width: auto; }
+    .xsa-cb-week .xsa-cb-dayrow, .xsa-cb-week .xsa-cb-notyet { display: block; }
+    .xsa-cb-week .xsa-cb-dayrow th { display: block; }
+    .xsa-cb-week .xsa-cb-notyet td { display: block; }
+    .xsa-cb-week .xsa-cb-hour { grid-row: 1 / span 4; }
+    .xsa-cb-week td:not(.xsa-cb-hour) { grid-column: 2; padding-top: 2px; padding-bottom: 2px; }
+    .xsa-cb-week td:empty { display: none; }
+    .xsa-cb-week td[data-label]:not(:empty)::before { content: attr(data-label) ": "; color: #5c6670; }
+}
+/* Statistics: the look of the week, a bar per student in front of the numbers */
+.xsa-cb-stats td { min-width: 34px; }
+.xsa-cb-stats tbody td:nth-child(5) { font-weight: bold; }
+.xsa-cb-stats .xsa-cb-share { width: 16%; min-width: 90px; padding: 3px 8px; }
+.xsa-cb-share div { display: flex; gap: 1px; height: 16px; border-radius: 3px; overflow: hidden; }
+.xsa-cb-share div span { flex: 0 1 0; min-width: 3px; height: auto; border-radius: 0; background: var(--m); }
+.xsa-cb-stats .xsa-cb-share [data-mark="x"] { background: #b9dfc5; }
+.xsa-cb-share [data-mark="partly"] { background: repeating-linear-gradient(135deg, #b9dfc5 0 4px, #8a949f 4px 7px); }
+.xsa-cb-stats td .xsa-cb-chip { display: inline-flex; min-width: 30px; height: 24px; }
+.xsa-cb-sort { display: flex; margin-left: auto; border: 1px solid #c8c8c8; background: #fff; }
+.xsa-cb-sort .xsa-cb-block { padding: 2px 12px; white-space: nowrap; }
+.xsa-cb-stats tbody th, .xsa-cb-stats tbody td { vertical-align: middle; }
+@media (max-width: 640px) { .xsa-cb-sort { margin-left: 0; } .xsa-cb-stats thead th { white-space: nowrap; padding: 3px 6px; } .xsa-cb-stats .xsa-cb-share { min-width: 70px; } }
+.xsa-cb-name, .xsa-cb-matrix a.xsa-cb-name { display: inline-block; min-height: 0; }
+@media (pointer: coarse) { .xsa-cb-name, .xsa-cb-matrix a.xsa-cb-name { padding: 12px 0; margin: -8px 0; } }
+/* Entschuldigen: a band per student, a row per day */
+.xsa-cb-head .xsa-cb-choose { width: auto; flex: 0 1 260px; margin-left: auto; }
+.xsa-cb-head .btn + .xsa-cb-choose { margin-left: 0; font-weight: bold; }
+.xsa-cb-head .xsa-cb-choose + .xsa-cb-sort { margin-left: 0; }
+.xsa-cb-excuses .xsa-cb-table th, .xsa-cb-excuses .xsa-cb-table td { vertical-align: middle; }
+.xsa-cb-excuses .xsa-cb-table tbody tr:nth-child(even) { background: none; }
+.xsa-cb-excuses .xsa-cb-table td:nth-child(3) { width: auto; }
+.xsa-cb-excuses .xsa-cb-choice { width: 1%; white-space: nowrap; padding-right: 28px; }
+.xsa-cb-excuses .xsa-cb-reason { width: 38%; }
+.xsa-cb-excuses .xsa-cb-hour { white-space: nowrap; }
+/* One student: the numbers, then the days behind them */
+.xsa-cb-summary { max-width: 1000px; border: 1px solid #c8c8c8; border-bottom: 0; background: #fff; }
+.xsa-cb-numbers { display: flex; flex-wrap: wrap; margin: 0; padding: 0; list-style: none; }
+.xsa-cb-numbers li { flex: 1 1 120px; padding: 8px 10px; border-top: 5px solid #dde3ea; border-left: 1px solid #dde3ea; color: #44505c; }
+.xsa-cb-numbers li:first-child { border-left: 0; }
+.xsa-cb-numbers li[data-mark] { border-top-color: var(--m, #4c6586); }
+.xsa-cb-numbers li[data-mark="partly"] { border-top-color: #8a949f; }
+.xsa-cb-numbers strong { display: block; font-size: 24px; line-height: 1.2; color: #161616; }
+.xsa-cb-numbers small { display: block; color: #5c6670; font-size: 13px; }
+.xsa-cb-chip[data-mark="partly"] { background: #dfe4e9; color: #2c3640; }
+.xsa-cb-letterbox { margin: 10px; border: 1px solid #9fb0c3; background: #fff; }
+.xsa-cb-letterrow { display: flex; align-items: center; gap: 12px; padding: 6px 8px 6px 12px; }
+.xsa-cb-letterrow + .xsa-cb-letterrow { border-top: 1px solid #dde3ea; }
+.xsa-cb-letterrow p { flex: 1 1 auto; margin: 0; line-height: 1.5; }
+.xsa-cb-copy.btn { flex: none; min-width: 96px; min-height: 44px; }
+.xsa-cb-foreach { margin-left: 10px; font-weight: normal; color: #44505c; }
+.xsa-cb-by { margin: 0 14px 0 18px; color: #44505c; }
+.xsa-cb-by:empty { margin: 0; }
+.xsa-cb-week td small { color: #5c6670; font-weight: normal; }
+.xsa-cb-week td strong + small { display: block; font-size: 13px; }
+.xsa-cb-week .xsa-cb-dayrow .xsa-cb-changes { float: right; font-weight: normal; }
+.xsa-cb-entered { margin-bottom: 0; border-bottom: 0; }
+.xsa-cb-entered td:nth-child(3), .xsa-cb-log td:nth-child(3) { width: auto; }
+.xsa-cb-log thead th { background: #e4eaf1; border-top: 2px solid #4c6586; }
+.xsa-cb-arrow { padding: 0 6px; color: #5c6670; }
+/* Patterns: only numbers, no alarm colour */
+.xsa-cb-patterns { padding: 8px 10px; border-top: 1px solid #dde3ea; background: #fff8e1; }
+.xsa-cb-patterns ul { margin: 2px 0 0; padding-left: 20px; }
+.xsa-cb-stats .xsa-cb-striking { padding: 3px 8px; text-align: left; white-space: nowrap; font-size: 13px; }
+.xsa-cb-stats th.xsa-cb-striking { border-bottom: 2px solid #4c6586; font-size: inherit; font-weight: bold; vertical-align: bottom; }
+.xsa-cb-legends { display: flex; flex-wrap: wrap; gap: 6px 0; margin: 8px 0 12px; }
+.xsa-cb-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0 14px 0 0; list-style: none; }
+.xsa-cb-legend + .xsa-cb-legend { padding: 0 0 0 14px; border-left: 2px solid #9fb0c3; }
+.xsa-cb-legend strong { display: inline-block; min-width: 26px; margin-right: 4px; padding: 2px 6px; border: 1px solid #c8c8c8; text-align: center; background: #fff; }
+.xsa-cb-legend [data-mark] { background: var(--m); border-color: transparent; border-radius: 3px; color: var(--t); }
+
+.xsa-cb-setup fieldset { margin: 0 0 18px; }
+.xsa-cb-setup legend { font-size: inherit; font-weight: bold; border: 0; margin: 0 0 6px; }
+.xsa-cb-period { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.xsa-cb-period input { width: auto; }
+.xsa-cb-weekdays label { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-right: 18px; font-weight: normal; }
+.xsa-cb-modes label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: normal; }
+.xsa-cb-setup input[type="checkbox"], .xsa-cb-setup input[type="radio"], .xsa-cb-hours input[type="checkbox"] { margin: 0; }
+.xsa-cb-alone { max-width: 420px; margin: 0 0 14px; border-bottom: 1px solid #c8c8c8; }
+/* Timetable: a sheet with one field per lesson */
+.xsa-cb-tt-week { max-width: 1000px; margin: 0 0 16px; }
+.xsa-cb-tt-week h3 { margin: 0 0 6px; font-size: 16px; }
+.xsa-cb-tt { width: 100%; min-width: 560px; border-collapse: collapse; background: #fff; }
+.xsa-cb-tt th, .xsa-cb-tt td { border: 1px solid #c8c8c8; padding: 0; }
+.xsa-cb-tt thead th { padding: 6px 8px; background: #e4eaf1; border-bottom: 2px solid #4c6586; text-align: center; }
+.xsa-cb-tt tbody th { width: 1%; padding: 4px 8px; vertical-align: middle; background: #f3f6fa; white-space: nowrap; }
+.xsa-cb-tt th small { display: block; font-weight: normal; }
+.xsa-cb-tt input::-webkit-calendar-picker-indicator { display: none !important; }
+.xsa-cb-tt input.form-control { min-height: 44px; padding: 6px 2px; border: 0; border-radius: 0; box-shadow: none; background: none; text-align: center; font-size: 16px; }
+.xsa-cb-tt input:focus-visible { outline: 3px solid #0078d7; outline-offset: -3px; }
+.xsa-cb-tt-list { max-width: 1000px; width: 100%; background: #fff; }
+.xsa-cb-tt-list td { border: 1px solid #c8c8c8; padding: 5px 8px; vertical-align: top; }
+.xsa-cb-tt-list td:last-child { width: 100%; }
+.xsa-cb-tt-list td:not(:last-child) { white-space: nowrap; }
+.xsa-cb-keep { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 4px 0 0; font-weight: normal; }
+.xsa-cb-hours table { margin-bottom: 14px; }
+.xsa-cb-hours th, .xsa-cb-hours td { padding: 4px 12px 4px 0; vertical-align: middle; }
+.xsa-cb-hours select, .xsa-cb-hours input[type="time"] { display: inline-block; width: auto; }
+.xsa-cb-hours td label { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: normal; }
+@media (max-width: 640px) {
+    .xsa-cb-head .xsa-cb-choose { margin-left: 0; }
+    .xsa-cb-head .btn + .xsa-cb-choose { flex: 1 1 0; }
+    .xsa-cb-excuses .xsa-cb-table thead { display: none; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr { grid-template-columns: 1fr auto; align-items: center; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr > * { grid-area: auto; width: auto; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr > .xsa-cb-hour { grid-area: 1 / 1; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr > .xsa-cb-missed { grid-area: 2 / 1; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr > .xsa-cb-choice { grid-area: 1 / 2 / span 2; padding: 4px 8px; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr > .xsa-cb-reason { grid-area: 3 / 1 / auto / span 2; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr.xsa-cb-dayrow { display: grid; }
+    .xsa-cb-excuses .xsa-cb-table tbody tr.xsa-cb-dayrow > :first-child { grid-area: 1 / 1; }
+    .xsa-cb-excuses .xsa-cb-choice:empty, .xsa-cb-excuses .xsa-cb-reason:empty { display: none; }
+    .xsa-cb-excuses .xsa-cb-table .xsa-cb-nothing { display: block; }
+}
+
+/* Sichern */
+.xsa-cb-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.xsa-cb-actions form { margin: 0; }
+.xsa-cb-plain a { display: inline-block; padding: 12px 10px; text-decoration: underline; }
+.xsa-cb-password { max-width: 420px; }
+.xsa-cb-password input { margin: 0 0 6px; }
+.xsa-cb-password .btn { margin-top: 10px; }
+.xsa-cb-change summary { cursor: pointer; padding: 12px 0; color: #4c6586; display: list-item; }
+
+/* Material of the hour: links with a cross to take them out, then the button */
+.xsa-cb-material div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+@media (max-width: 640px) { .xsa-cb-form .xsa-cb-table tfoot .xsa-cb-material > :first-child { flex: 1 1 100%; } }
+.xsa-cb-material ul { display: contents; list-style: none; }
+.xsa-cb-material li { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid #9fb0c3; border-radius: 3px; background: #f3f6fa; }
+.xsa-cb-material li a, .xsa-cb-material li > span { padding: 5px 10px; overflow-wrap: anywhere; }
+.xsa-cb-material li button { min-width: 34px; border: 0; border-left: 1px solid #9fb0c3; background: none; font-size: 18px; line-height: 1; }
+.xsa-cb-material li button:hover { background: #e4eaf1; }
+@media (pointer: coarse) { .xsa-cb-material li a, .xsa-cb-material li > span { padding: 12px 10px; } .xsa-cb-material li button { min-width: 44px; } }
+/* "Zuletzt geöffnet", "Zuletzt verwendet": rows to tap as a whole */
+.xsa-cb-recent { margin: 0 0 20px; }
+.xsa-cb-recent h3 { margin: 0 0 8px; font-size: 16px; }
+.xsa-cb-recent p { margin: 0; }
+.xsa-cb-recent ul + h3, .xsa-cb-recent p + h3 { margin-top: 16px; }
+.xsa-cb-recent ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.xsa-cb-recent button { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 52px; padding: 7px 12px; border: 1px solid #9fb0c3; border-radius: 3px; background: #f3f6fa; color: #1f2933; text-align: left; }
+.xsa-cb-recent button:hover, .xsa-cb-recent button:focus { background: #e4eaf1; }
+.xsa-cb-recent span { min-width: 0; overflow-wrap: anywhere; }
+.xsa-cb-recent b { display: block; font-size: 16px; font-weight: 600; }
+.xsa-cb-recent small { display: block; font-size: 14px; color: #44505c; }
+.xsa-cb-homework { margin-top: 3px; }
+.xsa-cb-gone { color: #5c6670; }
+
+/* "Meine Fehlzeiten" of a student: the block on the dashboard and the page with all days */
+.xsa-cb-own { flex-wrap: nowrap; }
+.xsa-cb-own li { flex: 1 1 auto; min-width: 0; padding: 6px 4px; text-align: center; font-size: 14px; white-space: nowrap; }
+.xsa-cb-ownmore { margin: 10px 0 0; color: #44505c; }
+.xsa-cb-ownlink { margin: 4px 0 0; }
+.xsa-cb-ownlink a { display: inline-block; padding: 10px 0; }
+.xsa-cb-ownsum { max-width: 700px; }
+.xsa-cb-ownsum .xsa-cb-ownmore { margin: 0; padding: 8px 12px; border-top: 1px solid #dde3ea; }
+.xsa-cb-owndays { width: 100%; max-width: 700px; margin-bottom: 20px; }
+.xsa-cb-owndays th, .xsa-cb-owndays td { padding: 9px 10px; vertical-align: top; }
+.xsa-cb-owndays td:first-child { white-space: nowrap; }
+.xsa-cb-owndays .xsa-cb-chip { white-space: nowrap; }
+@media (max-width: 480px) { .xsa-cb-owndays th, .xsa-cb-owndays td { padding: 9px 7px; } }
