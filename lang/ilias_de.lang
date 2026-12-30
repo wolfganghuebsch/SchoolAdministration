@@ -3979,6 +3979,9 @@ hc_cfg_miss_contract#:#der Haken beim Vertrag
 hc_cfg_miss_switch#:#der Haken bei „Hilfe-Chat einschalten“
 hc_cfg_miss_release#:#die Freigabe im Plugin LearningPageAssistant unter „Für Fachleute“ › „Grundeinstellungen“
 hc_cfg_miss_update#:#„Aktualisieren“ beim Plugin LearningPageAssistant
+hc_cfg_miss_approval#:#die „Freigabe der Schule für diesen Dienst“ im Plugin LearningPageAssistant (KI-Verbindung bearbeiten, Haken bei „Daten von Lernenden“)
+hc_cfg_miss_update_approval#:#„Aktualisieren“ beim Plugin LearningPageAssistant oder die „Freigabe der Schule für diesen Dienst“ im Plugin LearningPageAssistant (KI-Verbindung bearbeiten, Haken bei „Daten von Lernenden“)
+hc_cfg_approval_open#:#KI-Verbindung öffnen
 hc_cfg_connection_open#:#KI-Verbindung einrichten
 hc_cfg_release_open#:#Freigabe öffnen
 hc_cfg_share_failed#:#Der Chat ließ sich nicht einschalten. Das Plugin LearningPageAssistant gibt seine KI-Verbindung nur für die Rolle Administrator frei.

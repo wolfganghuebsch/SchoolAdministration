@@ -18,7 +18,11 @@ final class AiState
     public const SWITCH = 'switch';
     public const CONNECTION = 'connection';
     public const RELEASE = 'release';
+    /** the approval of the school for this AI service, given there (since 1.10.224) */
+    public const APPROVAL = 'approval';
     public const UPDATE = 'update';
+    /** the version there does not say which of the two it is */
+    public const UPDATE_OR_APPROVAL = 'update_approval';
 
     private function __construct(
         public readonly bool $there,
@@ -26,7 +30,9 @@ final class AiState
         public readonly bool $known,
         public readonly bool $released,
         public readonly bool $connected,
-        public readonly bool $ready
+        public readonly bool $ready,
+        /** null: that version does not say */
+        public readonly ?bool $approved
     ) {
     }
 
@@ -43,7 +49,8 @@ final class AiState
             $known,
             $known ? $state['released'] : $ready === true,
             $known ? $state['connection'] : $ready === true,
-            $ready === true
+            $ready === true,
+            $known && is_bool($state['approved'] ?? null) ? $state['approved'] : null
         );
     }
 
@@ -66,6 +73,9 @@ final class AiState
         if ($this->known && !$this->connected) {
             $missing[] = self::CONNECTION;
         }
+        if ($this->approved === false) {
+            $missing[] = self::APPROVAL;
+        }
         if (!$contract) {
             $missing[] = self::CONTRACT;
         }
@@ -75,7 +85,10 @@ final class AiState
         if (!$this->known && !$this->ready) {
             $missing[] = self::RELEASE;
         }
-        return $missing === [] && !$this->ready ? [self::UPDATE] : $missing;
+        if ($missing === [] && !$this->ready) {
+            return [$this->approved === null ? self::UPDATE_OR_APPROVAL : self::UPDATE];
+        }
+        return $missing;
     }
 
     /** Shares the connection or takes that back; true if it is so now. An older version is left alone. */

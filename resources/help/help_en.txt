@@ -424,8 +424,9 @@ Texts that all modules share. As long as you change nothing, the default applies
 ## Help chat | cfg_intro_helpchat cfg:helpchat
 The AI connection comes from the plugin LearningPageAssistant. The key and the limits for questions per person and day and for the whole school are set there, too.
 1. Conclude a contract for data processing with the AI service and tick **Contract for data processing is in place**.
-2. The chat uses the help of ILIAS by itself as soon as a help package is switched on in the administration of ILIAS under "Online Help". Under **Add own learning modules** you can tick any number in addition, for example guides of your school.
-3. Tick **Switch on the help chat**. On top of the page you then read whether the chat is running or what is missing.
+2. Approve the AI service in the plugin LearningPageAssistant: under "AI connection" edit the connection and tick "Data of learners" at "Approval of the school for this service". Older versions do not ask for it.
+3. The chat uses the help of ILIAS by itself as soon as a help package is switched on in the administration of ILIAS under "Online Help". Under **Add own learning modules** you can tick any number in addition, for example guides of your school.
+4. Tick **Switch on the help chat**. On top of the page you then read whether the chat is running or what is missing.
 - The question, the conversation so far, the kind of page and fitting help texts go to the AI service. {NAME} sends no name, class or data of students along, but what somebody types goes out unchecked.
 - {NAME} does not store questions and answers.
 - If the help holds nothing that fits, the AI is not asked at all.

@@ -3979,6 +3979,9 @@ hc_cfg_miss_contract#:#the tick at the contract
 hc_cfg_miss_switch#:#the tick at “Switch on the help chat”
 hc_cfg_miss_release#:#sharing it in the plugin LearningPageAssistant under “For experts” › “Basic settings”
 hc_cfg_miss_update#:#“Update” of the plugin LearningPageAssistant
+hc_cfg_miss_approval#:#the “Approval of the school for this service” in the plugin LearningPageAssistant (edit the AI connection, tick “Data of learners”)
+hc_cfg_miss_update_approval#:#“Update” of the plugin LearningPageAssistant or the “Approval of the school for this service” in the plugin LearningPageAssistant (edit the AI connection, tick “Data of learners”)
+hc_cfg_approval_open#:#Open the AI connection
 hc_cfg_connection_open#:#Set up the AI connection
 hc_cfg_release_open#:#Open the place
 hc_cfg_share_failed#:#The chat could not be switched on. The plugin LearningPageAssistant shares its AI connection only for the role Administrator.

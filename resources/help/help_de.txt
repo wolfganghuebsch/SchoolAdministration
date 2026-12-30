@@ -424,8 +424,9 @@ Texte, die alle Module teilen. Solange Sie nichts ändern, gilt die Vorgabe.
 ## Hilfe-Chat | cfg_intro_helpchat cfg:helpchat
 Die KI-Verbindung kommt aus dem Plugin LearningPageAssistant. Dort stehen auch der Schlüssel und die Grenzen für Fragen je Person und Tag und für die ganze Schule.
 1. Schließen Sie mit dem KI-Dienst einen Vertrag zur Auftragsverarbeitung und haken Sie **Vertrag zur Auftragsverarbeitung liegt vor** an.
-2. Die ILIAS-Hilfe nimmt der Chat von selbst, sobald in der Administration von ILIAS unter „Online-Hilfe“ ein Hilfepaket aktiv ist. Unter **Eigene Lernmodule dazunehmen** können Sie beliebig viele dazu anhaken, zum Beispiel Anleitungen Ihrer Schule.
-3. Haken Sie **Hilfe-Chat einschalten** an. Oben auf der Seite steht danach, ob der Chat läuft oder was noch fehlt.
+2. Geben Sie den KI-Dienst im Plugin LearningPageAssistant frei: unter „KI-Verbindung“ die Verbindung bearbeiten und bei „Freigabe der Schule für diesen Dienst“ den Haken „Daten von Lernenden“ setzen. Ältere Versionen fragen nicht danach.
+3. Die ILIAS-Hilfe nimmt der Chat von selbst, sobald in der Administration von ILIAS unter „Online-Hilfe“ ein Hilfepaket aktiv ist. Unter **Eigene Lernmodule dazunehmen** können Sie beliebig viele dazu anhaken, zum Beispiel Anleitungen Ihrer Schule.
+4. Haken Sie **Hilfe-Chat einschalten** an. Oben auf der Seite steht danach, ob der Chat läuft oder was noch fehlt.
 - An den KI-Dienst gehen die Frage, das Gespräch bis dahin, die Art der Seite und passende Hilfetexte. Name, Klasse und Schülerdaten schickt {NAME} nicht mit, Eingetipptes geht aber ungeprüft hinaus.
 - Fragen und Antworten speichert {NAME} nicht.
 - Findet sich in der Hilfe nichts Passendes, wird die KI gar nicht erst gefragt.

@@ -68,6 +68,7 @@ final class HelpChatTab extends ConfigTab
         $box = $this->ui->messageBox()->info(sprintf($this->txt('hc_cfg_not_running'), implode(', ', $parts)));
         $place = match (true) {
             in_array(AiState::CONNECTION, $missing, true) => ['hc_cfg_connection_open', 'connection'],
+            array_intersect([AiState::APPROVAL, AiState::UPDATE_OR_APPROVAL], $missing) !== [] => ['hc_cfg_approval_open', 'connection'],
             in_array(AiState::RELEASE, $missing, true) => ['hc_cfg_release_open', 'general'],
             default => null,
         };
