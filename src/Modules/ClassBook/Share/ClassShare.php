@@ -12,6 +12,7 @@ use SchoolAdministration\Modules\ClassBook\ClassBookSettings;
 use SchoolAdministration\Modules\ClassBook\Data\Blocks;
 use SchoolAdministration\Modules\ClassBook\Data\BookRepository;
 use SchoolAdministration\Modules\ClassBook\Gui\Material;
+use SchoolAdministration\Todo\GroupExercise;
 
 /**
  * Closing an hour tells the class (user messages 2026-12-27, "es gibt ja
@@ -229,17 +230,12 @@ final class ClassShare
     // Tasks: assignments of one exercise in the group
     // ---------------------------------------------------------------------
 
-    private static function alive(int $refId): bool
-    {
-        return $refId > 0 && \ilObject::_lookupType($refId, true) === 'exc' && !\ilObject::_isInTrash($refId);
-    }
-
     /** The exercise of the class book; made by the first person who may create one in the group. */
     private function exercise(int $entryId, int $group): ?\ilObjExercise
     {
         global $DIC;
         $refId = $this->shared->exercise($entryId);
-        if (self::alive($refId)) {
+        if (GroupExercise::alive($refId)) {
             $exercise = new \ilObjExercise($refId);
             $this->members($exercise, $group);
             return $exercise;
@@ -247,14 +243,7 @@ final class ClassShare
         if (!$DIC->rbac()->system()->checkAccess('create', $group, 'exc')) {
             return null;
         }
-        $exercise = new \ilObjExercise();
-        $exercise->setTitle($this->plugin->txt('cb_share_exercise'));
-        $exercise->create();
-        $exercise->createReference();
-        $exercise->putInTree($group);
-        $exercise->setPermissions($group);
-        $exercise->saveData();
-        $exercise->getObjectProperties()->storePropertyIsOnline(new \ilObjectPropertyIsOnline(true));
+        $exercise = GroupExercise::create($this->plugin->txt('cb_share_exercise'), $group);
         $this->shared->saveExercise($entryId, $exercise->getRefId());
         $this->members($exercise, $group);
         // tasks entered before by people who may not make an exercise
@@ -268,34 +257,14 @@ final class ClassShare
         return $exercise;
     }
 
-    /** "To-Dos" only shows tasks to participants of the exercise: everybody of the group who is no teacher. @return int number added */
     private function members(\ilObjExercise $exercise, int $group): int
     {
-        $missing = array_diff(
-            array_map('intval', \ilParticipants::getInstance($group)->getMembers()),
-            array_keys(GroupStaff::of($group)),
-            array_map('intval', \ilExerciseMembers::_getMembers($exercise->getId()))
-        );
-        if ($missing !== []) {
-            (new \ilExerciseMembers($exercise))->assignMembers(array_values($missing));
-        }
-        return count($missing);
+        return GroupExercise::members($exercise, $group);
     }
 
     private function addTask(\ilObjExercise $exercise, HourText $text): int
     {
-        $task = new \ilExAssignment();
-        $task->setExerciseId($exercise->getId());
-        $task->setType(\ilExAssignment::TYPE_TEXT);
-        $task->setMandatory(false);
-        $task->setDeadlineMode(\ilExAssignment::DEADLINE_ABSOLUTE);
-        // without these three save() fails, they only matter for peer feedback
-        $task->setPeerReviewValid(1);
-        $task->setPeerReviewChars(null);
-        $task->setPeerReviewCriteriaCatalogue(null);
-        self::fill($task, $text);
-        $task->save();
-        return $task->getId();
+        return GroupExercise::add($exercise, $text->taskTitle(), $text->taskHtml(), $text->deadline());
     }
 
     private static function fill(\ilExAssignment $task, HourText $text): void
@@ -333,7 +302,7 @@ final class ClassShare
         $added = 0;
         foreach ($this->shared->exercises() as $book) {
             $group = $this->group($book['obj']);
-            if ($group > 0 && self::alive($book['exercise'])) {
+            if ($group > 0 && GroupExercise::alive($book['exercise'])) {
                 try {
                     $added += $this->members(new \ilObjExercise($book['exercise']), $group);
                 } catch (\Throwable) {

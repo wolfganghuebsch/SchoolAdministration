@@ -1,0 +1,19 @@
+/* SchoolAdministration – "Feedback" in the bar on top: its word beside the symbol, else it
+   reads like the chat of ILIAS. ILIAS hides the words there and folds the bar below 992 px. */
+@media only screen and (min-width: 992px) {
+	.il-maincontrols-metabar > li > a.link-bulky[href*="ilSchoolAdministrationFeedbackGUI"] {
+		display: flex;
+		align-items: center;
+		gap: 4px;
+		padding: 0 10px;
+		white-space: nowrap;
+	}
+	.il-maincontrols-metabar > li > a.link-bulky[href*="ilSchoolAdministrationFeedbackGUI"] > .bulky-label {
+		position: static;
+		width: auto;
+		height: auto;
+		margin: 0;
+		overflow: visible;
+		clip: auto;
+	}
+}

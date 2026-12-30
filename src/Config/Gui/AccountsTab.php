@@ -16,6 +16,7 @@ use SchoolAdministration\Hub\EntryRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\AccountListRefresh;
 use SchoolAdministration\UI\AccountRefresh;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -301,13 +302,13 @@ final class AccountsTab extends ConfigTab
         foreach ([0 => $this->txt('acc_filter_all_entries')] + $entries as $id => $label) {
             $this->ctrl->setParameter($this->gui, self::PARAM_STATUS, $status);
             $this->ctrl->setParameter($this->gui, self::PARAM_ENTRY, $id);
-            $items[] = $this->ui->button()->shy($label, $this->link('show'));
+            $items[] = $this->ui->button()->shy(Html::e($label), $this->link('show'));
         }
         $this->ctrl->setParameter($this->gui, self::PARAM_STATUS, null);
         $this->ctrl->setParameter($this->gui, self::PARAM_ENTRY, null);
         $current = $entryFilter > 0 && isset($entries[$entryFilter]) ? $entries[$entryFilter] : $this->txt('acc_filter_all_entries');
         return '<p>' . $this->render($this->ui->viewControl()->mode($modes, $this->txt('acc_filter'))->withActive($this->txt('acc_filter_' . $status)))
-            . ' ' . $this->render($this->ui->dropdown()->standard($items)->withLabel($current)) . '</p>';
+            . ' ' . $this->render($this->ui->dropdown()->standard($items)->withLabel(Html::e($current))) . '</p>';
     }
 
     private function tableAction(): string

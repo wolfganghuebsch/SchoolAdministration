@@ -24,6 +24,7 @@ use SchoolAdministration\Modules\PromoRisk\Data\RiskLevel;
 use SchoolAdministration\Modules\PromoRisk\Data\TrackTexts;
 use SchoolAdministration\Modules\PromoRisk\PromoRiskModule;
 use SchoolAdministration\School\FullTime;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -119,7 +120,7 @@ final class TracksTab extends ConfigTab
     private function trackPanel(int $trackId, string $title): string
     {
         if ($this->tracks()->kind($trackId) === FullTime::VOCATIONAL) {
-            return $this->render($this->ui->panel()->standard($title, $this->ui->legacy('<p>' . $this->e($this->txt('pr_track_vocational')) . '</p>')));
+            return $this->render($this->ui->panel()->standard(Html::e($title), $this->ui->legacy('<p>' . $this->e($this->txt('pr_track_vocational')) . '</p>')));
         }
         $rows = '';
         foreach (PrTemplateRepository::GROUPS as $group) {
@@ -131,7 +132,7 @@ final class TracksTab extends ConfigTab
             $this->params(null);
             $rows .= '<p>' . $this->render($edit) . '</p>';
         }
-        return $this->render($this->ui->panel()->standard($title, $this->ui->legacy($rows)));
+        return $this->render($this->ui->panel()->standard(Html::e($title), $this->ui->legacy($rows)));
     }
 
     /**
@@ -241,7 +242,7 @@ final class TracksTab extends ConfigTab
         $levels = $this->levels()->forTrack($trackId);
         $text = sprintf(
             $this->txt('pr_levels_where'),
-            $levels !== [] ? implode(', ', array_map(static fn(RiskLevel $l): string => $l->code . ' = ' . $l->name, $levels)) : '–'
+            $levels !== [] ? Html::e(implode(', ', array_map(static fn(RiskLevel $l): string => $l->code . ' = ' . $l->name, $levels))) : '–'
         );
         $this->ctrl->setParameter($this->gui, 'xsa_track_id', $trackId);
         $to = $this->ui->button()->standard($this->txt('pr_levels_change'), $this->ctrl->getLinkTarget($this->gui, 'tracks_edit'));
@@ -308,14 +309,14 @@ final class TracksTab extends ConfigTab
         ];
         $tracks = $this->letterTracks();
         if (count($tracks) > 1) {
-            $inputs['tracks'] = $field->multiSelect($this->txt('pr_template_tracks'), $tracks, $this->txt('pr_template_tracks_info'))
+            $inputs['tracks'] = $field->multiSelect($this->txt('pr_template_tracks'), Html::options($tracks), $this->txt('pr_template_tracks_info'))
                 ->withRequired(true)
                 ->withValue(array_values(array_intersect([(string) $trackId], array_map('strval', array_keys($tracks)))));
         }
         return $this->ui->input()->container()->form()->standard($action, [
             'template' => $field->section(
                 $inputs,
-                sprintf($this->txt('pr_template_upload_title'), (string) $this->tracks()->title($trackId), $this->txt('pr_for_' . $group))
+                sprintf($this->txt('pr_template_upload_title'), Html::e((string) $this->tracks()->title($trackId)), $this->txt('pr_for_' . $group))
             ),
         ]);
     }
@@ -542,7 +543,7 @@ final class TracksTab extends ConfigTab
 
     /**
      * @param list<array{name: string, instruction: string, hasResult: bool}> $fields
-     * @return array{0: \ILIAS\UI\Component\Input\Container\Form\Standard, 1: array<string, string>} form, input key => field name
+     * @return array{0: \ILIAS\UI\Component\Input\Container\Form\Standard, 1: array<string, string>, 2: list<string>} form, input key => field name, values of the options
      */
     private function fieldsForm(int $trackId, string $group, array $fields): array
     {
@@ -551,6 +552,7 @@ final class TracksTab extends ConfigTab
         $field = $this->ui->input()->field();
         $inputs = [];
         $names = [];
+        $values = [];
         $instructions = [];
         foreach ($fields as $f) {
             $instructions[$f['name']] ??= $f['instruction'];
@@ -558,17 +560,18 @@ final class TracksTab extends ConfigTab
         $i = 0;
         foreach ($instructions as $name => $instruction) {
             $options = $this->options($name, $levels);
+            array_push($values, ...array_map('strval', array_keys($options)));
             $value = ($current[$name] ?? new PrField(PrField::NONE))->encode();
             if (!isset($options[$value])) {
                 // e.g. the cross of a level that was removed since
                 $value = (new PrField(PrField::NONE))->encode();
             }
-            $byline = DateSwitch::hasSwitch($instruction) ? sprintf($this->txt('abs_field_date_format'), DateSwitch::picture($instruction)) : null;
+            $byline = DateSwitch::hasSwitch($instruction) ? sprintf($this->txt('abs_field_date_format'), Html::e(DateSwitch::picture($instruction))) : null;
             $key = 'f' . $i++;
             $names[$key] = $name;
-            $inputs[$key] = $field->select(sprintf($this->txt('pr_fi_word_field'), $name), $options, $byline)
+            $inputs[$key] = $field->select(sprintf($this->txt('pr_fi_word_field'), Html::e($name)), array_combine(array_map(Html::key(...), array_map('strval', array_keys($options))), Html::options(array_values($options))), $byline)
                 ->withRequired(true)
-                ->withValue($value);
+                ->withValue(Html::key($value));
         }
         $this->params($trackId, $group);
         $action = $this->formAction('saveFields');
@@ -578,6 +581,7 @@ final class TracksTab extends ConfigTab
                 'fields' => $field->section($inputs, sprintf($this->txt('pr_fields_title'), $this->txt('pr_grp_' . $group))),
             ]),
             $names,
+            array_values(array_unique($values)),
         ];
     }
 
@@ -635,14 +639,14 @@ final class TracksTab extends ConfigTab
         if ($file === null) {
             $this->redirect('show');
         }
-        [$form, $names] = $this->fieldsForm($trackId, $group, TemplateFieldScanner::scan($file[1]));
+        [$form, $names, $values] = $this->fieldsForm($trackId, $group, TemplateFieldScanner::scan($file[1]));
         $data = $this->readForm($form);
         if ($data === null) {
             return $this->template($form);
         }
         $assignment = [];
         foreach ($names as $key => $name) {
-            $assignment[$name] = PrField::decode((string) ($data['fields'][$key] ?? ''));
+            $assignment[$name] = PrField::decode(Html::unkey((string) ($data['fields'][$key] ?? ''), $values));
         }
         $this->templates()->saveFields($trackId, $group, $assignment);
         $this->success('cfg_saved');

@@ -1,0 +1,3 @@
+/* SchoolAdministration – "To-dos" in the main bar with its number (user message 2026-12-29): as large as the icons beside it. */
+.il-mainbar-triggers .link-bulky .glyphicon-bulletlist { font-size: 1.375rem; line-height: 1; }
+.il-mainbar-triggers .link-bulky .glyphicon-bulletlist ~ .il-counter .badge { top: -8px; padding: 3px 5px; border-radius: 9px; font-size: 0.75rem; }

@@ -14,7 +14,10 @@
 - **Class teacher:** whoever manages the ILIAS group and has the role for teachers. May do everything in the class.
 - **Teacher of the class:** sees the class and makes entries, but sets nothing up.
 ## Help and feedback
-**Help** always opens the explanation of the page you are on. **Example scenarios** shows typical tasks with pictures. With **Idea or problem?** you write to the administration.
+**Help** always opens the explanation of the page you are on. **Example scenarios** shows typical tasks with pictures. With **Feedback** (the speech bubbles at the very top right) you tell the administration what you wish for or what does not work.
+If your school has switched on the help chat, the button is called **Help and feedback**: under **Ask a question** an AI answers from this help and names the place to read more.
+- The conversation is not stored in ILIAS and is gone as soon as you leave the page.
+- Please do not name anybody, because your question goes to the AI service of the school.
 
 # overview | Overview
 The start page of the class: what there is to do, what is coming up and who holds which office.
@@ -122,6 +125,49 @@ Common dates of the class, for example a class trip or a parents' evening.
 ## Link groups and courses | ev_set_info
 Under **Settings** class teachers link further groups or courses with the class. The own group always belongs to it.
 Whether a date appears there is chosen for each date.
+
+# todos | To-dos
+The button **To-dos** is on the left in the ILIAS bar. Teachers give to-dos there, students see and do theirs.
+## What I have to do | todo_tab_own
+**To do** shows what is open for you. The number at the button says how much it is.
+- It holds everything from **To do now** of your classes, for example missing grades, polls and open class matters, and your own ILIAS exercises.
+- A tap on the row leads to the right place. Once it is done there, it disappears here.
+- If somebody else changed something, it can take five minutes until the number is right.
+## Give a to-do | todo_info
+1. Open **Given**.
+2. Write what is to be done, choose the date and the groups or courses.
+3. Below **To open** choose what the class needs for it, for example a folder or a page of a learning module.
+4. Click **Give to-do**.
+- Offered are the groups and courses you opened last, and your classes. All others are behind **Other group or course**, even if you are not a member there.
+- For the material, too, what you opened last in ILIAS comes first. Everything else is behind **Choose something else in ILIAS**.
+- For an exercise you choose the task. Text and date come from there, and it is done when it is handed in.
+- A to-do for a group is also on the dashboard in the block "To-Dos".
+## A to-do for a single person
+1. Type the name below **Single people** and choose it from the list. The plus adds another person.
+2. Choose no group if it is only for this person.
+- This works for students and colleagues, not for externals.
+- Only you and the person see it, not even the class teacher. It is in "To-dos" and in the personal calendar, not in the block "To-Dos" on the dashboard.
+## Give a learning page with exercises
+This works if the plugin for learning pages is switched on at your school.
+1. Below **To open** choose the page of the learning module.
+2. Below it click **Give as a to-do with its exercises**. The window of the other plugin opens.
+- Then the page stands below **Given** like every to-do. You also change and end it from there.
+- It is done as soon as the exercises on the page are solved. It cannot be ticked by hand.
+- If the class has the page with its exercises already, the form tells you before you give it.
+## Mails about a to-do
+- **Tell them when it is given**: everybody it is for gets a mail from you at once.
+- **Remind the day before**: on the day before the date, who is not done yet gets a mail.
+- Both are ticked and can be switched off for every to-do. The administration changes the texts in **General** › **Mail texts**.
+- The other plugin reminds of learning pages with exercises.
+## Material and permissions
+- The students can only open what they may read in ILIAS.
+## See who is done
+A tap on "15 of 24 done" shows for whom it is still open. You, the class teachers and the school management can change and delete it.
+## What students see
+Everything is in one list: to-dos, tasks from the class book, ILIAS exercises and class matters. Class matters are still ticked off by the teacher.
+- Ticking off is possible after the date too and can be taken back.
+- What is done disappears after 14 days.
+! The button can be moved or hidden in the ILIAS administration under "Main Menu".
 
 = Modules
 
@@ -342,7 +388,7 @@ Only people with something missing get a mail. It says what is missing, never na
 # admin-start | Setting up in five steps
 What you set once before teachers begin.
 ## The five steps | cfg_intro_roles cfg:roles
-1. **General** › **Roles**: assign the ILIAS roles of teachers, school management, companies and parents.
+1. **General** › **Roles**: assign the ILIAS roles of teachers, school management and externals (companies, parents).
 2. **General** › **Areas**: make the folder for {NAME} objects.
 3. **General** › **School administration program** and **Education programmes**: make the format and the programmes.
 4. **General** › **Letter details**: enter the school and the ILIAS address.
@@ -356,7 +402,8 @@ What you set once before teachers begin.
 # admin-general | General
 Settings that apply to all modules.
 ## Areas and assignment | cfg_areas_info cfg_assign_info
-- Parents and companies only work in the **Area for externals**. The modules make their groups there.
+- Externals, i.e. companies and parents, only work in the **Area for externals**. The modules make their groups there.
+- As **Area for to-dos** choose a category, a folder, a group or a course. Only from there are groups and courses offered to teachers, without a choice from all of ILIAS. Their own classes are always possible.
 - The plugin never changes existing permissions. Only when you make the folder do you choose who may open it.
 - “Only as a tab” is the same setting as “Repository › Modules” in ILIAS. While it applies, ILIAS does not show the right to create in the roles. Who saves a role then has to give it that right again later.
 - What is made with the tab of a group belongs to it by itself. **Assignment** is for objects made or copied in the repository. Their data stay, afterwards the teachers of the group apply.
@@ -374,12 +421,22 @@ The programme decides on format, grade scale, risk levels and letters of a class
 - Upload a grade scale as CSV or Excel. The same name means: the grades are replaced. Nothing is deleted.
 ## Mail texts | poll_cfg_texts_info
 Texts that all modules share. As long as you change nothing, the default applies.
+## Help chat | cfg_intro_helpchat cfg:helpchat
+The AI connection comes from the plugin LearningPageAssistant. The key and the limits for questions per person and day and for the whole school are set there, too.
+1. Conclude a contract for data processing with the AI service and tick **Contract for data processing is in place**.
+2. The chat uses the help of ILIAS by itself as soon as a help package is switched on in the administration of ILIAS under "Online Help". Under **Add own learning modules** you can tick any number in addition, for example guides of your school.
+3. Tick **Switch on the help chat**. On top of the page you then read whether the chat is running or what is missing.
+- The question, the conversation so far, the kind of page and fitting help texts go to the AI service. {NAME} sends no name, class or data of students along, but what somebody types goes out unchecked.
+- {NAME} does not store questions and answers.
+- If the help holds nothing that fits, the AI is not asked at all.
 
 # admin-access | Accounts, data protection, system
-Accounts of companies and parents, automatic deletion and the technical side.
+Accounts of the externals (companies and parents), automatic deletion and the technical side.
 ## Refresh accounts | acc_refresh_info acc_found_info cfg:accounts
 Takes the company names anew from the current consultation days and removes entries whose account, consultation day or object no longer exists. The ILIAS accounts themselves do not change.
 Matching accounts without an assignment are only proposed, you take them over yourself.
+## Feedback | cfg:feedback
+This is what everybody has written with the button **Feedback** at the very top. With **Choose people** you set who hears about it: these people get at most one ILIAS mail a day, without names and text, and see the number of new messages at the button. The mail is sent by the cron job “Feedback: notification”.
 ## Automatic deletion | cfg_intro_cron
 Every module sets its own periods. You switch the cron jobs on and off in ILIAS under **Administration** › **System Settings and Maintenance** › **Cron Jobs**.
 - The deletion job also works for modules that are switched off.

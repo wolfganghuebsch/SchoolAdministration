@@ -11,6 +11,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Data\DayClasses;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SchoolSource;
 use SchoolAdministration\Modules\TrainerConsultationDay\Notify\ConsentMailer;
 use SchoolAdministration\School\Staff;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -188,7 +189,7 @@ final class DayClassesGui
                 !$c['teachers'] => $this->txt('tcd_cls_no_teacher'),
                 default => '',
             }]);
-            $option = new \ilCheckboxOption($c['title'], (string) $objId, implode(' · ', $info));
+            $option = new \ilCheckboxOption(Html::e($c['title']), (string) $objId, Html::e(implode(' · ', $info)));
             $option->setDisabled(!$c['teachers']);
             $group->addOption($option);
         }

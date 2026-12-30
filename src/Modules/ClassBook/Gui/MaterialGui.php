@@ -12,8 +12,8 @@ use SchoolAdministration\Modules\ClassBook\Data\BookRepository;
 use SchoolAdministration\Modules\ClassBook\Data\Plan;
 use SchoolAdministration\Modules\ClassBook\Share\ClassShare;
 use SchoolAdministration\Modules\ClassBook\Share\ExerciseTask;
-use SchoolAdministration\Modules\ClassBook\Share\ShareRepository;
 use SchoolAdministration\Help\PageHelp;
+use SchoolAdministration\Todo\GroupExercise;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -46,7 +46,7 @@ final class MaterialGui
     public const F_REMOVE = 'cb_material';
     /** Post variable of the tree picker, see ilSchoolAdministrationEntryGUI */
     public const POSTVAR = 'cb_material_ref';
-    private const TYPES = ['file', 'lm', 'htlm', 'sahs', 'exc', 'tst', 'webr', 'wiki', 'blog', 'glo', 'copa', 'mcst', 'frm', 'svy', 'fold'];
+    public const TYPES = ['file', 'lm', 'htlm', 'sahs', 'exc', 'tst', 'webr', 'wiki', 'blog', 'glo', 'copa', 'mcst', 'frm', 'svy', 'fold'];
 
     private \ILIAS\DI\Container $dic;
     private int $userId;
@@ -123,7 +123,7 @@ final class MaterialGui
     private function recent(string $day, string $block): string
     {
         $shown = $this->known($day, $block);
-        $made = array_column((new ShareRepository($this->dic->database()))->exercises(), 'exercise');
+        $made = GroupExercise::made($this->dic->database());
         $html = '';
         // folders are only the way to something, they would fill the list
         foreach ([
@@ -163,19 +163,14 @@ final class MaterialGui
     private function recentButton(int $refId, int $sub): string
     {
         $objId = \ilObject::_lookupObjId($refId);
-        $type = \ilObject::_lookupType($objId);
         $title = \ilObject::_lookupTitle($objId);
         if ($sub > 0) {
             $where = $title;
             $title = (string) Material::pageTitle($refId, $sub);
         } else {
-            // the group or course tells apart files of several classes
-            $tree = $this->dic->repositoryTree();
-            $parent = (int) $tree->checkForParentType($refId, 'grp') ?: (int) $tree->checkForParentType($refId, 'crs') ?: (int) $tree->getParentId($refId);
-            $where = $parent > ROOT_FOLDER_ID ? \ilObject::_lookupTitle(\ilObject::_lookupObjId($parent)) : '';
+            $where = Material::place($refId);
         }
-        $icon = $this->dic->ui()->factory()->symbol()->icon()->custom(\ilObject::_getIcon($objId, 'small', $type), $this->dic->language()->txt('obj_' . $type));
-        return '<button type="submit" name="' . self::F_RECENT . '" value="' . $refId . ':' . $sub . '">' . $this->dic->ui()->renderer()->render($icon)
+        return '<button type="submit" name="' . self::F_RECENT . '" value="' . $refId . ':' . $sub . '">' . Material::icon($refId)
             . '<span><b>' . self::text($title) . '</b>' . ($where !== '' ? '<small>' . self::text($where) . '</small>' : '') . '</span></button>';
     }
 
@@ -193,7 +188,7 @@ final class MaterialGui
         return $form;
     }
 
-    private static function picker(\ilPlugin $plugin, \ilPropertyFormGUI $form, int $objId): \ilRepositorySelector2InputGUI
+    public static function picker(\ilPlugin $plugin, \ilPropertyFormGUI $form, int $objId): \ilRepositorySelector2InputGUI
     {
         $input = new \ilRepositorySelector2InputGUI($plugin->txt('cb_material_object'), self::POSTVAR, false, $form);
         $input->setRequired(true);
@@ -352,7 +347,7 @@ final class MaterialGui
     private function assignments(array $refIds, string $day): array
     {
         // an exercise a class book made itself is no choice
-        $made = array_column((new ShareRepository($this->dic->database()))->exercises(), 'exercise');
+        $made = GroupExercise::made($this->dic->database());
         return ExerciseTask::open(array_values(array_diff($refIds, $made)), $day);
     }
 

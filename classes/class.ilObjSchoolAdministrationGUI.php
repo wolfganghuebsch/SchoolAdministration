@@ -3,8 +3,7 @@
 declare(strict_types=1);
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
-use SchoolAdministration\Feedback\Gui\FeedbackButton;
-use SchoolAdministration\Feedback\Gui\FeedbackPage;
+use SchoolAdministration\Help\Gui\ObjectHelp;
 use SchoolAdministration\Help\Gui\HelpPage;
 use SchoolAdministration\Hub\Entry;
 use SchoolAdministration\Hub\EntryRepository;
@@ -14,6 +13,7 @@ use SchoolAdministration\Module\ModuleRegistry;
 use SchoolAdministration\Module\ProtectedEntries;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\GuestDays;
 use SchoolAdministration\Modules\TrainerConsultationDay\Gui\GuestDayPage;
+use SchoolAdministration\UI\FormToken;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -33,15 +33,20 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
     private const TAB_OVERVIEW = 'overview';
     private const TAB_SETTINGS = 'settings';
 
-    /** Name of the opened module for "Idee oder Problem?", '' on the pages of the object itself, null: no button. */
-    private ?string $feedbackArea = '';
+    /** Name of the opened module for "Feedback", '' on the pages of the object itself. */
+    private string $feedbackArea = '';
+    private bool $trainerPreview = false;
     /** Id of the opened module for "Hilfe", '' on the pages of the object itself. */
     private string $helpModule = '';
 
     /** Deleting an entry only through the confirmation form (ilCtrl checks the token). */
     public function getUnsafeGetCommands(): array
     {
-        return ['deleteEntry', 'fillDemo', 'clearDemo', 'sumMoveLeft', ...GuestDayPage::UNSAFE];
+        return [
+            'save', self::CMD_SAVE_PROPERTIES, 'createEntry', 'deleteEntry', 'fillDemo', 'clearDemo', 'saveTrack', 'saveOffices',
+            'saveSummary', 'sumCreateCol', 'sumUpdateCol', 'sumMoveLeft', 'sumDelete',
+            ...GuestDayPage::UNSAFE,
+        ];
     }
 
     public function getSafePostCommands(): array
@@ -81,9 +86,9 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
     public function performCommand(string $cmd): void
     {
         $this->run($cmd);
-        // "Idee oder Problem?" on every page, once its tabs are known
-        if ($this->feedbackArea !== null && !in_array($cmd, [FeedbackPage::CMD_SHOW, FeedbackPage::CMD_SEND, FeedbackButton::CMD_HELP], true)) {
-            (new FeedbackButton($this, $this->plugin))->show($this->feedbackArea, $this->helpModule);
+        // "Hilfe" on every page, once its tabs are known
+        if ($cmd !== ObjectHelp::CMD_HELP) {
+            (new ObjectHelp($this, $this->plugin))->show($this->feedbackArea, $this->helpModule, $this->trainerPreview);
         }
         $this->frame()?->apply($this->ctrl->getLinkTarget($this, 'showOverview'), $this->inEntry());
     }
@@ -129,8 +134,8 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
             $this->checkPermission('read');
             $entryGui = new ilSchoolAdministrationEntryGUI($this);
             $this->ctrl->forwardCommand($entryGui);
-            // the trainer preview shows exactly what trainers see
-            $this->feedbackArea = $entryGui->isPreview() ? null : $this->txt($entryGui->getModule()->getTitleLangKey());
+            $this->trainerPreview = $entryGui->isPreview();
+            $this->feedbackArea = $this->txt($entryGui->getModule()->getTitleLangKey());
             $this->helpModule = $entryGui->getModule()->getId();
             $this->frame()?->addToLocator($entryGui->getEntry()->title, $this->ctrl->getLinkTarget($entryGui, 'showEntry'));
             return;
@@ -141,6 +146,7 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
             return;
         }
 
+        FormToken::check($this, self::CMD_SHOW_CONTENT, $this->plugin);
         switch ($cmd) {
             case self::CMD_EDIT_PROPERTIES:
             case self::CMD_SAVE_PROPERTIES:
@@ -228,18 +234,13 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
                 $this->tabs->activateTab(self::TAB_CONTENT);
                 $this->tpl->setContent((new GuestDayPage($this, $this->plugin))->execute($cmd));
                 break;
-            case FeedbackButton::CMD_HELP:
+            case ObjectHelp::CMD_HELP:
                 $this->checkPermission('read');
-                if (!FeedbackButton::mayUse($this->getModuleRefId(), $this->getModuleObjId(), (int) $this->user->getId())) {
+                if (!ObjectHelp::mayUse($this->getModuleRefId(), $this->getModuleObjId(), (int) $this->user->getId())) {
                     $this->showContent();
                     break;
                 }
                 $this->tpl->setContent((new HelpPage($this, $cmd, $this->plugin, false))->render($this->ctrl->getLinkTarget($this, $this->getStandardCmd())));
-                break;
-            case FeedbackPage::CMD_SHOW:
-            case FeedbackPage::CMD_SEND:
-                $this->checkPermission('read');
-                $this->tpl->setContent((new FeedbackPage($this, $this->plugin))->execute($cmd));
                 break;
             case self::CMD_SHOW_CONTENT:
             default:
@@ -275,7 +276,7 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
             default => null,
         };
         if ($corePage !== null) {
-            (new FeedbackButton($this, $this->plugin))->show($this->lng->txt($corePage));
+            (new ObjectHelp($this, $this->plugin))->show($this->lng->txt($corePage));
         }
         $frame = $this->frame();
         if ($frame !== null && $corePage !== null) {
@@ -775,7 +776,7 @@ class ilObjSchoolAdministrationGUI extends ilObjectPluginGUI implements ilCtrlSe
         global $DIC;
         $tracks = [];
         foreach ((new \SchoolAdministration\Modules\Absent\Data\SchoolFormRepository($DIC->database()))->all() as $id => $title) {
-            $tracks[(string) $id] = $title;
+            $tracks[(string) $id] = \SchoolAdministration\UI\Html::e($title);
         }
         return $tracks;
     }

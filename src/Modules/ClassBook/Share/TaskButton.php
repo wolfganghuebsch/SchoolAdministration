@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\Modules\ClassBook\Share;
 
+use SchoolAdministration\Todo\TodoRepository;
+
 /**
- * "Erledigt" on the ILIAS page of a task from the class book. ILIAS takes a
+ * "Erledigt" on the ILIAS page of a task from the class book or a to-do. ILIAS takes a
  * task out of "To-Dos" once something was handed in, so the button hands in
  * the word "Erledigt". Only for the person logged in, only for text
  * assignments (a file cannot be ticked off), only until the deadline.
@@ -39,12 +41,16 @@ final class TaskButton
         $DIC->toolbar()->addComponent($done ? $button->standard($plugin->txt('cb_task_undo'), $link) : $button->primary($plugin->txt('cb_task_done'), $link));
     }
 
-    /** The own submission of a task of a class book that can still be ticked off, else null. */
-    public static function submission(int $assignmentId): ?\ilExSubmission
+    /**
+     * The own submission of a task of a class book or a to-do that can still be ticked off, else null.
+     *
+     * @param bool $late also after the deadline (list "To-dos"): done, but forgotten to tick
+     */
+    public static function submission(int $assignmentId, bool $late = false): ?\ilExSubmission
     {
         global $DIC;
         $userId = (int) $DIC->user()->getId();
-        if ($assignmentId <= 0 || !(new ShareRepository($DIC->database()))->isTask($assignmentId)) {
+        if ($assignmentId <= 0 || !(new ShareRepository($DIC->database()))->isTask($assignmentId) && !(new TodoRepository($DIC->database()))->isOwnTask($assignmentId)) {
             return null;
         }
         $task = new \ilExAssignment($assignmentId);
@@ -52,6 +58,6 @@ final class TaskButton
             return null;
         }
         $submission = new \ilExSubmission($task, $userId);
-        return $submission->canSubmit() ? $submission : null;
+        return $late || $submission->canSubmit() ? $submission : null;
     }
 }

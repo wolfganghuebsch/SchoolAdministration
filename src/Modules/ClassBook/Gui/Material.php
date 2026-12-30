@@ -14,7 +14,7 @@ final class Material
     {
     }
 
-    private static function alive(int $refId, int $sub): bool
+    public static function alive(int $refId, int $sub): bool
     {
         return \ilObject::_exists($refId, true) && !\ilObject::_isInTrash($refId) && ($sub === 0 || self::pageTitle($refId, $sub) !== null);
     }
@@ -37,6 +37,23 @@ final class Material
         return $sub > 0 ? $title . ': ' . self::pageTitle($refId, $sub) : $title;
     }
 
+    /** Title of the group or course an object lies in: tells apart files of several classes. */
+    public static function place(int $refId): string
+    {
+        global $DIC;
+        $tree = $DIC->repositoryTree();
+        $parent = (int) $tree->checkForParentType($refId, 'grp') ?: (int) $tree->checkForParentType($refId, 'crs') ?: (int) $tree->getParentId($refId);
+        return $parent > ROOT_FOLDER_ID ? \ilObject::_lookupTitle(\ilObject::_lookupObjId($parent)) : '';
+    }
+
+    public static function icon(int $refId): string
+    {
+        global $DIC;
+        $objId = \ilObject::_lookupObjId($refId);
+        $type = \ilObject::_lookupType($objId);
+        return $DIC->ui()->renderer()->render($DIC->ui()->factory()->symbol()->icon()->custom(\ilObject::_getIcon($objId, 'small', $type), $DIC->language()->txt('obj_' . $type)));
+    }
+
     /** The current title, or the one it had when it was added. @param array{ref: int, sub: int, title: string} $m */
     public function title(array $m): string
     {
@@ -55,7 +72,7 @@ final class Material
     }
 
     /** The permanent links ILIAS itself uses for its pages. */
-    private static function url(int $refId, int $sub): string
+    public static function url(int $refId, int $sub): string
     {
         $type = \ilObject::_lookupType($refId, true);
         return match (true) {

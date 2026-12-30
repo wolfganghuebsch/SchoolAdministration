@@ -7,6 +7,7 @@ namespace SchoolAdministration\School\Gui;
 use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\Modules\Absent\Config\AbsentSettings;
 use SchoolAdministration\School\FiledLetters;
+use SchoolAdministration\UI\Html;
 
 /**
  * "Abgelegte Briefe" of one student (or the trainees of one company):
@@ -150,7 +151,7 @@ final class FiledLettersPage extends ConfigTab
         if (count($this->students) > 1) {
             $student = new \ilSelectInputGUI($this->txt('ltr_filed_student'), 'student');
             $student->setRequired(true);
-            $student->setOptions(['' => $this->txt('ltr_filed_choose')] + $this->students);
+            $student->setOptions(['' => $this->txt('ltr_filed_choose')] + Html::options($this->students));
             $form->addItem($student);
         }
         $file = new \ilFileInputGUI($this->txt('ltr_filed_file'), 'file');

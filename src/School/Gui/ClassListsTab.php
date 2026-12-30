@@ -14,6 +14,7 @@ use SchoolAdministration\School\Record;
 use SchoolAdministration\School\StudentReport;
 use SchoolAdministration\Modules\Absent\Data\ExportProfileRepository;
 use SchoolAdministration\Modules\Absent\Data\ImportProfile;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -191,7 +192,7 @@ final class ClassListsTab extends ConfigTab
             $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf(
                 $this->txt('cls_member_checked'),
                 $count[AccountLinks::MEMBER] ?? 0,
-                $this->memberPlace(),
+                Html::e($this->memberPlace()),
                 $count[AccountLinks::MEMBER_CONFIRM] ?? 0,
                 $count[AccountLinks::MEMBER_NOT] ?? 0
             ), true);
@@ -269,7 +270,7 @@ final class ClassListsTab extends ConfigTab
     {
         $form = $this->listUploadForm(
             $this->txt('cls_upload'),
-            sprintf($this->txt('cls_upload_form_info'), $this->classTitle(), \SchoolAdministration\School\SisSettings::title($this->plugin, (new \SchoolAdministration\School\SisSettings())->program())),
+            sprintf($this->txt('cls_upload_form_info'), Html::e($this->classTitle()), \SchoolAdministration\School\SisSettings::title($this->plugin, (new \SchoolAdministration\School\SisSettings())->program())),
             'class_list',
             'import'
         );
@@ -283,7 +284,7 @@ final class ClassListsTab extends ConfigTab
         }
         $options = ['0' => $this->txt('cls_format_auto')];
         foreach ((new ExportProfileRepository($this->dic->database()))->all() as $profile) {
-            $options[(string) $profile->id] = $profile->title;
+            $options[(string) $profile->id] = Html::e($profile->title);
         }
         $format = new \ilSelectInputGUI($this->txt('cls_format'), 'format');
         $format->setOptions($options);
@@ -326,7 +327,7 @@ final class ClassListsTab extends ConfigTab
         $parsed = ClassListImport::parse($table, '', $columns);
         if ($parsed['rows'] === []) {
             $form->setValuesByPost();
-            $this->failure(sprintf($this->txt('cls_file_empty'), $title));
+            $this->failure(sprintf($this->txt('cls_file_empty'), Html::e((string) $title)));
             return $this->uploadPage($form);
         }
         $parsed['profile_id'] = $profile?->id ?? 0;
@@ -485,9 +486,9 @@ final class ClassListsTab extends ConfigTab
         foreach ($conflicts as $i => $c) {
             $student = $this->editor()->student($c['student']);
             $name = $student !== null ? trim($student->lastName() . ', ' . $student->firstName(), ', ') : '';
-            $radio = new \ilRadioGroupInputGUI($name . ': ' . $this->itemLabel($c['item']), 'k' . $i);
-            $radio->addOption(new \ilRadioOption(sprintf($this->txt('cls_conflict_hand'), $c['hand'] !== '' ? $c['hand'] : $empty), 'hand'));
-            $radio->addOption(new \ilRadioOption(sprintf($this->txt('cls_conflict_file'), $c['file'] !== '' ? $c['file'] : $empty), 'file'));
+            $radio = new \ilRadioGroupInputGUI(Html::e($name . ': ' . $this->itemLabel($c['item'])), 'k' . $i);
+            $radio->addOption(new \ilRadioOption(sprintf($this->txt('cls_conflict_hand'), $c['hand'] !== '' ? Html::e($c['hand']) : $empty), 'hand'));
+            $radio->addOption(new \ilRadioOption(sprintf($this->txt('cls_conflict_file'), $c['file'] !== '' ? Html::e($c['file']) : $empty), 'file'));
             $radio->setValue('hand');
             $form->addItem($radio);
         }
@@ -599,7 +600,7 @@ final class ClassListsTab extends ConfigTab
         $form = new \ilPropertyFormGUI();
         $this->ctrl->setParameter($this->gui, self::PARAM_STUDENT, $student->id);
         $form->setFormAction($this->formAction('save'));
-        $form->setTitle(trim($student->lastName() . ', ' . $student->firstName(), ', '));
+        $form->setTitle(Html::e(trim($student->lastName() . ', ' . $student->firstName(), ', ')));
         $form->setDescription($this->txt('cls_edit_info'));
         $this->addItems($form, $student, array_fill_keys(\SchoolAdministration\School\Record::READ_ONLY, null), true);
         $this->addItems($form, $student, array_fill_keys(\SchoolAdministration\School\Record::STUDENT, null));

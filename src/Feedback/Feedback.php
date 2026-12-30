@@ -4,10 +4,15 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\Feedback;
 
-/** One message of a teacher to the administration: an idea, a problem or praise. */
+/** One message to the administration: a wish, a problem or praise, about ILIAS or this plugin. */
 final class Feedback
 {
     public const KINDS = ['idea', 'problem', 'praise'];
+
+    /** What it is about, told by the page it was written on. */
+    public const ILIAS = 'ilias';
+    public const PLUGIN = 'plugin';
+    public const AREAS = [self::ILIAS, self::PLUGIN];
 
     public const NEW = 'new';
     public const READ = 'read';
@@ -19,6 +24,8 @@ final class Feedback
     public const OPEN = [self::NEW, self::READ];
 
     public const MAX_LENGTH = 4000;
+    /** Messages of one person within 24 hours: nobody floods the list. */
+    public const MAX_PER_DAY = 10;
 
     public function __construct(
         public readonly int $id,
@@ -29,8 +36,19 @@ final class Feedback
         public readonly string $message,
         public readonly string $state,
         public readonly string $answer,
-        public readonly int $created
+        public readonly int $created,
+        public readonly string $area = self::PLUGIN
     ) {
+    }
+
+    /**
+     * "ILIAS: Kurs" or "<name of the plugin>: Sprechtag › 1. Termin".
+     *
+     * @param string $pluginName Config\PluginName::get()
+     */
+    public function place(string $pluginName): string
+    {
+        return ($this->area === self::ILIAS ? 'ILIAS' : $pluginName) . ($this->page !== '' ? ': ' . $this->page : '');
     }
 
     /** Short title for lists: the first line of the message. */

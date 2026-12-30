@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Modules\Grades\Gui;
 
 use SchoolAdministration\Modules\Grades\Data\GradeTemplate;
+use SchoolAdministration\UI\Html;
 
 /**
  * Kind "Fächer": rows of subject and teacher with + and − (like the core
@@ -68,13 +69,13 @@ final class SubjectWizardInputGUI extends \ilFormPropertyGUI
                 continue;
             }
             if (!isset($this->teachers[$usr])) {
-                $this->setAlert(sprintf($this->plugin->txt('grd_q_subject_teacher_missing'), $one['columns'][0][0]));
+                $this->setAlert(sprintf($this->plugin->txt('grd_q_subject_teacher_missing'), Html::e($one['columns'][0][0])));
                 return false;
             }
             $this->parsed[] = [$one['columns'][0][0], $one['columns'][0][1], $usr];
         }
         if ($errors !== []) {
-            $this->setAlert(sprintf($this->plugin->txt('grd_q_subject_weight_invalid'), implode(', ', $errors)));
+            $this->setAlert(sprintf($this->plugin->txt('grd_q_subject_weight_invalid'), Html::e(implode(', ', $errors))));
             return false;
         }
         if ($this->parsed === []) {

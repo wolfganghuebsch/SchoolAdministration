@@ -7,6 +7,7 @@ namespace SchoolAdministration\School\Gui;
 use SchoolAdministration\Modules\Absent\Data\Student;
 use SchoolAdministration\School\Record;
 use SchoolAdministration\School\RecordEditor;
+use SchoolAdministration\UI\Html;
 
 /**
  * Single views of the tabs Schüler*innen, Eltern and Betriebe (user
@@ -123,9 +124,9 @@ trait SingleView
         foreach ($items as $item => $label) {
             $value = Record::value($student->row, $map, (string) $item);
             if ($readOnly) {
-                $input = new \ilNonEditableValueGUI($this->itemLabel((string) $item, $label), self::postVar((string) $item));
+                $input = new \ilNonEditableValueGUI(Html::e($this->itemLabel((string) $item, $label)), self::postVar((string) $item));
             } else {
-                $input = new \ilTextInputGUI($this->itemLabel((string) $item, $label), self::postVar((string) $item));
+                $input = new \ilTextInputGUI(Html::e($this->itemLabel((string) $item, $label)), self::postVar((string) $item));
                 $input->setMaxLength(1000);
             }
             $input->setValue($value);

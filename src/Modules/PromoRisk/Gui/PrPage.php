@@ -10,6 +10,7 @@ use SchoolAdministration\Modules\PromoRisk\Data\PrEntry;
 use SchoolAdministration\Modules\PromoRisk\Data\PrRepository;
 use SchoolAdministration\Modules\PromoRisk\Data\RiskLevel;
 use SchoolAdministration\Modules\PromoRisk\StudentSync;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /** Shared helpers of the pages of a conference ("Gefährdung der Versetzung"). */
@@ -114,7 +115,7 @@ abstract class PrPage
         $form->setFormAction($this->ctrl->getFormAction($this->gui, $saveCommand));
         $form->setShowTopButtons(false);
         $select = new \ilSelectInputGUI($this->txt('hub_track'), 'track');
-        $select->setOptions(['' => $this->dic->language()->txt('please_select')] + $tracks);
+        $select->setOptions(['' => $this->dic->language()->txt('please_select')] + Html::options($tracks));
         $select->setInfo($this->txt('pr_track_info'));
         $select->setRequired(true);
         $form->addItem($select);

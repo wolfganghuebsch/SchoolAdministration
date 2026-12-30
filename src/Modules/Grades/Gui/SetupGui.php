@@ -12,6 +12,7 @@ use SchoolAdministration\Modules\Grades\Data\ScaleRepository;
 use SchoolAdministration\Modules\Grades\Data\TemplateRepository;
 use SchoolAdministration\Modules\Grades\GradeSettings;
 use SchoolAdministration\School\Gui\ReturnTo;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -80,7 +81,7 @@ final class SetupGui extends GradesPage
         if ($this->templates() !== []) {
             $select = new \ilSelectInputGUI($this->txt('grd_q_template_select'), 'template');
             $select->setOptions(['0' => $this->txt('grd_q_template_none')]
-                + array_map(static fn(GradeTemplate $t): string => $t->title, $this->templates()));
+                + array_map(static fn(GradeTemplate $t): string => Html::e($t->title), $this->templates()));
             $select->setInfo($this->txt('grd_q_template_info'));
             $form->addItem($select);
         }
@@ -149,7 +150,7 @@ final class SetupGui extends GradesPage
         if ($q->isAssess()) {
             $teachers = new \ilCheckboxGroupInputGUI($this->txt('grd_q_assess_teachers'), 'teachers');
             foreach ($names as $usrId => $name) {
-                $teachers->addOption(new \ilCheckboxOption($name, (string) $usrId));
+                $teachers->addOption(new \ilCheckboxOption(Html::e($name), (string) $usrId));
             }
             $teachers->setValue(array_map('strval', array_keys($q->membersFromColumns())));
             $teachers->setInfo($this->txt('grd_q_assess_teachers_info'));
@@ -183,7 +184,7 @@ final class SetupGui extends GradesPage
         $current = '0';
         $kept = $q->useScale && $q->scale !== [];
         foreach ((new ScaleRepository($this->dic->database()))->all() as $s) {
-            $options[(string) $s->id] = $s->title;
+            $options[(string) $s->id] = Html::e($s->title);
             if ($kept && $s->grades === $q->scale) {
                 $current = (string) $s->id;
                 $kept = false;
@@ -271,7 +272,7 @@ final class SetupGui extends GradesPage
             $parsed = GradeTemplate::parseColumns((string) $form->getInput('columns'));
             if ($parsed['errors'] !== [] || $parsed['columns'] === []) {
                 $form->setValuesByPost();
-                $form->getItemByPostVar('columns')->setAlert(sprintf($this->txt('grd_template_columns_invalid'), implode(', ', $parsed['errors'])));
+                $form->getItemByPostVar('columns')->setAlert(sprintf($this->txt('grd_template_columns_invalid'), Html::e(implode(', ', $parsed['errors']))));
                 $this->message('failure', $this->dic->language()->txt('form_input_not_valid'));
                 return $this->columns($form);
             }
@@ -325,7 +326,7 @@ final class SetupGui extends GradesPage
                 $q->mean,
                 $q->weighted
             ));
-            $this->message('success', sprintf($this->txt($first ? 'grd_q_created_own' : 'grd_q_saved_own'), $title)
+            $this->message('success', sprintf($this->txt($first ? 'grd_q_created_own' : 'grd_q_saved_own'), Html::e($title))
                 . ($noScale ? ' ' . $this->txt('grd_q_own_no_scale') : ''), true);
         } else {
             $this->message('success', $this->txt($first ? 'grd_q_created' : 'grd_q_saved'), true);
@@ -485,12 +486,12 @@ final class SetupGui extends GradesPage
             if (($invited[$usrId] ?? 0) > 0) {
                 $label .= ' – ' . sprintf($this->txt('grd_q_invited_on'), date('d.m.Y', $invited[$usrId]));
             }
-            $cb = new \ilCheckboxInputGUI($label, 'm_' . $usrId);
+            $cb = new \ilCheckboxInputGUI(Html::e($label), 'm_' . $usrId);
             $cb->setChecked(isset($preset[$usrId]));
             if ($q->isSubjects() && $q->columns !== []) {
                 $cols = new \ilCheckboxGroupInputGUI($this->txt('grd_q_teacher_columns'), 'c_' . $usrId);
                 foreach ($q->columns as $c) {
-                    $cols->addOption(new \ilCheckboxOption($c['title'], (string) $c['id']));
+                    $cols->addOption(new \ilCheckboxOption(Html::e($c['title']), (string) $c['id']));
                 }
                 $cols->setValue(array_map('strval', $preset[$usrId] ?? []));
                 $cb->addSubItem($cols);

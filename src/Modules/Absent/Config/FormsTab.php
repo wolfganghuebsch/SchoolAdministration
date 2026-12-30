@@ -21,6 +21,7 @@ use SchoolAdministration\Modules\Absent\Data\TextBlocks;
 use SchoolAdministration\Modules\Absent\Procedure\FieldInfo;
 use SchoolAdministration\Modules\Absent\Procedure\LetterDocument;
 use SchoolAdministration\Modules\Absent\Procedure\SampleLetter;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -294,9 +295,9 @@ final class FormsTab extends ConfigTab
             $this->failure($this->txt('abs_revise_nothing'));
             return $form->getHTML();
         }
-        $text = sprintf($this->txt('abs_revise_done'), count($done), implode('; ', $done));
+        $text = sprintf($this->txt('abs_revise_done'), count($done), Html::e(implode('; ', $done)));
         if ($ignored !== []) {
-            $text .= ' ' . sprintf($this->txt('abs_revise_ignored'), implode(', ', $ignored));
+            $text .= ' ' . sprintf($this->txt('abs_revise_ignored'), Html::e(implode(', ', $ignored)));
         }
         $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $text, true);
         $this->redirect('editForm');
@@ -372,7 +373,7 @@ final class FormsTab extends ConfigTab
             $id = $this->stages()->save(new Stage(0, $formId, $s['group'], 0, $s['title'], $templateId, $s['next_days'], $s['salutation'], $s['kind'] ?? Stage::KIND_LETTER, $s['contact_function'] ?? ''));
             $this->stages()->saveFields($id, array_map(static fn(string $e): FieldAssignment => FieldAssignment::decode($e), $s['fields']));
         }
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('abs_form_imported'), $title, count($package['stages'])), true);
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('abs_form_imported'), Html::e($title), count($package['stages'])), true);
         $this->ctrl->setParameter($this->gui, self::PARAM_FORM, $formId);
         $this->redirect('editForm');
     }
@@ -445,7 +446,7 @@ final class FormsTab extends ConfigTab
                         . ($stage->kind === Stage::KIND_CONTACT && $stage->contactFunction !== '' ? ': ' . $stage->contactFunction : '')),
                     // "Vorlage hochladen" right in the cell, not only behind the arrow
                     'template' => $this->ui->link()->standard(!$stage->isLetter() ? '–' : ($stage->templateId > 0
-                        ? ($templates[$stage->templateId] ?? $this->txt('abs_template_missing'))
+                        ? Html::e($templates[$stage->templateId] ?? $this->txt('abs_template_missing'))
                         : $this->txt('abs_template_upload')), $edit),
                     'days' => ListTable::text((string) ($stage->nextDays > 0 ? $stage->nextDays : (new AbsentSettings())->nextDays())),
                     'fields' => ListTable::text(!$stage->isLetter() ? '–' : $this->txt($this->stages()->fields($stage->id) !== [] ? 'abs_fields_saved' : 'abs_fields_open')),
@@ -497,12 +498,19 @@ final class FormsTab extends ConfigTab
             : null;
     }
 
+    /** @return list<string> functions a contact step can name */
+    private function contactFunctions(Stage $stage): array
+    {
+        $roles = array_column((new \SchoolAdministration\Modules\Absent\Data\ContactRepository($this->dic->database()))->contacts(), 'role');
+        return [...array_map('trim', $roles), $stage->contactFunction];
+    }
+
     private function stageForm(Stage $stage): \ILIAS\UI\Component\Input\Container\Form\Standard
     {
         $field = $this->ui->input()->field();
         $options = ['0' => $this->txt('abs_template_none')];
         foreach ($this->templates()->getAll() as $t) {
-            $options[(string) $t['id']] = $t['title'];
+            $options[(string) $t['id']] = Html::e($t['title']);
         }
         $this->stageParameters($stage);
         $action = $this->formAction('saveStage');
@@ -511,11 +519,11 @@ final class FormsTab extends ConfigTab
         $functions = ['' => $this->txt('abs_stage_function_any')];
         foreach ((new \SchoolAdministration\Modules\Absent\Data\ContactRepository($this->dic->database()))->contacts() as $c) {
             if (trim($c['role']) !== '') {
-                $functions[trim($c['role'])] = trim($c['role']);
+                $functions[Html::key(trim($c['role']))] = Html::e(trim($c['role']));
             }
         }
-        if ($stage->contactFunction !== '' && !isset($functions[$stage->contactFunction])) {
-            $functions[$stage->contactFunction] = $stage->contactFunction;
+        if ($stage->contactFunction !== '' && !isset($functions[Html::key($stage->contactFunction)])) {
+            $functions[Html::key($stage->contactFunction)] = Html::e($stage->contactFunction);
         }
         $kinds = [
             Stage::KIND_LETTER => $field->group([
@@ -528,7 +536,7 @@ final class FormsTab extends ConfigTab
             ], $this->txt('abs_kind_letter'), $this->txt('abs_kind_letter_info')),
             Stage::KIND_CONTACT => $field->group([
                 'function' => $field->select($this->txt('abs_stage_function'), $functions, $this->txt('abs_stage_function_info'))
-                    ->withValue($stage->contactFunction !== '' ? $stage->contactFunction : null),
+                    ->withValue($stage->contactFunction !== '' ? Html::key($stage->contactFunction) : null),
             ], $this->txt('abs_kind_contact'), $this->txt('abs_kind_contact_info')),
             Stage::KIND_TALK => $field->group([], $this->txt('abs_kind_talk'), $this->txt('abs_kind_talk_info')),
             Stage::KIND_CUSTOM => $field->group([], $this->txt('abs_kind_custom'), $this->txt('abs_kind_custom_info')),
@@ -544,7 +552,7 @@ final class FormsTab extends ConfigTab
             ], sprintf(
                 $this->txt('abs_stage_heading_' . $stage->group),
                 $stage->position,
-                (string) $this->forms()->title($stage->formId)
+                Html::e((string) $this->forms()->title($stage->formId))
             )),
         ]);
     }
@@ -599,11 +607,11 @@ final class FormsTab extends ConfigTab
         $refresh = $this->ui->button()->standard($this->txt('cfg_templates_refresh'), $this->link('refreshStage'));
         $this->stageParameters(null);
         if ($template === null || $template['src_ref_id'] <= 0) {
-            $text = $template === null ? $this->txt('abs_fields_no_template') : sprintf($this->txt('abs_stage_template_upload'), $template['title']);
+            $text = $template === null ? $this->txt('abs_fields_no_template') : sprintf($this->txt('abs_stage_template_upload'), Html::e($template['title']));
             return $this->render($this->ui->messageBox()->info($text)->withButtons([$pick]));
         }
         $version = (new \SchoolAdministration\Config\IliasTemplateSource($this->dic))->currentVersion($template['src_ref_id']);
-        $text = sprintf($this->txt('abs_stage_template_ilias'), \ilObject::_lookupTitle(\ilObject::_lookupObjId($template['src_ref_id'])))
+        $text = sprintf($this->txt('abs_stage_template_ilias'), Html::e(\ilObject::_lookupTitle(\ilObject::_lookupObjId($template['src_ref_id']))))
             . ' ' . $this->txt($version === null ? 'cfg_templates_source_gone'
                 : ($version > $template['src_version'] ? 'cfg_templates_source_newer' : 'cfg_templates_source_current')) . '.';
         return $this->render($this->ui->messageBox()->info($text)->withButtons([$refresh, $pick]));
@@ -721,7 +729,7 @@ final class FormsTab extends ConfigTab
             max(0, (int) ($d['days'] ?? 0)),
             in_array($k['salutation'] ?? '', Stage::SALUTATIONS, true) ? (string) $k['salutation'] : ($stage->salutation ?: Stage::SAL_CHOOSE),
             $kind,
-            $kind === Stage::KIND_CONTACT ? trim((string) ($k['function'] ?? '')) : ''
+            $kind === Stage::KIND_CONTACT ? trim(Html::unkey((string) ($k['function'] ?? ''), $this->contactFunctions($stage))) : ''
         ));
         if ($stage->id > 0 && $templateId !== $stage->templateId) {
             // other template, other merge fields: the assignment starts again with the suggestion
@@ -802,7 +810,7 @@ final class FormsTab extends ConfigTab
 
     /**
      * @param list<array{name: string, instruction: string, hasResult: bool}> $fields
-     * @return array{0: \ILIAS\UI\Component\Input\Container\Form\Standard, 1: array<string, string>} form, input key => field name
+     * @return array{0: \ILIAS\UI\Component\Input\Container\Form\Standard, 1: array<string, string>, 2: list<string>} form, input key => field name, values of the options
      */
     private function fieldsForm(Stage $stage, array $fields): array
     {
@@ -815,6 +823,7 @@ final class FormsTab extends ConfigTab
         $field = $this->ui->input()->field();
         $inputs = [];
         $names = [];
+        $values = [];
         $instructions = [];
         // value of every field in the invented example, shown under the field
         $example = [];
@@ -831,9 +840,10 @@ final class FormsTab extends ConfigTab
             if (!isset($options[$current])) {
                 $options[$current] = sprintf($this->txt('abs_assign_column'), FieldAssignment::decode($current)->param);
             }
-            $byline = [sprintf($this->txt('abs_fi_example'), ($example[$name] ?? '') !== '' ? $example[$name] : '–')];
+            array_push($values, ...array_map('strval', array_keys($options)));
+            $byline = [sprintf($this->txt('abs_fi_example'), ($example[$name] ?? '') !== '' ? Html::e($example[$name]) : '–')];
             if (DateSwitch::hasSwitch($instruction)) {
-                $byline[] = sprintf($this->txt('abs_field_date_format'), DateSwitch::picture($instruction));
+                $byline[] = sprintf($this->txt('abs_field_date_format'), Html::e(DateSwitch::picture($instruction)));
             }
             array_push($byline, ...($hints[$name] ?? []));
             if ($saved !== [] && !isset($saved[$name])) {
@@ -844,9 +854,9 @@ final class FormsTab extends ConfigTab
             $names[$key] = $name;
             // one section per part of the letter, by the current assignment
             $inputs[FieldInfo::group(FieldAssignment::decode($current))][$key] = $field
-                ->select(sprintf($this->txt('abs_fi_word_field'), $name), $options, implode(' · ', $byline))
+                ->select(sprintf($this->txt('abs_fi_word_field'), Html::e($name)), array_combine(array_map(Html::key(...), array_map('strval', array_keys($options))), Html::options(array_values($options))), implode(' · ', $byline))
                 ->withRequired(true)
-                ->withValue($current);
+                ->withValue(Html::key($current));
         }
         $this->stageParameters($stage);
         $action = $this->formAction('saveFields');
@@ -858,7 +868,7 @@ final class FormsTab extends ConfigTab
             }
         }
         $form = $this->ui->input()->container()->form()->standard($action, $sections);
-        return [$form, $names];
+        return [$form, $names, array_values(array_unique($values))];
     }
 
     private function fieldsPart(Stage $stage, ?\ILIAS\UI\Component\Input\Container\Form\Standard $form): string
@@ -965,7 +975,7 @@ final class FormsTab extends ConfigTab
             $this->redirect('show');
         }
         [$fields] = $this->templateFields($stage);
-        [$form, $names] = $this->fieldsForm($stage, $fields);
+        [$form, $names, $values] = $this->fieldsForm($stage, $fields);
         $data = $this->readForm($form);
         if ($data === null) {
             return $this->editStage(null, $form);
@@ -973,7 +983,7 @@ final class FormsTab extends ConfigTab
         $flat = array_merge(...array_values(array_filter($data, 'is_array')));
         $assignment = [];
         foreach ($names as $key => $name) {
-            $assignment[$name] = FieldAssignment::decode((string) ($flat[$key] ?? ''));
+            $assignment[$name] = FieldAssignment::decode(Html::unkey((string) ($flat[$key] ?? ''), $values));
         }
         $this->stages()->saveFields($stage->id, $assignment);
         $this->success('cfg_saved');
@@ -1006,7 +1016,7 @@ final class FormsTab extends ConfigTab
         $this->ctrl->setParameter($this->gui, self::PARAM_STAGE, null);
         $this->ctrl->setParameter($this->gui, self::PARAM_FORM, null);
         $confirm->setHeaderText($this->txt('abs_stage_confirm_delete'));
-        $confirm->addItem('id', (string) $stage->id, $stage->title);
+        $confirm->addItem('id', (string) $stage->id, Html::e($stage->title));
         $confirm->setConfirm($this->lng('delete'), $this->cmd('deleteStage'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('editForm'));
         return $confirm->getHTML();

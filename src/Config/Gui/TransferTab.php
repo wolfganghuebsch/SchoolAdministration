@@ -60,6 +60,8 @@ final class TransferTab extends ConfigTab
         }
         $export = new \ilPropertyFormGUI();
         $export->setFormAction($this->formAction('export'));
+        // the answer is a download: the page stays, and ILIAS would lock every form on it ("Prüfen" did nothing)
+        $export->setPreventDoubleSubmission(false);
         $export->setTitle($this->txt('tr_export'));
         $export->setDescription($this->txt('tr_export_info'));
         $contacts = new \ilCheckboxInputGUI($this->txt('tr_contacts'), 'contacts');

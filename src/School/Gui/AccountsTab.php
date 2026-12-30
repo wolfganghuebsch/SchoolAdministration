@@ -8,6 +8,7 @@ use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\School\AccountLinks;
 use SchoolAdministration\School\SchoolAccess;
 use SchoolAdministration\School\Staff;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -305,9 +306,9 @@ final class AccountsTab extends ConfigTab
         $form = new \ilPropertyFormGUI();
         $form->setFormAction($this->formAction('saveChoice'));
         $this->ctrl->setParameter($this->gui, self::P_STUDENT, null);
-        $form->setTitle(sprintf($this->txt('acc_choose_title'), trim($student->firstName() . ' ' . $student->lastName())));
+        $form->setTitle(sprintf($this->txt('acc_choose_title'), Html::e(trim($student->firstName() . ' ' . $student->lastName()))));
         $select = new \ilSelectInputGUI($this->txt('acc_col_account'), 'usr');
-        $select->setOptions(['' => $this->lng('please_select')] + $options);
+        $select->setOptions(['' => $this->lng('please_select')] + Html::options($options));
         $select->setRequired(true);
         $select->setInfo($this->txt('acc_choose_info'));
         $current = $links->all()[$sid] ?? null;
@@ -368,7 +369,7 @@ final class AccountsTab extends ConfigTab
         asort($titles);
         foreach ($titles as $refId => $title) {
             $type = \ilObject::_lookupType($refId, true);
-            $input->addOption(new \ilCheckboxOption($title . ' (' . $this->lng('obj_' . $type) . ')', (string) $refId));
+            $input->addOption(new \ilCheckboxOption(Html::e($title) . ' (' . $this->lng('obj_' . $type) . ')', (string) $refId));
         }
         $input->setValue(array_map('strval', $chosen));
         $input->setInfo($this->txt($titles === [] ? 'acc_sources_none' : 'acc_sources_info'));

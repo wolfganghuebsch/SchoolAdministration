@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\Modules\TrainerConsultationDay\Gui;
 
-use SchoolAdministration\Accounts\AccountRepository;
 use SchoolAdministration\Calendar\CalendarSync;
 use SchoolAdministration\Hub\Entry;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedBy;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\SlotObjectRepository;
@@ -19,7 +19,6 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DayLock;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
 use SchoolAdministration\Recipients\RecipientGrouper;
-use SchoolAdministration\Recipients\TraineeFilter;
 use SchoolAdministration\School\ClassData;
 use SchoolAdministration\School\Gui\EventsTab;
 use SchoolAdministration\UI\Intro;
@@ -205,10 +204,11 @@ final class GuestDayPage
     {
         $db = $this->dic->database();
         $sources = new SourceRepository($db);
+        $recipients = (new RecipientGrouper())->group($sources->getTrainees($entry->id), $sources->getGroupColumn($entry->id));
         $rows = ClassBookings::rows(
-            (new RecipientGrouper())->group($sources->getTrainees($entry->id), $sources->getGroupColumn($entry->id)),
+            $recipients,
             (new SchoolSource($db))->rowKeys($this->objId()),
-            $this->appointments($entry)
+            $this->appointments($entry, BookedBy::ofEntry($db, $entry->id, $recipients))
         );
         $column = $this->ui->table()->column();
         $records = [];
@@ -236,11 +236,11 @@ final class GuestDayPage
             // parents have no contact person
             unset($columns['trainer']);
         }
-        return (new ListTable('xsa_tcd_guest', sprintf($this->txt('tcd_guest_students'), \ilObjSchoolAdministration::lookupClassTitle($this->objId())), $columns, $records, 200))->render();
+        return (new ListTable('xsa_tcd_guest', sprintf($this->txt('tcd_guest_students'), $this->e(\ilObjSchoolAdministration::lookupClassTitle($this->objId()))), $columns, $records, 200))->render();
     }
 
-    /** @return array<string, list<string>> e-mail of the account and "#<key of its invitation>" => "13:30–14:00 · Team 1 · Raum 104" */
-    private function appointments(Entry $entry): array
+    /** @return array<string, list<string>> e-mail in the data and "#<key of its invitation>" => "13:30–14:00 · Team 1 · Raum 104" */
+    private function appointments(Entry $entry, BookedBy $bookedBy): array
     {
         $db = $this->dic->database();
         $setup = (new BookingSetupRepository($db))->get($entry->id);
@@ -253,13 +253,11 @@ final class GuestDayPage
         foreach ((new SlotObjectRepository($db))->byEntry($entry->id) as $slot) {
             $slots[$slot->objectId] = $slot;
         }
-        $accounts = array_flip((new AccountRepository($db))->accountsByKey($entry->id));
         $result = [];
         foreach (BookingPool::get($setup->poolRefId)?->getReservations() ?? [] as $r) {
             $slot = $slots[$r['object_id']] ?? null;
-            $key = TraineeFilter::key((string) \ilObjUser::_lookupEmail($r['user_id']));
-            foreach ([$key, isset($accounts[$r['user_id']]) ? '#' . $accounts[$r['user_id']] : ''] as $of) {
-                if ($slot !== null && $of !== '') {
+            foreach ($bookedBy->index((int) $r['user_id'], (string) \ilObjUser::_lookupEmail($r['user_id'])) as $of) {
+                if ($slot !== null) {
                     $result[$of][] = $slot->from . '–' . $slot->to . ' · ' . ($teams[$slot->teamId] ?? '');
                 }
             }

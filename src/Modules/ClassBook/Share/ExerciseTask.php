@@ -6,6 +6,7 @@ namespace SchoolAdministration\Modules\ClassBook\Share;
 
 use SchoolAdministration\Hub\GroupLink;
 use SchoolAdministration\Hub\GroupStaff;
+use SchoolAdministration\Todo\GroupExercise;
 
 /**
  * Assignments teachers have made in ILIAS exercises themselves (user messages
@@ -52,7 +53,7 @@ final class ExerciseTask
         return (int) $timestamp > 0 ? date('Y-m-d', (int) $timestamp) : '';
     }
 
-    /** @return list<int> exercises of the group or course of a class, without those the class books made themselves */
+    /** @return list<int> exercises of the group or course of a class, without those the plugin made itself */
     public static function ofClass(int $objId): array
     {
         global $DIC;
@@ -62,7 +63,7 @@ final class ExerciseTask
         }
         $tree = $DIC->repositoryTree();
         $refs = array_map('intval', $tree->getSubTree($tree->getNodeData($group), false, ['exc']));
-        return array_values(array_diff($refs, array_column((new ShareRepository($DIC->database()))->exercises(), 'exercise')));
+        return array_values(array_diff($refs, GroupExercise::made($DIC->database())));
     }
 
     /** Escaped link to the page of the assignment, only the title if it is gone. @param array{task: string, ass: int, exc: int} $lesson */

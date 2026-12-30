@@ -14,6 +14,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettings;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\EntryTemplates;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutation;
 use SchoolAdministration\Modules\TrainerConsultationDay\TrainerConsultationDayModule;
+use SchoolAdministration\UI\Html;
 
 /**
  * Module tab "Trainer consultation day" > "Defaults": installation-wide
@@ -64,7 +65,7 @@ final class TrainerDefaultsTab extends ConfigTab
                 'families' => $field->text($this->txt('cfg_tcd_salutation_families'), $this->txt('cfg_tcd_salutation_families_info'))
                     ->withRequired(true)->withMaxLength(255)
                     ->withValue(Audience::within(Audience::PARENTS, $salutation)),
-                'template' => $field->select($this->txt('cfg_tcd_template_families'), $templates, $this->txt('cfg_tcd_template_families_info'))
+                'template' => $field->select($this->txt('cfg_tcd_template_families'), Html::options($templates), $this->txt('cfg_tcd_template_families_info'))
                     ->withValue(isset($templates[$chosen]) ? $chosen : null),
             ], $this->txt('tcd_neutral_salutation_section')),
         ]);

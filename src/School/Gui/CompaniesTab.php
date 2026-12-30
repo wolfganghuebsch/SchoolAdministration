@@ -13,6 +13,7 @@ use SchoolAdministration\School\TrainerName;
 use SchoolAdministration\School\FirstNames;
 use SchoolAdministration\School\TrainerSalutations;
 use SchoolAdministration\Modules\Absent\Data\Student;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -260,8 +261,8 @@ final class CompaniesTab extends ConfigTab
         $form = new \ilPropertyFormGUI();
         $this->ctrl->setParameter($this->gui, self::PARAM, $company['students'][0]);
         $form->setFormAction($this->formAction('save'));
-        $form->setTitle($company['name'] !== '' ? $company['name'] : $company['contact']);
-        $form->setDescription(sprintf($this->txt('cmp_edit_info'), implode(', ', $company['trainees'])));
+        $form->setTitle(Html::e($company['name'] !== '' ? $company['name'] : $company['contact']));
+        $form->setDescription(sprintf($this->txt('cmp_edit_info'), Html::e(implode(', ', $company['trainees']))));
         foreach ($this->values($company) as $field => $value) {
             $input = new \ilTextInputGUI($this->txt('cmp_field_' . $field), self::postVar($field));
             $input->setMaxLength(1000);

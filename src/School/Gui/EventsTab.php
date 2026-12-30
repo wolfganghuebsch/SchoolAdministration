@@ -11,6 +11,7 @@ use SchoolAdministration\Events\EventMailer;
 use SchoolAdministration\Events\EventRepository;
 use SchoolAdministration\School\SchoolAccess;
 use SchoolAdministration\School\Staff;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -294,7 +295,7 @@ final class EventsTab extends ConfigTab
         foreach ($offered as $target => $o) {
             $mailed = $this->reminderGroups([$target]);
             $note = $o['hint'] !== '' ? $o['hint'] : ($mailed !== [] ? sprintf($this->txt('ev_members'), count(EventMailer::members($mailed))) : '');
-            $option = new \ilCheckboxOption($o['title'] . ($note !== '' ? ' (' . $note . ')' : ''), $target);
+            $option = new \ilCheckboxOption(Html::e($o['title']) . ($note !== '' ? ' (' . $note . ')' : ''), $target);
             $option->setDisabled(!$o['allowed']);
             $where->addOption($option);
         }
@@ -396,7 +397,7 @@ final class EventsTab extends ConfigTab
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->formAction('delete'));
         $confirm->setHeaderText($this->txt($this->repo()->targets($event->id) !== [] ? 'ev_delete_confirm_cal' : 'ev_delete_confirm'));
-        $confirm->addItem(self::PARAM, (string) $event->id, \ilDatePresentation::formatPeriod($event->startDate(), $event->endDate()) . ': ' . $event->title);
+        $confirm->addItem(self::PARAM, (string) $event->id, \ilDatePresentation::formatPeriod($event->startDate(), $event->endDate()) . ': ' . Html::e($event->title));
         $confirm->setConfirm($this->lng('delete'), $this->cmd('delete'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('show'));
         return $confirm->getHTML();

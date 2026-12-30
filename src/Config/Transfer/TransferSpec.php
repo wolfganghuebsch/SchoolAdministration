@@ -27,8 +27,8 @@ final class TransferSpec
 {
     public const SECTIONS = ['general', 'lists', 'texts', 'files', 'contacts'];
 
-    /** Settings that are internal, no longer used or carried over by name (SettingsPackage::exportPlaces()). */
-    public const SKIP_SETTINGS = ['abs_profile_seeded', 'grd_seeded', 'grd_default_template', 'create_containers', 'event_school_ref', 'class_folder_ref', 'class_tab', 'event_school_cal', 'plugin_name_calendar', 'cb_due_since', 'uninstall_until'];
+    /** Settings that are internal, no longer used or carried over by name (SettingsPackage::exportPlaces()). Every school confirms the contract for the help chat itself and switches it on there, and chooses who is told about new messages. */
+    public const SKIP_SETTINGS = ['abs_profile_seeded', 'grd_seeded', 'grd_default_template', 'create_containers', 'event_school_ref', 'class_folder_ref', 'todo_area_ref', 'helpchat_manual_ref', 'helpchat_contract', 'helpchat_on', 'class_tab', 'event_school_cal', 'plugin_name_calendar', 'cb_due_since', 'uninstall_until', 'feedback_notify', 'feedback_notified_id'];
 
     /** Beginnings of settings that belong to one day of the Sprechtag: their numbers mean another day on another server. */
     private const SKIP_PREFIXES = ['tcd_acc_stale_'];

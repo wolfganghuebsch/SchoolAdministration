@@ -10,6 +10,7 @@ use SchoolAdministration\Modules\Grades\Data\GradeListImport;
 use SchoolAdministration\Modules\Grades\Data\GradeScale;
 use SchoolAdministration\Modules\Grades\Data\ScaleRepository;
 use SchoolAdministration\Modules\Grades\Data\TemplateRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -124,7 +125,7 @@ final class ScalesTab extends ConfigTab
         $tpl = $this->dic->ui()->mainTemplate();
         $tpl->setOnScreenMessage('success', sprintf($this->txt('grd_scales_imported'), count($read['groups'])), true);
         if ($read['errors'] !== []) {
-            $tpl->setOnScreenMessage('info', sprintf($this->txt('cfg_list_lines_skipped'), implode(', ', $read['errors'])), true);
+            $tpl->setOnScreenMessage('info', sprintf($this->txt('cfg_list_lines_skipped'), Html::e(implode(', ', $read['errors']))), true);
         }
         $this->redirect('show');
     }

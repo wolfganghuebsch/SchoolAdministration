@@ -8,7 +8,7 @@ use SchoolAdministration\Module\ModuleRegistry;
 use SchoolAdministration\Modules\Submissions\SubmissionsModule;
 
 /**
- * The open class matters of a student account ("Klassengeschäfte (n)" in
+ * The open class matters of a student account (list "To-dos" of
  * the main bar, user decision 2026-12-17): announced, not ticked, for a
  * CONFIRMED link of the account to an active student, until 14 days after
  * "Abgeben bis" (then still open, but no longer shown).

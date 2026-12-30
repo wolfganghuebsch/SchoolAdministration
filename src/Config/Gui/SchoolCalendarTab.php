@@ -7,6 +7,7 @@ namespace SchoolAdministration\Config\Gui;
 use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Events\EventCalendar;
 use SchoolAdministration\School\Gui\EventSettingsTab;
+use SchoolAdministration\UI\Html;
 
 /**
  * General › Schulkalender (user decisions 2026-12-18): the central calendar
@@ -80,7 +81,7 @@ final class SchoolCalendarTab extends ConfigTab
         $public->setInfo($this->txt($calendars === [] ? 'cfg_schoolcal_public_empty' : 'cfg_schoolcal_public_info'));
         if ($calendars !== []) {
             $select = new \ilSelectInputGUI($this->txt('cfg_schoolcal_public'), self::PUBLIC);
-            $select->setOptions($calendars);
+            $select->setOptions(Html::options($calendars));
             $select->setValue((string) EventCalendar::schoolPublic());
             $public->addSubItem($select);
         } else {

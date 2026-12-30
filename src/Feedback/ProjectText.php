@@ -15,12 +15,13 @@ final class ProjectText
      * @param list<Feedback>        $list
      * @param array<string, string> $kinds   kind => label
      * @param string                $version "Version %s"
+     * @param string                $pluginName
      */
-    public static function build(array $list, array $kinds, string $version): string
+    public static function build(array $list, array $kinds, string $version, string $pluginName): string
     {
         $blocks = [];
         foreach ($list as $i => $f) {
-            $where = implode(', ', array_filter([$f->page, $f->version !== '' ? sprintf($version, $f->version) : '']));
+            $where = implode(', ', array_filter([$f->place($pluginName), $f->version !== '' ? sprintf($version, $f->version) : '']));
             $blocks[] = ($i + 1) . '. ' . ($kinds[$f->kind] ?? $f->kind) . ($where !== '' ? ' (' . $where . ')' : '') . "\n" . trim($f->message);
         }
         return implode("\n\n", $blocks);

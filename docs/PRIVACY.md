@@ -6,6 +6,12 @@ An ignored field (per record or for all) is not used: `SourceRepository::getTabl
 
 Start passwords of letters and the reminder mail: format and length set in Administration › Accounts & access (default 6 digits; or letters and digits); if the ILIAS password policy rejects it, a password following the policy is used (the form says whether it fits). "Print" is a POST form; the new passwords are planned while the letters are built and set only after the file was created successfully, on an error nothing changes.
 
+## Feedback, to-dos and help chat
+
+- **Feedback:** the button on top of ILIAS is there for everybody who is logged in (switch in the administration, tab "Rückmeldungen"). Stored are the message, its kind, the account, the date, the version and the kind of the page ("Kurs"), never the title of a course, group or class. The form asks not to name anybody. Read only by who may open the plugin administration; everybody else sees only the own messages with their answers. Kept until deleted by hand, nothing is sent anywhere else. Persons chosen there get a mail with the number of new messages, without names or texts.
+- **To-dos:** a to-do for a group or course is an assignment of an ILIAS exercise; its members see the text and only their own state, the teacher who gave it, the class teachers and the school management see who is still open. A to-do for one person is seen only by this person and the giver. Mails (when it is given, the day before) can be switched off for every to-do; several recipients never see each other.
+- **Help chat:** off until the administration ticks that the contract for data processing with the AI service exists and switches it on. Then the question, the conversation on the page and passages of the help go to the AI service set up in the plugin LearningPageAssistant, never the name, the class or data of students. Schulias stores nothing of it. Only for teachers and the school management, for students only if switched on, never for companies or parents.
+
 ## Module "Brief schreiben" (Absentismus)
 
 Absence data are special personal data of students. Protection in the plugin:

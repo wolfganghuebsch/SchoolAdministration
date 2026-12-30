@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Config\Gui;
 
 use SchoolAdministration\Config\TeacherRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -115,7 +116,7 @@ final class TeachersTab extends ConfigTab
             $name = $this->name($usrId);
             $this->ctrl->setParameter($this->gui, self::PARAM, $usrId);
             $toggle = $this->ui->button()->toggle('', $this->link('classTeacherOn'), $this->link('classTeacherOff'), $t['class_teacher'])
-                ->withAriaLabel(sprintf($this->txt('cfg_teachers_class_teacher_aria'), $name));
+                ->withAriaLabel(sprintf($this->txt('cfg_teachers_class_teacher_aria'), Html::e($name)));
             $remove = $this->ui->button()->shy($this->txt('cfg_teachers_remove'), $this->link('confirmDelete'));
             $this->ctrl->setParameter($this->gui, self::PARAM, null);
             $rows .= '<tr><th scope="row">' . $this->e($name) . '</th>'

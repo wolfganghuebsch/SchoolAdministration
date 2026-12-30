@@ -7,6 +7,7 @@ namespace SchoolAdministration\School\Gui;
 use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\Events\EventCalendar;
 use SchoolAdministration\Events\EventRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -100,7 +101,7 @@ final class EventSettingsTab extends ConfigTab
         $own = $this->repo()->ownGroup($this->gui->getSchoolObjId());
         foreach ($titles as $refId => $title) {
             // the own group always belongs to it
-            $option = new \ilCheckboxOption($refId === $own ? sprintf($this->txt('ev_group_own'), $title) : $title, (string) $refId);
+            $option = new \ilCheckboxOption($refId === $own ? sprintf($this->txt('ev_group_own'), Html::e($title)) : Html::e($title), (string) $refId);
             $option->setDisabled($refId === $own);
             $groups->addOption($option);
         }

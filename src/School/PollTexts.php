@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\School;
 
 /**
- * The mail texts of the object shared by all modules (Administration › General › Mailtexte): polls (invitation, reminder), the check of the ILIAS accounts and the reminder of an appointment (tab "Termine") and the answer to a message ("Idee oder Problem?"). The default comes
+ * The mail texts of the object shared by all modules (Administration › General › Mailtexte): polls (invitation, reminder), the check of the ILIAS accounts and the reminder of an appointment (tab "Termine"), to-dos, and the answer to a message ("Feedback"). The default comes
  * from the language file ("poll_tb_<key>") until the administration changes
  * it; "reset to default" deletes the saved text again. Placeholders like
  * {Titel} are filled with Absent\Data\TextBlocks::fill().
@@ -19,10 +19,13 @@ final class PollTexts
         'mail_remind_subject', 'mail_remind_body',
         'mail_accounts_subject', 'mail_accounts_body',
         'mail_event_subject', 'mail_event_body',
+        'mail_todo_subject', 'mail_todo_body',
+        'mail_todo_remind_subject', 'mail_todo_remind_body',
         'mail_feedback_subject', 'mail_feedback_body',
+        'mail_feedback_new_subject', 'mail_feedback_new_body',
     ];
 
-    public const MULTILINE = ['mail_invite_body', 'mail_remind_body', 'mail_accounts_body', 'mail_event_body', 'mail_feedback_body'];
+    public const MULTILINE = ['mail_invite_body', 'mail_remind_body', 'mail_accounts_body', 'mail_event_body', 'mail_todo_body', 'mail_todo_remind_body', 'mail_feedback_body', 'mail_feedback_new_body'];
 
     /** @var array<string, string>|null */
     private ?array $saved = null;

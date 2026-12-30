@@ -8,6 +8,7 @@ use SchoolAdministration\Modules\Absent\Data\ExportProfileRepository;
 use SchoolAdministration\Modules\Absent\Data\SchoolFormRepository;
 use SchoolAdministration\Modules\Absent\Data\StageRepository;
 use SchoolAdministration\School\FullTime;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -115,7 +116,7 @@ final class TracksTab extends ConfigTab
         $this->ctrl->setParameter($this->gui, self::PARAM, null);
         $profiles = [];
         foreach ($this->profiles()->all() as $p) {
-            $profiles[(string) $p->id] = $p->title;
+            $profiles[(string) $p->id] = Html::e($p->title);
         }
         $current = $id > 0 ? (string) $this->forms()->profileId($id) : '';
         $more = [];
@@ -123,7 +124,7 @@ final class TracksTab extends ConfigTab
             \SchoolAdministration\Modules\Grades\Data\GradeDefaults::ensure($this->dic->database(), $this->plugin);
             $scales = [];
             foreach ((new \SchoolAdministration\Modules\Grades\Data\ScaleRepository($this->dic->database()))->all() as $scale) {
-                $scales[(string) $scale->id] = $scale->title;
+                $scales[(string) $scale->id] = Html::e($scale->title);
             }
             $scale = $id > 0 ? (string) $this->forms()->scaleId($id) : '';
             $more['scale'] = $field->select($this->txt('cfg_track_scale'), $scales, $this->txt('cfg_track_scale_info'))

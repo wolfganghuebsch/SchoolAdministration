@@ -36,7 +36,7 @@ final class OpenedInIlias
     }
 
     /**
-     * @param list<string> $types object types that can be material
+     * @param list<string> $types object types to look for
      * @return list<array{ref: int, sub: int}> sub: page of a learning module or wiki, 0: the object itself
      */
     public static function of(int $userId, array $types): array
@@ -103,6 +103,7 @@ final class OpenedInIlias
      */
     private static function earlier(\ilDBInterface $db, int $userId, array $types): array
     {
+        global $DIC;
         $db->setLimit(self::EARLIER);
         $set = $db->query(
             'SELECT e.obj_id, o.type FROM read_event e JOIN object_data o ON o.obj_id = e.obj_id WHERE e.usr_id = ' . $db->quote($userId, 'integer')
@@ -113,7 +114,7 @@ final class OpenedInIlias
         while ($row = $db->fetchAssoc($set)) {
             // ILIAS notes the object, not the place; the first one she may open
             foreach (\ilObject::_getAllReferences((int) $row['obj_id']) as $refId) {
-                if (MaterialGui::mayAdd((int) $refId)) {
+                if (!\ilObject::_isInTrash((int) $refId) && $DIC->access()->checkAccess('read', '', (int) $refId)) {
                     $list[] = ['ref_id' => (int) $refId, 'type' => (string) $row['type']];
                     break;
                 }

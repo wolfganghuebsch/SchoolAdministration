@@ -8,6 +8,7 @@ use SchoolAdministration\Modules\Absent\Data\ImportProfile;
 use SchoolAdministration\Modules\Absent\Data\StudentImport;
 use SchoolAdministration\School\ClassListRepository;
 use SchoolAdministration\School\Gui\MissingBox;
+use SchoolAdministration\UI\Html;
 
 /**
  * Step "2. Daten": the class list is taken from the central class lists of
@@ -107,7 +108,7 @@ final class DataGui extends AbsentPage
         $options = [];
         foreach ($class->header as $column) {
             if ($column !== '') {
-                $options[$column] = $this->e($column);
+                $options[Html::key($column)] = Html::e($column);
             }
         }
         $field = $this->ui->input()->field();
@@ -118,7 +119,7 @@ final class DataGui extends AbsentPage
                 $this->txt('abs_col_' . $name),
                 $options,
                 sprintf($this->txt('abs_col_usual'), implode(', ', ImportProfile::columnsOf($name)))
-            )->withValue($map[$name] ?? null);
+            )->withValue(isset($map[$name]) ? Html::key((string) $map[$name]) : null);
             $inputs[$name] = $required ? $select->withRequired(true) : $select;
         }
         $groups = \SchoolAdministration\Modules\Absent\Config\ProfilesTab::GROUPS;
@@ -141,9 +142,10 @@ final class DataGui extends AbsentPage
             return $this->columns($form);
         }
         $chosen = [];
+        $header = $this->schoolClass()->header;
         foreach ($data as $values) {
             foreach ((array) $values as $name => $column) {
-                $chosen[(string) $name] = $column === null || $column === '' ? null : (string) $column;
+                $chosen[(string) $name] = $column === null || $column === '' ? null : Html::unkey((string) $column, $header);
             }
         }
         $class = $this->schoolClass();

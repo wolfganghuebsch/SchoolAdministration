@@ -63,6 +63,13 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
         return $given !== '' && hash_equals(self::token(), $given);
     }
 
+    /** ilCtrl lets a command of a form through only with its token, but only for the address cmd=post. */
+    private static function isCheckedByCtrl(): bool
+    {
+        global $DIC;
+        return ($DIC->http()->request()->getQueryParams()['cmd'] ?? '') === 'post';
+    }
+
     /** @return list<ConfigGroup> */
     private function getGroups(ilSchoolAdministrationPlugin $plugin): array
     {
@@ -85,6 +92,8 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
                 new \SchoolAdministration\Config\Gui\PollTextsTab($this, $plugin),
                 // the central calendar of the school for tab "Termine" of the objects
                 new \SchoolAdministration\Config\Gui\SchoolCalendarTab($this, $plugin),
+                // questions about ILIAS and the plugin, answered by an AI
+                new \SchoolAdministration\Config\Gui\HelpChatTab($this, $plugin),
             ]),
             new ConfigGroup('access', $plugin->txt('cfg_group_access'), [
                 new AccountsTab($this, $plugin),
@@ -163,16 +172,23 @@ class ilSchoolAdministrationConfigGUI extends ilPluginConfigGUI
                 $ctrl->forwardCommand($form);
                 return;
             }
+            if ($postVar === \SchoolAdministration\Config\Gui\HelpChatTab::POSTVAR) {
+                // the ILIAS manual of the help chat
+                $form = new ilPropertyFormGUI();
+                $form->addItem(\SchoolAdministration\Config\Gui\HelpChatTab::picker($plugin, $form));
+                $ctrl->forwardCommand($form);
+                return;
+            }
             $ctrl->forwardCommand((new AreasTab($this, $plugin))->buildFormForPostVar($postVar));
             return;
         }
         [$tabId, $action] = array_pad(explode('_', $cmd, 2), 2, 'show');
 
-        // CSRF: every link of this GUI carries a token of the session; a GET
-        // request for anything but "show" without it is refused (a POST is
-        // checked by ilCtrl with its own token)
+        // CSRF: every link of this GUI carries a token of the session; a
+        // request for anything but "show" without it is refused.
+        // Forms are checked by ilCtrl or here (isCheckedByCtrl())
         $ctrl->setParameter($this, self::TOKEN_PARAM, self::token());
-        if ($action !== 'show' && !in_array($cmd, self::FORM_COMMANDS, true) && strtoupper($DIC->http()->request()->getMethod()) === 'GET' && !self::hasValidToken()) {
+        if ($action !== 'show' && !in_array($cmd, self::FORM_COMMANDS, true) && !self::isCheckedByCtrl() && !self::hasValidToken()) {
             $DIC->ui()->mainTemplate()->setOnScreenMessage('failure', $plugin->txt('cfg_link_invalid'), true);
             $ctrl->redirect($this, $tabId . '_show');
         }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\School\Gui;
 
 use SchoolAdministration\Modules\Absent\Data\SchoolFormRepository;
+use SchoolAdministration\UI\Html;
 
 /**
  * The Bildungsgang is chosen ONCE per class, before the modules (user
@@ -47,7 +48,7 @@ final class TrackChoice
         $form->setFormAction($DIC->ctrl()->getFormAction($gui, self::CMD));
         $form->setShowTopButtons(false);
         $select = new \ilSelectInputGUI($plugin->txt('hub_track'), 'track');
-        $select->setOptions(['' => $DIC->language()->txt('please_select')] + $tracks);
+        $select->setOptions(['' => $DIC->language()->txt('please_select')] + Html::options($tracks));
         $proposal = self::fromAbsent($objId);
         if (isset($tracks[(string) $proposal])) {
             $select->setValue((string) $proposal);

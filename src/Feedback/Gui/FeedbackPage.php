@@ -8,11 +8,12 @@ use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
 use SchoolAdministration\Feedback\Feedback;
 use SchoolAdministration\Feedback\FeedbackRepository;
 use SchoolAdministration\Feedback\PageContext;
+use SchoolAdministration\Feedback\PageSource;
 
 /**
- * The page behind "Idee oder Problem?" (user decision 2026-12-26): kind and
- * message, below it the own messages with their state and answer. Name,
- * page and version go along, the class never does.
+ * The page behind "Feedback" (user messages 2026-12-26 and 2026-12-29): kind
+ * and message, below it the own messages with their state and answer. Name,
+ * kind of page and version go along, a title (class, course) never does.
  */
 final class FeedbackPage
 {
@@ -21,28 +22,46 @@ final class FeedbackPage
 
     private \ILIAS\DI\Container $dic;
 
-    public function __construct(private readonly \ilObjSchoolAdministrationGUI $gui, private readonly \ilSchoolAdministrationPlugin $plugin)
+    public function __construct(private readonly \ilSchoolAdministrationFeedbackGUI $gui, private readonly \ilSchoolAdministrationPlugin $plugin)
     {
         global $DIC;
         $this->dic = $DIC;
     }
 
-    public function execute(string $cmd): string
+    /** @param string $kind and $message: what the empty form starts with */
+    public function execute(string $cmd, string $kind = Feedback::KINDS[0], string $message = ''): string
+    {
+        $this->prepare();
+        self::addCss($this->plugin);
+        return '<div class="xsa-fb xsa-fb-write">' . ($cmd === self::CMD_SEND ? $this->send() : $this->show($this->form($kind, $message))) . '</div>';
+    }
+
+    /**
+     * The way back and what goes along in every link; also for the chat
+     * beside this page.
+     *
+     * @return string name of the page the person comes from
+     */
+    public function prepare(): string
     {
         $ctrl = $this->dic->ctrl();
-        if (!FeedbackButton::mayUse($this->gui->getModuleRefId(), $this->gui->getModuleObjId(), (int) $this->dic->user()->getId())) {
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->dic->language()->txt('permission_denied'), true);
-            $ctrl->redirect($this->gui, 'showContent');
-        }
-        FeedbackButton::addCss($this->plugin);
         $back = PageContext::back($this->query(PageContext::PARAM_BACK));
         $tabs = $this->dic->tabs();
         $tabs->clearTargets();
-        $tabs->setBackTarget($this->dic->language()->txt('back'), $back !== '' ? $back : $ctrl->getLinkTarget($this->gui, $this->gui->getStandardCmd()));
+        $tabs->setBackTarget($this->dic->language()->txt('back'), $back !== '' ? $back : 'ilias.php?baseClass=ilDashboardGUI');
+        // the button on top of this page leads here again, not to a message about this page
+        PageSource::set($this->area(), $this->page(), $back);
         // kept for the form and the page after sending
+        $ctrl->setParameter($this->gui, PageContext::PARAM_AREA, $this->area());
         $ctrl->setParameter($this->gui, PageContext::PARAM_PAGE, rawurlencode($this->page()));
         $ctrl->setParameter($this->gui, PageContext::PARAM_BACK, rawurlencode($back));
-        return '<div class="xsa-fb xsa-fb-write">' . ($cmd === self::CMD_SEND ? $this->send() : $this->show($this->form())) . '</div>';
+        return $this->page();
+    }
+
+    public static function addCss(\ilSchoolAdministrationPlugin $plugin): void
+    {
+        global $DIC;
+        $DIC->ui()->mainTemplate()->addCss($plugin->getDirectory() . '/templates/css/feedback.css');
     }
 
     private function query(string $name): string
@@ -56,22 +75,31 @@ final class FeedbackPage
         return PageContext::page($this->query(PageContext::PARAM_PAGE));
     }
 
-    private function form(): StandardForm
+    private function area(): string
+    {
+        return $this->query(PageContext::PARAM_AREA) === Feedback::PLUGIN ? Feedback::PLUGIN : Feedback::ILIAS;
+    }
+
+    /** Of what the message is about. */
+    private function version(): string
+    {
+        return $this->area() === Feedback::PLUGIN ? (string) $this->plugin->getVersion() : ILIAS_VERSION_NUMERIC;
+    }
+
+    private function form(string $start = Feedback::KINDS[0], string $message = ''): StandardForm
     {
         $field = $this->dic->ui()->factory()->input()->field();
         $kind = $field->radio($this->plugin->txt('fb_kind'))->withRequired(true);
         foreach (Feedback::KINDS as $k) {
             $kind = $kind->withOption($k, $this->plugin->txt('fb_kind_' . $k), $this->plugin->txt('fb_kind_' . $k . '_info'));
         }
-        $version = (string) $this->plugin->getVersion();
-        $along = $this->page() !== ''
-            ? sprintf($this->plugin->txt('fb_along'), $this->page(), $version)
-            : sprintf($this->plugin->txt('fb_along_no_page'), $version);
+        $along = $this->page() !== '' ? sprintf($this->plugin->txt('fb_along'), $this->page()) : $this->plugin->txt('fb_along_no_page');
         return $this->dic->ui()->factory()->input()->container()->form()->standard(
             $this->dic->ctrl()->getFormAction($this->gui, self::CMD_SEND),
             ['feedback' => $field->section([
-                'kind' => $kind->withValue(Feedback::KINDS[0]),
+                'kind' => $kind->withValue(in_array($start, Feedback::KINDS, true) ? $start : Feedback::KINDS[0]),
                 'message' => $field->textarea($this->plugin->txt('fb_message'), $this->plugin->txt('fb_no_names'))
+                    ->withValue(mb_substr($message, 0, Feedback::MAX_LENGTH))
                     ->withRequired(true)
                     ->withMaxLimit(Feedback::MAX_LENGTH)
                     ->withAdditionalTransformation($this->dic->refinery()->custom()->constraint(
@@ -79,7 +107,7 @@ final class FeedbackPage
                         static fn(mixed $v): bool => trim((string) $v) !== '',
                         $this->plugin->txt('fb_message_empty')
                     )),
-            ], $this->plugin->txt('fb_title'), $along)]
+            ], $this->plugin->txt('fb_section'), $along)]
         )->withSubmitLabel($this->plugin->txt('fb_send'));
     }
 
@@ -111,12 +139,19 @@ final class FeedbackPage
         if (!is_array($data)) {
             return $this->show($form);
         }
-        (new FeedbackRepository($this->dic->database()))->add(
-            (int) $this->dic->user()->getId(),
+        $userId = (int) $this->dic->user()->getId();
+        $repo = new FeedbackRepository($this->dic->database());
+        if ($repo->countSince($userId, time() - 86400) >= Feedback::MAX_PER_DAY) {
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('failure', $this->plugin->txt('fb_too_many'));
+            return $this->show($form);
+        }
+        $repo->add(
+            $userId,
             (string) $data['feedback']['kind'],
             $this->page(),
-            (string) $this->plugin->getVersion(),
-            trim((string) $data['feedback']['message'])
+            $this->version(),
+            trim((string) $data['feedback']['message']),
+            $this->area()
         );
         $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', $this->plugin->txt('fb_sent'), true);
         $this->dic->ctrl()->redirect($this->gui, self::CMD_SHOW);

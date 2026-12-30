@@ -9,6 +9,7 @@ use SchoolAdministration\School\ClassData;
 use SchoolAdministration\School\Contacts;
 use SchoolAdministration\School\FreeLetter;
 use SchoolAdministration\School\Record;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -111,7 +112,7 @@ final class ParentsTab extends ConfigTab
         $form = new \ilPropertyFormGUI();
         $this->ctrl->setParameter($this->gui, self::PARAM, $student->id);
         $form->setFormAction($this->formAction('save'));
-        $form->setTitle(sprintf($this->txt('par_edit_title'), trim($student->firstName() . ' ' . $student->lastName())));
+        $form->setTitle(sprintf($this->txt('par_edit_title'), Html::e(trim($student->firstName() . ' ' . $student->lastName()))));
         $form->setDescription($this->txt('par_edit_info'));
         foreach ([1, 2] as $n) {
             $this->addSection($form, $this->txt('par_parent_' . $n));

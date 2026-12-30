@@ -9,6 +9,7 @@ use SchoolAdministration\Letters\LetterFile;
 use SchoolAdministration\Letters\PdfConverter;
 use SchoolAdministration\School\ChangeLog;
 use SchoolAdministration\School\OfficeDocument;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -132,7 +133,7 @@ final class OfficeTab extends ConfigTab
             $button = $this->ui->button()->standard($this->txt('off_mark_done'), $this->link('markDone'));
             $this->ctrl->setParameter($this->gui, self::PARAM, null);
             $html .= $this->render($this->ui->panel()->standard(
-                $this->studentHeading($studentId),
+                Html::e($this->studentHeading($studentId)),
                 $this->ui->legacy($this->changeTable($items) . $this->render($button))
             ));
         }
@@ -144,7 +145,7 @@ final class OfficeTab extends ConfigTab
         $id = $this->queryInt(self::PARAM);
         if ($id > 0 && isset($this->log()->open()[$id])) {
             $this->log()->markDone($id, ChangeLog::DONE_OFFICE, (int) $this->dic->user()->getId());
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('off_marked'), $this->studentName($id)), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('off_marked'), Html::e($this->studentName($id))), true);
         }
         $this->redirect('show');
     }
@@ -162,7 +163,7 @@ final class OfficeTab extends ConfigTab
                 date('d.m.Y H:i', $group['done']),
                 $this->userName($group['by'])
             );
-            $html .= $this->render($this->ui->panel()->standard($title, $this->ui->legacy($this->changeTable($group['items']))));
+            $html .= $this->render($this->ui->panel()->standard(Html::e($title), $this->ui->legacy($this->changeTable($group['items']))));
         }
         return $html;
     }

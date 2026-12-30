@@ -6,6 +6,7 @@ namespace SchoolAdministration\Config\Gui;
 
 use SchoolAdministration\Config\LetterTemplateRepository;
 use SchoolAdministration\Config\ResourceFiles;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -251,7 +252,7 @@ final class LetterTemplatesTab extends ConfigTab
         }
         $repo->replaceFile($template['id'], $copy['rid'], $copy['file_name'], $copy['version']);
         (new ResourceFiles($dic->resourceStorage()))->remove($template['rid']);
-        return ['success', sprintf($plugin->txt('cfg_templates_refreshed'), $template['title']), true];
+        return ['success', sprintf($plugin->txt('cfg_templates_refreshed'), Html::e($template['title'])), true];
     }
 
     private function download(): string
@@ -278,12 +279,12 @@ final class LetterTemplatesTab extends ConfigTab
             ->standard($this->formAction('delete'), [])
             ->withSubmitLabel($this->lng('delete'));
         $this->ctrl->setParameter($this->gui, self::PARAM_ID, null);
-        $text = sprintf($this->txt($this->moduleKey('cfg_templates_confirm_delete')), $template['title']);
+        $text = sprintf($this->txt($this->moduleKey('cfg_templates_confirm_delete')), Html::e($template['title']));
         if ($this->withDefault && $template['id'] === $this->repo()->defaultId()) {
             $next = $this->nextDefault($template['id']);
             $text = $next !== null
-                ? sprintf($this->txt('cfg_templates_delete_default'), $template['title'], $next['title'])
-                : sprintf($this->txt('cfg_templates_delete_last_default'), $template['title']);
+                ? sprintf($this->txt('cfg_templates_delete_default'), Html::e($template['title']), Html::e($next['title']))
+                : sprintf($this->txt('cfg_templates_delete_last_default'), Html::e($template['title']));
         }
         return $this->render($this->ui->messageBox()->confirmation($text))
             . $this->render($form)
@@ -301,7 +302,7 @@ final class LetterTemplatesTab extends ConfigTab
         $repo->delete($template['id']);
         if ($next !== null) {
             $repo->setDefault($next['id']);
-            $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('cfg_templates_deleted_new_default'), $next['title']), true);
+            $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('cfg_templates_deleted_new_default'), Html::e($next['title'])), true);
         } else {
             $this->success('cfg_templates_deleted');
         }
@@ -312,7 +313,7 @@ final class LetterTemplatesTab extends ConfigTab
     {
         $template = $this->requireTemplate();
         $this->repo()->setDefault($template['id']);
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('cfg_templates_default_set'), $template['title']), true);
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage('success', sprintf($this->txt('cfg_templates_default_set'), Html::e($template['title'])), true);
         $this->redirect('show');
     }
 

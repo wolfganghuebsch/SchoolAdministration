@@ -34,8 +34,8 @@ cd "$ILIAS" && sudo -u "$(stat -c '%U' vendor)" env COMPOSER_ALLOW_SUPERUSER=1 c
 
 1. **Administration → Plugins → SchoolAdministration → Installieren**, dann **Aktivieren**.
 2. **Konfigurieren → System** prüft Server und ILIAS-Einstellungen (✓ vorhanden, ✗ fehlt) und zeigt den Installationsbefehl für genau die fehlenden Pakete.
-3. **Administration → Systemeinstellungen und Wartung → Cron-Jobs:** die beiden Jobs des Plugins aktivieren („Schulias – Klassendatenmanager: Buchungs-Mails“ und „Schulias – Klassendatenmanager: Dateien löschen“). Für Mails nach außen außerdem **Kommunikation → Mail → Externe E-Mails**.
-4. **Konfigurieren → Allgemein:** Rollen (Lehrkräfte, Betriebe …), Bereiche und Berechtigungen (wer das Objekt wo anlegen darf), Briefangaben (Name der Schule, ILIAS-Adresse im Brief). **Konten & Zugang:** Startpasswort (Standard 6 Ziffern) und Vorgaben für die Ausbilder-Konten. **Module → Sprechtag:** Vorgaben, Mails, Briefvorlagen.
+3. **Administration → Systemeinstellungen und Wartung → Cron-Jobs:** die Jobs des Plugins („Schulias – Klassendatenmanager: …“) schalten sich beim ersten Lauf des ILIAS-Cron selbst ein; hier nachsehen, dass sie aktiv sind. Sie verschicken Mails und Erinnerungen und löschen nach den eingestellten Fristen. Für Mails nach außen außerdem **Kommunikation → Mail → Externe E-Mails**.
+4. **Konfigurieren → Allgemein:** Rollen (Lehrkräfte, Externe …), Bereiche und Berechtigungen (wer das Objekt wo anlegen darf), Briefangaben (Name der Schule, ILIAS-Adresse im Brief). **Konten & Zugang:** Startpasswort (Standard 6 Ziffern) und Vorgaben für die Ausbilder-Konten. **Module → Sprechtag:** Vorgaben, Mails, Briefvorlagen.
 5. **Ausprobieren:** Der erfundene [Demo-Datensatz](resources/demo/README.md) richtet eine Testinstallation in wenigen Minuten ein: `demo_settings.zip` unter **Konfigurieren → System → Einstellungen sichern** einlesen, ein Objekt „Schulias“ anlegen, den Bildungsgang „Demo: Berufsfachschule“ wählen und „Mit Demodaten füllen“ klicken. Dazu gibt es Excel-Listen zum Üben. Alle Dateien zusammen: **Konfigurieren → System → Demo-Datensatz herunterladen**.
 
 ## ILIAS in Docker
@@ -117,13 +117,15 @@ Der Sprechtag ist ein Ablauf in fünf Schritten für Lehrkräfte:
 
 Weitere Module, in der Administration einzeln einzuschalten: **Brief schreiben** (einzelne Briefe, auch mit Verfahren bei Schulversäumnissen), **Notenabfrage** (Noten oder Einschätzungen der Lehrkräfte einer Klasse sammeln), **Klassenbuch** (je Stunde Anwesenheit, Bemerkungen, Fach und Inhalt, dazu eine Statistik) und **Gefährdung der Versetzung** (Stufen je Fach in einer Matrix eintragen, Mitteilungen als Serienbrief aus der Word-Vorlage des Bildungsgangs, an Erziehungsberechtigte oder volljährige Schülerinnen und Schüler).
 
+**Für alle in ILIAS:** Der Knopf „To-dos“ in der Hauptleiste zeigt, was offen ist; Lehrkräfte geben dort Aufgaben an Gruppen, Kurse oder einzelne Personen. Über „Feedback“ oben auf jeder Seite schreiben alle Angemeldeten Wünsche, Probleme und Lob; gelesen wird das in der Konfiguration unter **Rückmeldungen**, dort lässt sich der Knopf auch ausschalten. Ein Hilfe-Chat ist möglich, aber aus, bis er unter **Allgemein → Hilfe-Chat** eingeschaltet wird; er braucht das Plugin LearningPageAssistant.
+
 **Hilfe:** Auf jeder Seite stehen die Knöpfe „Hilfe“ (erklärt diese Seite, mit Suche) und „Beispielszenarien“ (typische Aufgaben Schritt für Schritt mit Bildern), auch in der Administration.
 
 Details für Administratoren (Englisch): [docs/FEATURES.md](docs/FEATURES.md). Empfohlene Login-Seite für Betriebe und Eltern: [docs/LOGIN_PAGE.md](docs/LOGIN_PAGE.md).
 
 ## Datenschutz
 
-Das Plugin speichert die hochgeladenen Klassenlisten in der ILIAS-Datenbank und löscht sie eine einstellbare Zahl von Tagen nach dem Sprechtag (Cron-Job „Schulias – Klassendatenmanager: Dateien löschen“, Standard 90 Tage). Startpasswörter werden nie gespeichert. Mails laufen nur über das ILIAS-Mailsystem. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Für den datenschutzgerechten Einsatz ist die Schule verantwortlich. Die Software wird ohne Gewährleistung bereitgestellt (siehe GPL-3.0).
+Das Plugin speichert die hochgeladenen Klassenlisten in der ILIAS-Datenbank und löscht sie eine einstellbare Zahl von Tagen nach dem Sprechtag (Cron-Job „Schulias – Klassendatenmanager: Dateien löschen“, Standard 90 Tage). Rückmeldungen werden mit dem Konto gespeichert, bis jemand sie in der Konfiguration löscht. Startpasswörter werden nie gespeichert. Mails laufen nur über das ILIAS-Mailsystem. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Für den datenschutzgerechten Einsatz ist die Schule verantwortlich. Die Software wird ohne Gewährleistung bereitgestellt (siehe GPL-3.0).
 
 ## Lizenz
 

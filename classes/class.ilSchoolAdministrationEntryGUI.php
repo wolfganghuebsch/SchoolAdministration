@@ -15,6 +15,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Gui\BookingSetupGui;
 use SchoolAdministration\Modules\TrainerConsultationDay\Gui\LettersGui;
 use SchoolAdministration\Modules\TrainerConsultationDay\Gui\SettingsGui;
 use SchoolAdministration\UI\ListTable;
+use SchoolAdministration\UI\FormToken;
 
 /**
  * View of one module entry inside the hub, with its own tabs and a back
@@ -39,6 +40,8 @@ class ilSchoolAdministrationEntryGUI implements ilCtrlSecurityInterface
         'absCaseCloseDo', 'absCasePauseDo', 'absCaseResume', 'absResubmitDone', 'absSetAdult',
         'absLetterDeleteDo', 'absLetterCancelDo', 'absStepDeleteDo', 'absAttachDeleteDo',
         'absAccessRemove', 'absArchive', 'absRestore',
+        'absAccessAdd', 'absClassSave', 'absColumnsSave', 'absRemindersSave', 'absInitialsSave', 'absNextGo', 'absResubmitSave',
+        'absLetterCreate', 'absLetterUpdate', 'absLetterInputs', 'absLetterSave', 'absLetterSentSave', 'absLetterNoteSave', 'absStepCreate', 'absStepUpdate',
         // Brief schreiben
         'absWriteAge', 'absCaseFor', 'letter_saveDetails', 'letter_saveUpload', 'letter_remove', 'letter_filedSave', 'letter_filedRemove',
         // trainer consultation day (also those normally posted: a GET to them needs the token too)
@@ -58,7 +61,8 @@ class ilSchoolAdministrationEntryGUI implements ilCtrlSecurityInterface
         'grdSave', 'grdStart', 'grdSetupSave', 'grdTeachersSave', 'grdInvite', 'grdRemind',
         'sbmSave', 'sbmRemind', 'sbmSetupSave',
         // Klassenbuch
-        'cbSave', 'cbSetupSave',
+        'cbSave', 'cbAuto', 'cbExcuseAuto', 'cbSetupSave', 'cbBackupMail', 'cbBackupOff', 'cbBackupPassword', 'cbTimetableSave', 'cbTimetableUpload',
+        'cbMaterialAdd', 'cbMaterialFromAdd', 'cbMaterialRecent', 'cbMaterialRemove', 'cbMaterialTaskAdd',
         'grdTemplateRenameSave', 'grdTemplateDelete',
         // Gefährdung der Versetzung
         'prSave', 'prSetupSave', 'prSubjectsSave', 'prSubjectsSaveTemplate', 'prTemplateNewSave', 'prTemplateRenameSave', 'prTemplateDelete',
@@ -140,8 +144,8 @@ class ilSchoolAdministrationEntryGUI implements ilCtrlSecurityInterface
         $this->tpl()->addJavaScript($this->getPlugin()->getDirectory() . '/js/wheel.js');
 
         $this->tabs->clearTargets();
-        $this->tpl()->setTitle($entry->title);
-        $this->tpl()->setDescription($this->txt($module->getTitleLangKey()) . ($entry->description !== '' ? ' – ' . $entry->description : ''));
+        $this->tpl()->setTitle(\SchoolAdministration\UI\Html::e($entry->title));
+        $this->tpl()->setDescription($this->txt($module->getTitleLangKey()) . ($entry->description !== '' ? ' – ' . \SchoolAdministration\UI\Html::e($entry->description) : ''));
 
         if (!ModuleRegistry::isEnabled($module->getId())) {
             $this->tpl()->setContent($this->render($this->ui()->messageBox()->info($this->txt('module_disabled'))));
@@ -185,6 +189,7 @@ class ilSchoolAdministrationEntryGUI implements ilCtrlSecurityInterface
         }
 
         $cmd = (string) $this->ctrl->getCmd('showEntry');
+        FormToken::check($this, 'showEntry', $this->getPlugin());
         // commands of the view for everyone with "read" (e.g. book an appointment)
         if (in_array($cmd, $module->getViewCommands(), true)) {
             $this->tabs->setBackTarget($this->txt('entry_back_to_view'), $this->ctrl->getLinkTarget($this, 'showEntry'));

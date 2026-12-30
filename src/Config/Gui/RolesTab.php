@@ -7,6 +7,7 @@ namespace SchoolAdministration\Config\Gui;
 use SchoolAdministration\Config\Entity;
 use SchoolAdministration\Config\EntityRoleRepository;
 use SchoolAdministration\Config\RoleCatalog;
+use SchoolAdministration\UI\Html;
 
 /**
  * Tab "Roles": assign ILIAS global roles to each entity.
@@ -80,7 +81,7 @@ final class RolesTab extends ConfigTab
         }
         // refused: teachers, school management, parents or companies would lose every object
         if ($clash !== []) {
-            $this->failure(sprintf($this->txt('cfg_roles_blocked_clash'), implode(', ', $clash)));
+            $this->failure(sprintf($this->txt('cfg_roles_blocked_clash'), Html::e(implode(', ', $clash))));
             return $this->render($form);
         }
         foreach (Entity::cases() as $entity) {

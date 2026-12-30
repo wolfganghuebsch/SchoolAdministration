@@ -19,6 +19,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Audience;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\EntryTemplates;
 use SchoolAdministration\Letters\Placeholders;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -312,7 +313,7 @@ final class MappingGui
 
         $options = ['' => $this->txt('map_option_none')];
         foreach (self::assignable($fields) as $f) {
-            $options[$f['key']] = '[' . $f['name'] . ']'
+            $options[$f['key']] = Html::e('[' . $f['name'] . ']')
                 . ($f['in_block'] ? ' ' . $this->txt('map_per_trainee') : '');
         }
         // fixed technical fields, not in the letter (the legacy select has no option groups)

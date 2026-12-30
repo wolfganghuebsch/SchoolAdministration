@@ -33,11 +33,8 @@ class ilSchoolAdministrationPlugin extends ilRepositoryObjectPlugin implements i
 
     protected function init(): void
     {
-        global $DIC;
-        // "Klassengeschäfte (n)" in the main bar for students with open class matters
-        if (isset($DIC['global_screen'], $DIC['ilUser'])) {
-            $this->provider_collection->setMainBarProvider(new \SchoolAdministration\UI\ClassMattersMainBar($DIC, $this));
-        }
+        // "To-dos" in the main bar, "Feedback" in the bar on top
+        $this->provider_collection = new \SchoolAdministration\UI\MainBarProviders($this);
         // ILIAS finds the plugin classes (including src/) through its own
         // Composer class map after `composer du`. PhpSpreadsheet is part of
         // ILIAS core, so the plugin needs no Composer step of its own.
@@ -173,6 +170,8 @@ class ilSchoolAdministrationPlugin extends ilRepositoryObjectPlugin implements i
             new \SchoolAdministration\Cron\SubmissionReminderJob($this),
             new \SchoolAdministration\Cron\CalendarJob($this),
             new \SchoolAdministration\Cron\EventJob($this),
+            new \SchoolAdministration\Cron\TodoJob($this),
+            new \SchoolAdministration\Cron\FeedbackJob($this),
             new \SchoolAdministration\Cron\ClassBookDeadlineJob($this),
             new \SchoolAdministration\Cron\ClassBookBackupJob($this),
         ];
@@ -206,6 +205,12 @@ class ilSchoolAdministrationPlugin extends ilRepositoryObjectPlugin implements i
         }
         if ($jobId === \SchoolAdministration\Cron\ClassBookBackupJob::ID) {
             return new \SchoolAdministration\Cron\ClassBookBackupJob($this);
+        }
+        if ($jobId === \SchoolAdministration\Cron\FeedbackJob::ID) {
+            return new \SchoolAdministration\Cron\FeedbackJob($this);
+        }
+        if ($jobId === \SchoolAdministration\Cron\TodoJob::ID) {
+            return new \SchoolAdministration\Cron\TodoJob($this);
         }
         if ($jobId === \SchoolAdministration\Cron\EventJob::ID) {
             return new \SchoolAdministration\Cron\EventJob($this);

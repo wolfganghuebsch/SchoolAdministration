@@ -20,7 +20,7 @@ final class ClassBookings
     /**
      * @param iterable<Recipient> $recipients of the whole day
      * @param array<string, true> $rowKeys students of the class, see SchoolSource::rowKey()
-     * @param array<string, list<string>> $appointments e-mail of the account, or "#<stored key>" of its invitation => texts
+     * @param array<string, list<string>> $appointments e-mail in the data, or "#<stored key>" of its invitation => texts
      * @return list<array{name: string, company: string, trainer: string, appointments: list<string>}> sorted by name
      */
     public static function rows(iterable $recipients, array $rowKeys, array $appointments): array

@@ -39,6 +39,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepo
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\RegistrationCodes;
 use SchoolAdministration\Modules\TrainerConsultationDay\Notify\ReminderMerge;
 use SchoolAdministration\Recipients\RecipientGrouper;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -235,7 +236,7 @@ final class LettersGui
                 $accounts = $this->usesAccounts();
                 $items = [];
                 foreach ($names as $name) {
-                    $items['«' . $name . '»'] = $this->origin($name, $mapping, $accounts);
+                    $items[Html::e('«' . $name . '»')] = $this->origin($name, $mapping, $accounts);
                 }
                 $content[] = $this->ui->legacy('<p>' . $this->e(sprintf($this->txt('ltr_fields_of'), $active['title'])) . '</p>');
                 $content[] = $this->ui->listing()->descriptive($items);
@@ -249,7 +250,7 @@ final class LettersGui
     {
         $r = $mapping->resolve($name);
         if (in_array($r['status'], [PlaceholderMapping::SAVED, PlaceholderMapping::EXACT], true) && $r['column'] !== null) {
-            return sprintf($this->txt('ltr_origin_data'), $r['column']);
+            return sprintf($this->txt('ltr_origin_data'), Html::e($r['column']));
         }
         $field = Placeholders::canonical($name);
         if ($field !== null) {
@@ -262,7 +263,7 @@ final class LettersGui
                 : $this->txt('ltr_origin_auto');
         }
         return $r['status'] === PlaceholderMapping::SUGGESTED && $r['column'] !== null
-            ? sprintf($this->txt('ltr_origin_suggested'), $r['column'])
+            ? sprintf($this->txt('ltr_origin_suggested'), Html::e($r['column']))
             : $this->txt('ltr_origin_unknown');
     }
 
@@ -328,7 +329,7 @@ final class LettersGui
         if (!$template['available'] || !$this->templates->select($template['key'])) {
             $this->message('failure', $this->txt('tcd_template_not_found'), true);
         } else {
-            $this->message('success', sprintf($this->txt('ltr_activated'), $template['title']), true);
+            $this->message('success', sprintf($this->txt('ltr_activated'), Html::e($template['title'])), true);
         }
         $this->redirect('template');
     }
@@ -432,7 +433,7 @@ final class LettersGui
             $this->message('failure', $this->e($template['title'] . ': ' . $error), true);
         } else {
             $this->templates->touch((int) $template['id']);
-            $this->message('success', sprintf($this->txt('ltr_reread_done'), $template['title']), true);
+            $this->message('success', sprintf($this->txt('ltr_reread_done'), Html::e($template['title'])), true);
         }
         $this->redirect('template');
     }
@@ -503,7 +504,7 @@ final class LettersGui
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->ctrl->getFormAction($this->gui, 'deleteTemplate'));
         $confirm->setHeaderText($this->txt($template['kind'] === EntryTemplates::FILE ? 'ltr_confirm_delete_file' : 'ltr_confirm_delete'));
-        $confirm->addItem('template_id', (string) $template['id'], $template['title'] . ' (' . $template['file_name'] . ')');
+        $confirm->addItem('template_id', (string) $template['id'], Html::e($template['title'] . ' (' . $template['file_name'] . ')'));
         $confirm->setConfirm($this->dic->language()->txt('delete'), 'deleteTemplate');
         $confirm->setCancel($this->dic->language()->txt('cancel'), 'template');
         return $confirm->getHTML();

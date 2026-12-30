@@ -11,6 +11,7 @@ use SchoolAdministration\Config\IliasTemplateSource;
 use SchoolAdministration\Config\ResourceFiles;
 use SchoolAdministration\Modules\ClassBook\Backup\OwnFormat;
 use SchoolAdministration\Modules\ClassBook\Backup\SheetFiller;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /** Modules › Klassenbuch › Excel-Format: an Excel file of the school with placeholders, beside the standard. */
@@ -54,7 +55,7 @@ final class FormatTab extends ConfigTab
         $format = $this->format()->get();
         $html = Intro::html($this->plugin, 'cb_cfg_format_info');
         if ($format !== null) {
-            $html .= $this->render($this->ui->panel()->standard($format['title'], $this->ui->legacy('<p>' . $this->e($format['name']) . '</p>' . $this->render([
+            $html .= $this->render($this->ui->panel()->standard(Html::e($format['title']), $this->ui->legacy('<p>' . $this->e($format['name']) . '</p>' . $this->render([
                 $button->standard($this->lng('download'), $this->link('download')),
                 $button->standard($this->txt('cb_format_remove'), $this->link('confirmRemove')),
             ]))));
@@ -172,7 +173,7 @@ final class FormatTab extends ConfigTab
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->formAction('remove'));
         $confirm->setHeaderText($this->txt('cb_format_remove_confirm'));
-        $confirm->addItem('format', '1', $format['title']);
+        $confirm->addItem('format', '1', Html::e($format['title']));
         $confirm->setConfirm($this->txt('cb_format_remove'), $this->cmd('remove'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('show'));
         return $confirm->getHTML();

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Config;
 
 use SchoolAdministration\Accounts\AccountRetention;
+use SchoolAdministration\HelpChat\HelpChat;
 use SchoolAdministration\Module\ModuleRegistry;
 use SchoolAdministration\Modules\Absent\Data\ContactRepository;
 use SchoolAdministration\Modules\Absent\Data\SchoolFormRepository;
@@ -29,6 +30,8 @@ final class ConfigCheck
     private const JOBS = [
         'xsa_delete_sources' => '',
         'xsa_calendar' => '',
+        'xsa_todos' => '',
+        'xsa_feedback' => '',
         'xsa_accounts' => '',
         'xsa_polls' => '',
         'xsa_booking_mails' => 'trainerday',
@@ -92,6 +95,18 @@ final class ConfigCheck
             $this->add(self::HINT, $this->txt('chk_role_management'), 'roles');
         }
         $this->groupTab($roles);
+        $todoArea = \SchoolAdministration\Todo\TodoGroups::area();
+        if ($todoArea > 0 && !\SchoolAdministration\Todo\TodoGroups::isAlive($todoArea)) {
+            $this->add(self::MISSING, $this->txt('chk_todo_area'), 'areas');
+        }
+        if (HelpChat::isOn()) {
+            if (!HelpChat::isReady()) {
+                $this->add(self::MISSING, $this->txt('chk_helpchat_ready'), 'helpchat');
+            }
+            if (HelpChat::iliasHelp() === [] && HelpChat::chosenManuals() === []) {
+                $this->add(self::HINT, $this->txt('chk_helpchat_manual'), 'helpchat');
+            }
+        }
         $settings = new Settings();
         if (trim($settings->get('school_name')) === '' || trim($settings->get(PublicLinks::LETTER_ADDRESS_SETTING)) === '') {
             $this->add(self::HINT, $this->txt('chk_letter_details'), 'letterdetails');

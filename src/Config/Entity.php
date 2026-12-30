@@ -13,8 +13,9 @@ enum Entity: string
 {
     case TEACHERS = 'teachers';
     case STUDENTS = 'students';
-    case PARENTS = 'parents';
     case MANAGEMENT = 'management';
+    // the two groups of externals stand together on the page "Rollen"
+    case PARENTS = 'parents';
     case COMPANIES = 'companies';
 
     /**

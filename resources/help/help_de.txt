@@ -14,7 +14,10 @@
 - **Klassenlehrkraft:** wer die ILIAS-Gruppe verwaltet und die Rolle für Lehrkräfte hat. Sie darf in der Klasse alles.
 - **Lehrkraft der Klasse:** sieht die Klasse und trägt ein, richtet aber nichts ein.
 ## Hilfe und Rückmeldung
-**Hilfe** öffnet immer die Erklärung zu der Seite, auf der Sie gerade sind. **Beispielszenarien** zeigt typische Aufgaben mit Bildern. Über **Idee oder Problem?** schreiben Sie der Administration.
+**Hilfe** öffnet immer die Erklärung zu der Seite, auf der Sie gerade sind. **Beispielszenarien** zeigt typische Aufgaben mit Bildern. Über **Feedback** (die Sprechblasen ganz oben rechts) schreiben Sie der Administration, was Sie sich wünschen oder was nicht klappt.
+Hat Ihre Schule den Hilfe-Chat eingeschaltet, heißt der Knopf **Hilfe und Feedback**: Unter **Frage stellen** antwortet eine KI aus dieser Hilfe und nennt die Stelle zum Nachlesen.
+- Das Gespräch wird in ILIAS nicht gespeichert und ist weg, sobald Sie die Seite verlassen.
+- Nennen Sie bitte niemanden mit Namen, denn Ihre Frage geht an den KI-Dienst der Schule.
 
 # overview | Übersicht
 Die Startseite der Klasse: was zu tun ist, was ansteht und wer welches Amt hat.
@@ -122,6 +125,49 @@ Gemeinsame Termine der Klasse, zum Beispiel Klassenfahrt oder Elternabend.
 ## Gruppen und Kurse verbinden | ev_set_info
 Unter **Einstellungen** verbinden Klassenlehrkräfte weitere Gruppen oder Kurse mit der Klasse. Die eigene Gruppe gehört immer dazu.
 Ob ein Termin dort erscheint, wählt man bei jedem Termin einzeln.
+
+# todos | To-dos
+Der Knopf **To-dos** steht links in der ILIAS-Leiste. Lehrkräfte geben dort To-dos, Schüler*innen sehen und erledigen ihre.
+## Was ich selbst tun muss | todo_tab_own
+Unter **Zu erledigen** steht, was für Sie offen ist. Die Zahl am Knopf sagt, wie viel es ist.
+- Dazu gehört alles aus **Jetzt zu tun** Ihrer Klassen, zum Beispiel fehlende Noten, Umfragen und offene Klassengeschäfte, und Ihre eigenen ILIAS-Übungen.
+- Ein Tipp auf die Zeile führt an die richtige Stelle. Ist es dort erledigt, verschwindet es hier.
+- Bis die Zahl stimmt, kann es fünf Minuten dauern, wenn jemand anderes etwas geändert hat.
+## Ein To-do geben | todo_info
+1. Öffnen Sie **Aufgegeben**.
+2. Schreiben Sie, was zu tun ist, wählen Sie das Datum und die Gruppen oder Kurse.
+3. Wählen Sie unter **Dazu öffnen**, was die Klasse dafür braucht, zum Beispiel einen Ordner oder eine Seite aus einem Lernmodul.
+4. Klicken Sie auf **To-do geben**.
+- Angeboten werden die Gruppen und Kurse, die Sie zuletzt geöffnet haben, und Ihre Klassen. Alle anderen finden Sie über **Andere Gruppe oder anderer Kurs**, auch wenn Sie dort nicht Mitglied sind.
+- Auch beim Material steht vorn, was Sie zuletzt in ILIAS geöffnet haben. Alles andere finden Sie über **Etwas anderes aus ILIAS wählen**.
+- Bei einer Übung wählen Sie die Aufgabe. Text und Datum kommen von dort, und mit der Abgabe ist sie erledigt.
+- Ein To-do für eine Gruppe steht auch auf dem Dashboard im Block „To-Dos“.
+## Ein To-do für eine einzelne Person
+1. Tippen Sie unter **Einzelne Personen** den Namen ein und wählen Sie ihn aus der Liste. Das Plus fügt eine weitere Person hinzu.
+2. Wählen Sie keine Gruppe, wenn es nur für diese Person ist.
+- Das geht für Schüler*innen und für Kolleg*innen, nicht für Externe.
+- Nur Sie und die Person sehen es, auch nicht die Klassenlehrkraft. Es steht unter „To-dos“ und im persönlichen Kalender, nicht im Block „To-Dos“ auf dem Dashboard.
+## Eine Lernseite mit Aufgaben geben
+Das geht, wenn an Ihrer Schule das Plugin für Lernseiten eingeschaltet ist.
+1. Wählen Sie unter **Dazu öffnen** die Seite aus dem Lernmodul.
+2. Klicken Sie darunter auf **Mit Aufgaben als To-do geben**. Es öffnet sich das Fenster des anderen Plugins.
+- Danach steht die Seite wie jedes To-do unter **Aufgegeben**. Auch ändern und beenden können Sie sie von dort.
+- Sie ist erledigt, sobald die Aufgaben auf der Seite gelöst sind. Von Hand abhaken geht nicht.
+- Hat die Klasse die Seite schon mit Aufgaben, weist das Formular Sie vor dem Geben darauf hin.
+## Mails zu einem To-do
+- **Beim Geben Bescheid sagen**: Alle, für die es ist, bekommen gleich eine Mail von Ihnen.
+- **Am Tag vorher erinnern**: Am Tag vor dem Termin bekommt eine Mail, wer noch nicht fertig ist.
+- Beides ist angehakt und lässt sich bei jedem To-do ausschalten. Die Texte ändert die Administration unter **Allgemein** › **Mailtexte**.
+- An Lernseiten mit Aufgaben erinnert das andere Plugin.
+## Material und Rechte
+- Die Schüler*innen können nur öffnen, was sie in ILIAS lesen dürfen.
+## Sehen, wer fertig ist
+Ein Tipp auf „15 von 24 erledigt“ zeigt, bei wem es noch offen ist. Ändern und löschen dürfen Sie selbst, die Klassenlehrkräfte und die Schulleitung.
+## Was Schüler*innen sehen
+Alles steht in einer Liste: To-dos, Aufgaben aus dem Klassenbuch, ILIAS-Übungen und Klassengeschäfte. Klassengeschäfte hakt weiter die Lehrkraft ab.
+- Abhaken geht auch nach dem Datum noch und lässt sich zurücknehmen.
+- Erledigtes verschwindet nach 14 Tagen.
+! Der Knopf lässt sich in der ILIAS-Administration unter „Hauptmenü“ verschieben oder ausblenden.
 
 = Module
 
@@ -342,7 +388,7 @@ Eine Mail bekommt nur, bei wem noch etwas fehlt. Sie nennt, was fehlt, nie Namen
 # admin-start | Einrichten in fünf Schritten
 Was Sie einmal einstellen, bevor Lehrkräfte loslegen.
 ## Die fünf Schritte | cfg_intro_roles cfg:roles
-1. **Allgemein** › **Rollen**: Ordnen Sie Lehrkräften, Schulleitung, Betrieben und Eltern ihre ILIAS-Rollen zu.
+1. **Allgemein** › **Rollen**: Ordnen Sie Lehrkräften, Schulleitung und Externen (Betriebe, Eltern) ihre ILIAS-Rollen zu.
 2. **Allgemein** › **Bereiche**: Legen Sie den Ordner für {NAME}-Objekte an.
 3. **Allgemein** › **Schulverwaltungsprogramm** und **Bildungsgänge**: Legen Sie Format und Bildungsgänge an.
 4. **Allgemein** › **Angaben im Brief**: Tragen Sie Schule und ILIAS-Adresse ein.
@@ -356,7 +402,8 @@ Was Sie einmal einstellen, bevor Lehrkräfte loslegen.
 # admin-general | Allgemein
 Einstellungen, die für alle Module gelten.
 ## Bereiche und Zuordnung | cfg_areas_info cfg_assign_info
-- Eltern und Betriebe arbeiten nur im **Bereich für Externe**. Dort legen die Module ihre Gruppen an.
+- Externe, also Betriebe und Eltern, arbeiten nur im **Bereich für Externe**. Dort legen die Module ihre Gruppen an.
+- Im **Bereich für To-dos** wählen Sie eine Kategorie, einen Ordner, eine Gruppe oder einen Kurs. Nur von dort werden Lehrkräften Gruppen und Kurse vorgeschlagen, ohne Auswahl aus ganz ILIAS. Ihre eigenen Klassen gehen immer.
 - Vorhandene Rechte ändert das Plugin nie. Nur beim Anlegen des Ordners wählen Sie, wer ihn öffnen darf.
 - „Nur als Registerkarte“ ist dieselbe Einstellung wie „Magazin › Module“ in ILIAS. Solange sie gilt, zeigt ILIAS das Recht zum Anlegen in den Rollen nicht an. Wer dann eine Rolle speichert, muss ihr dieses Recht später neu geben.
 - Was über die Registerkarte einer Gruppe entsteht, gehört von selbst zu ihr. **Zuordnung** ist für Objekte, die im Magazin angelegt oder kopiert wurden. Ihre Daten bleiben, danach gelten die Lehrkräfte der Gruppe.
@@ -374,12 +421,22 @@ Der Bildungsgang bestimmt Format, Notenskala, Gefährdungsstufen und Briefe eine
 - Eine Notenskala laden Sie als CSV oder Excel hoch. Gleicher Name heißt: Die Noten werden ersetzt. Gelöscht wird nichts.
 ## Mailtexte | poll_cfg_texts_info
 Texte, die alle Module teilen. Solange Sie nichts ändern, gilt die Vorgabe.
+## Hilfe-Chat | cfg_intro_helpchat cfg:helpchat
+Die KI-Verbindung kommt aus dem Plugin LearningPageAssistant. Dort stehen auch der Schlüssel und die Grenzen für Fragen je Person und Tag und für die ganze Schule.
+1. Schließen Sie mit dem KI-Dienst einen Vertrag zur Auftragsverarbeitung und haken Sie **Vertrag zur Auftragsverarbeitung liegt vor** an.
+2. Die ILIAS-Hilfe nimmt der Chat von selbst, sobald in der Administration von ILIAS unter „Online-Hilfe“ ein Hilfepaket aktiv ist. Unter **Eigene Lernmodule dazunehmen** können Sie beliebig viele dazu anhaken, zum Beispiel Anleitungen Ihrer Schule.
+3. Haken Sie **Hilfe-Chat einschalten** an. Oben auf der Seite steht danach, ob der Chat läuft oder was noch fehlt.
+- An den KI-Dienst gehen die Frage, das Gespräch bis dahin, die Art der Seite und passende Hilfetexte. Name, Klasse und Schülerdaten schickt {NAME} nicht mit, Eingetipptes geht aber ungeprüft hinaus.
+- Fragen und Antworten speichert {NAME} nicht.
+- Findet sich in der Hilfe nichts Passendes, wird die KI gar nicht erst gefragt.
 
 # admin-access | Konten, Datenschutz, System
-Konten der Betriebe und Eltern, automatisches Löschen und die Technik.
+Konten der Externen (Betriebe und Eltern), automatisches Löschen und die Technik.
 ## Konten auffrischen | acc_refresh_info acc_found_info cfg:accounts
 Holt die Betriebsnamen neu aus den aktuellen Sprechtagen und entfernt Einträge, deren Konto, Sprechtag oder Objekt es nicht mehr gibt. An den ILIAS-Konten selbst ändert sich nichts.
 Passende Konten ohne Zuordnung werden nur vorgeschlagen, Sie übernehmen sie selbst.
+## Rückmeldungen | cfg:feedback
+Hier steht, was alle über den Knopf **Feedback** ganz oben geschrieben haben. Unter **Personen auswählen** legen Sie fest, wer davon erfährt: Diese Personen bekommen höchstens eine ILIAS-Mail am Tag, ohne Namen und Text, und sehen die Zahl der neuen Nachrichten am Knopf. Die Mail verschickt der Cronjob „Rückmeldungen: Benachrichtigung“.
 ## Automatisches Löschen | cfg_intro_cron
 Die Fristen stellt jedes Modul selbst ein. Die Cron-Jobs schalten Sie in ILIAS unter **Administration** › **Systemeinstellungen und Wartung** › **Cron-Jobs** ein und aus.
 - Der Lösch-Job arbeitet auch für ausgeschaltete Module.

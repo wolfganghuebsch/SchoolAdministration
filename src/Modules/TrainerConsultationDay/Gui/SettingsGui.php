@@ -27,6 +27,7 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutati
 use SchoolAdministration\Hub\EventDate;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -200,8 +201,8 @@ final class SettingsGui
         $form->addItem($heading);
         $text = new TeamText($this->plugin);
         foreach ($teams as $index => $team) {
-            $room = new \ilTextInputGUI($text->shortLabel($team, $index + 1), 'room_' . $team->id);
-            $room->setInfo(implode(', ', $text->teachers($team)));
+            $room = new \ilTextInputGUI(Html::e($text->shortLabel($team, $index + 1)), 'room_' . $team->id);
+            $room->setInfo(Html::e(implode(', ', $text->teachers($team))));
             $room->setMaxLength(255);
             $room->setRequired(true);
             $room->setValue($team->room);
@@ -386,7 +387,7 @@ final class SettingsGui
     {
         $id = $team->id;
         $section = new \ilFormSectionHeaderGUI();
-        $section->setTitle($title);
+        $section->setTitle(Html::e($title));
         $form->addItem($section);
 
         $name = new \ilTextInputGUI($this->txt('tcd_team_name'), 'name_' . $id);
@@ -424,9 +425,9 @@ final class SettingsGui
             $classes = new \ilCheckboxGroupInputGUI($this->txt('tcd_team_classes'), 'classes_' . $id);
             $classes->setInfo($this->txt('tcd_team_classes_info'));
             foreach ($classOptions as $class) {
-                $classes->addOption(new \ilCheckboxOption($class, $class));
+                $classes->addOption(new \ilCheckboxOption(Html::e($class), Html::e($class)));
             }
-            $classes->setValue($team->classes);
+            $classes->setValue(array_map(Html::e(...), $team->classes));
             $form->addItem($classes);
         } else {
             $none = new \ilNonEditableValueGUI($this->txt('tcd_team_classes'), 'classes_none_' . $id);
@@ -753,7 +754,7 @@ final class SettingsGui
                     ->withValue($s->senderName),
                 'salutation' => $field->text($this->txt('tcd_neutral_salutation'), sprintf(
                     $this->txt('tcd_neutral_salutation_day_info'),
-                    NeutralSalutation::resolve('', NeutralSalutation::administration(), $this->txt('tcd_neutral_salutation_default'))
+                    Html::e(NeutralSalutation::resolve('', NeutralSalutation::administration(), $this->txt('tcd_neutral_salutation_default')))
                 ))->withMaxLength(255)->withValue($s->salutation),
                 'reminder_days' => $field->numeric($this->txt('tcd_mail_reminder_days'), $this->txt('tcd_mail_reminder_days_info'))
                     ->withRequired(true)

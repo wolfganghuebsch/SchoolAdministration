@@ -10,9 +10,11 @@ use SchoolAdministration\Config\ContainerCatalog;
 use SchoolAdministration\Config\ResourceFiles;
 use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Events\EventCalendar;
+use SchoolAdministration\HelpChat\HelpChat;
 use SchoolAdministration\Hub\GroupSetup;
 use SchoolAdministration\Hub\Placement;
 use SchoolAdministration\Letters\TemplateCleaner;
+use SchoolAdministration\Todo\TodoGroups;
 
 /**
  * Administration › System › "Einstellungen sichern" (user decision
@@ -197,8 +199,8 @@ final class SettingsPackage
     }
 
     /**
-     * Folder of the objects, where new objects are made and the school
-     * calendar: their numbers only exist on this server, so they go by name.
+     * Folder of the objects, place of the groups for to-dos, where new objects
+     * are made and the school calendar: their numbers only exist on this server, so they go by name.
      *
      * @return array<string, mixed>
      */
@@ -213,6 +215,14 @@ final class SettingsPackage
         $folder = $name($settings->getInt(GroupSetup::SETTING_FOLDER));
         if ($folder !== null) {
             $result['folder'] = $folder;
+        }
+        $todo = $name(TodoGroups::area());
+        if ($todo !== null) {
+            $result['todo_area'] = $todo;
+        }
+        $manuals = array_values(array_filter(array_map($name, array_keys(HelpChat::chosenManuals()))));
+        if ($manuals !== []) {
+            $result['help_manuals'] = $manuals;
         }
         $public = EventCalendar::schoolPublic();
         $group = $name(EventCalendar::schoolRef());
@@ -712,6 +722,30 @@ final class SettingsPackage
                     if ($write && $current !== $refId) {
                         $settings->set(GroupSetup::SETTING_FOLDER, (string) $refId);
                     }
+                }
+            }
+        }
+        $todo = $places['todo_area'] ?? null;
+        if ($named($todo, TodoGroups::AREA_TYPES)) {
+            $current = TodoGroups::area();
+            $refId = $this->refId($todo[0], $todo[1], 'tr_warn_todo_area');
+            if ($refId > 0) {
+                $count($current > 0, $current === $refId);
+                if ($write && $current !== $refId) {
+                    $settings->set(TodoGroups::SETTING_AREA, (string) $refId);
+                }
+            }
+        }
+        // until 1.7.234 one learning module; those chosen here stay
+        $chosen = HelpChat::manualRefs();
+        foreach (is_array($places['help_manuals'] ?? null) ? $places['help_manuals'] : [$places['help_manual'] ?? null] as $manual) {
+            $refId = $named($manual, ['lm']) ? $this->refId('lm', $manual[1], 'tr_warn_manual') : 0;
+            if ($refId > 0) {
+                $known = in_array($refId, $chosen, true);
+                $count($known, $known);
+                if ($write && !$known) {
+                    $chosen[] = $refId;
+                    HelpChat::chooseManuals($chosen);
                 }
             }
         }

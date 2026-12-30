@@ -6,6 +6,7 @@ namespace SchoolAdministration\Hub\ClassGroups;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
 use SchoolAdministration\Module\LockableEntry;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -152,7 +153,7 @@ final class ClassGroupsGui
                     ->withRequired(true)
                     ->withMaxLength(255)
                     ->withValue($name),
-            ], \ilObject::_lookupTitle(\ilObject::_lookupObjId($refId))),
+            ], Html::e(\ilObject::_lookupTitle(\ilObject::_lookupObjId($refId)))),
         ]);
     }
 

@@ -18,6 +18,7 @@ use SchoolAdministration\School\Gui\PollsTab;
 use SchoolAdministration\School\Gui\ReturnTo;
 use SchoolAdministration\School\Gui\SubjectsTab;
 use SchoolAdministration\School\SchoolAccess;
+use SchoolAdministration\UI\FormToken;
 
 /**
  * The tabs "Lehrkräfte" and "Schüler*innen" of the School Administration
@@ -42,7 +43,7 @@ class ilSchoolAdministrationManageGUI implements ilCtrlSecurityInterface
         'office_markDone', 'office_delete',
         'gaps_take', 'gaps_takeAll', 'gaps_hide', 'gaps_unhide',
         'grid_save', 'grid_apply', 'grid_saveColumns', 'grid_mail', 'grid_archive',
-        'accounts_saveSources', 'accounts_confirm', 'accounts_saveChoice', 'accounts_none', 'accounts_unlink',
+        'accounts_saveSources', 'accounts_confirm', 'accounts_confirmAll', 'accounts_saveChoice', 'accounts_none', 'accounts_unlink',
         'polls_create', 'polls_update', 'polls_invite', 'polls_remind', 'polls_delete', 'polls_vote',
         'events_create', 'events_update', 'events_delete', 'evset_save',
         'subjects_save', 'subjects_take', 'subjects_upload',
@@ -114,6 +115,9 @@ class ilSchoolAdministrationManageGUI implements ilCtrlSecurityInterface
         $tpl = $this->dic->ui()->mainTemplate();
         $plugin = $this->hub->getPluginObject();
         $full = self::mayUse($this->getSchoolRefId());
+        if ((string) $ctrl->getNextClass($this) === '') {
+            FormToken::check($this, 'teachers_show', $plugin);
+        }
         // a change may move dates: the calendar follows at the end of the request
         if ($this->dic->http()->request()->getMethod() === 'POST' || in_array((string) $ctrl->getCmd(), self::UNSAFE_GET, true)) {
             \SchoolAdministration\Calendar\CalendarSync::afterRequest($this->getSchoolObjId());

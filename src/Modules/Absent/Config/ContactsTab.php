@@ -7,6 +7,7 @@ namespace SchoolAdministration\Modules\Absent\Config;
 use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\Modules\Absent\Data\ContactRepository;
 use SchoolAdministration\Modules\Absent\Data\SchoolFormRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -108,7 +109,7 @@ final class ContactsTab extends ConfigTab
         $refinery = $this->dic->refinery();
         $forms = [];
         foreach ((new SchoolFormRepository($this->dic->database()))->all() as $id => $title) {
-            $forms[(string) $id] = $title;
+            $forms[(string) $id] = Html::e($title);
         }
         $login = ($contact['usr_id'] ?? 0) > 0 ? (string) \ilObjUser::_lookupLogin($contact['usr_id']) : '';
         $inputs = [
@@ -179,7 +180,7 @@ final class ContactsTab extends ConfigTab
         $this->ctrl->setParameter($this->gui, self::PARAM_CONTACT, $contact['id']);
         $confirm->setFormAction($this->formAction('deleteContact'));
         $confirm->setHeaderText($this->txt('abs_contact_confirm_delete'));
-        $confirm->addItem('id', (string) $contact['id'], $contact['full_name']);
+        $confirm->addItem('id', (string) $contact['id'], Html::e($contact['full_name']));
         $confirm->setConfirm($this->lng('delete'), $this->cmd('deleteContact'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('show'));
         return $confirm->getHTML();

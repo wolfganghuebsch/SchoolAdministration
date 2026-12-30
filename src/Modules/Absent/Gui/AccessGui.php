@@ -7,6 +7,7 @@ namespace SchoolAdministration\Modules\Absent\Gui;
 use SchoolAdministration\Modules\Absent\ClassAccess;
 use SchoolAdministration\Modules\Absent\Config\AbsentSettings;
 use SchoolAdministration\School\Gui\ReturnTo;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -146,7 +147,7 @@ final class AccessGui extends AbsentPage
             $this->classes->setAccess($this->entryId, $userId);
         }
         $this->classes->touch($this->entryId);
-        $this->message('success', sprintf($this->txt('abs_access_added'), \ilObjUser::_lookupFullname($userId)), true);
+        $this->message('success', sprintf($this->txt('abs_access_added'), Html::e(\ilObjUser::_lookupFullname($userId))), true);
         $this->redirect('absAccess');
     }
 

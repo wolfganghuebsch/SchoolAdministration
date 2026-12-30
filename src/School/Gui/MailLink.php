@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\School\Gui;
 
+use SchoolAdministration\UI\Html;
+
 /**
  * Opens the ILIAS mail editor with the recipients filled in, like "Mail an
  * Mitglieder" of a course (ilMailFormCall). Teachers are addressed by
@@ -27,7 +29,7 @@ final class MailLink
             $DIC->ctrl()->redirect($gui, $backCommand);
         }
         if ($missing !== []) {
-            $tpl->setOnScreenMessage('info', sprintf($plugin->txt('mail_missing'), count($missing), implode(', ', $missing)), true);
+            $tpl->setOnScreenMessage('info', sprintf($plugin->txt('mail_missing'), count($missing), Html::e(implode(', ', $missing))), true);
         }
         \ilMailFormCall::setRecipients($to, 'to');
         \ilMailFormCall::setRecipients($bcc, 'bcc');

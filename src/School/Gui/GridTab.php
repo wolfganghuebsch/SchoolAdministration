@@ -8,6 +8,7 @@ use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\Modules\Absent\Data\Student;
 use SchoolAdministration\School\ColumnChange;
 use SchoolAdministration\School\Record;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -98,7 +99,7 @@ final class GridTab extends ConfigTab
             }
             $input = new \ilCheckboxGroupInputGUI($this->txt('grid_group_' . $group), self::POST_COLUMNS . '_' . $group);
             foreach ($groups[$group] as $item => $label) {
-                $input->addOption(new \ilCheckboxOption($label, self::postVar($item)));
+                $input->addOption(new \ilCheckboxOption(Html::e($label), self::postVar($item)));
             }
             $input->setValue(array_values(array_map([self::class, 'postVar'], array_intersect(array_keys($groups[$group]), $chosen))));
             $form->addItem($input);
@@ -236,7 +237,7 @@ final class GridTab extends ConfigTab
         $link = $this->ctrl->getLinkTarget($this->gui, 'classes_archive') . '&'
             . http_build_query([self::NS . '_ids' => array_map('strval', $missing)]);
         return $this->render($this->ui->messageBox()->info(
-            sprintf($this->txt('grid_missing'), count($names), implode('; ', $names))
+            sprintf($this->txt('grid_missing'), count($names), Html::e(implode('; ', $names)))
         )->withButtons([$this->ui->button()->standard($this->txt('cls_archive'), $link)]));
     }
 

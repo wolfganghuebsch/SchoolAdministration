@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Feedback;
 
 /**
- * Messages of the teachers (xsa_feedback). They belong to the plugin, not
+ * Messages of all persons (xsa_feedback). They belong to the plugin, not
  * to an object: the object they were written in is not stored, because it
  * would name the class.
  */
@@ -15,13 +15,14 @@ final class FeedbackRepository
     {
     }
 
-    public function add(int $usrId, string $kind, string $page, string $version, string $message): int
+    public function add(int $usrId, string $kind, string $page, string $version, string $message, string $area): int
     {
         $id = (int) $this->db->nextId('xsa_feedback');
         $this->db->insert('xsa_feedback', [
             'id' => ['integer', $id],
             'usr_id' => ['integer', $usrId],
             'kind' => ['text', in_array($kind, Feedback::KINDS, true) ? $kind : Feedback::KINDS[0]],
+            'area' => ['text', in_array($area, Feedback::AREAS, true) ? $area : Feedback::ILIAS],
             'page' => ['text', $page],
             'version' => ['text', mb_substr($version, 0, 20)],
             'message' => ['clob', mb_substr($message, 0, Feedback::MAX_LENGTH)],
@@ -41,11 +42,16 @@ final class FeedbackRepository
 
     /**
      * @param list<string> $states empty: all
+     * @param string       $area   '': all
      * @return list<Feedback> newest first
      */
-    public function byState(array $states = []): array
+    public function byState(array $states = [], string $area = ''): array
     {
-        $where = $states === [] ? '' : ' WHERE ' . $this->db->in('state', $states, false, 'text');
+        $where = array_filter([
+            $states === [] ? '' : $this->db->in('state', $states, false, 'text'),
+            $area === '' ? '' : 'area = ' . $this->db->quote($area, 'text'),
+        ]);
+        $where = $where === [] ? '' : ' WHERE ' . implode(' AND ', $where);
         return $this->fetch($this->db->query('SELECT * FROM xsa_feedback' . $where . ' ORDER BY created DESC, id DESC'));
     }
 
@@ -55,10 +61,23 @@ final class FeedbackRepository
         return $this->fetch($this->db->queryF('SELECT * FROM xsa_feedback WHERE usr_id = %s ORDER BY created DESC, id DESC', ['integer'], [$usrId]));
     }
 
+    public function countSince(int $usrId, int $time): int
+    {
+        $set = $this->db->queryF('SELECT COUNT(*) cnt FROM xsa_feedback WHERE usr_id = %s AND created > %s', ['integer', 'integer'], [$usrId, $time]);
+        return (int) ($this->db->fetchAssoc($set)['cnt'] ?? 0);
+    }
+
     public function countNew(): int
     {
         $set = $this->db->queryF('SELECT COUNT(*) cnt FROM xsa_feedback WHERE state = %s', ['text'], [Feedback::NEW]);
         return (int) ($this->db->fetchAssoc($set)['cnt'] ?? 0);
+    }
+
+    /** @return int id of the newest message nobody has opened yet, 0 = none */
+    public function newestNew(): int
+    {
+        $set = $this->db->queryF('SELECT MAX(id) newest FROM xsa_feedback WHERE state = %s', ['text'], [Feedback::NEW]);
+        return (int) ($this->db->fetchAssoc($set)['newest'] ?? 0);
     }
 
     public function update(int $id, string $state, string $answer): void
@@ -99,7 +118,8 @@ final class FeedbackRepository
             (string) ($row['message'] ?? ''),
             (string) $row['state'],
             (string) ($row['answer'] ?? ''),
-            (int) $row['created']
+            (int) $row['created'],
+            (string) $row['area']
         );
     }
 }

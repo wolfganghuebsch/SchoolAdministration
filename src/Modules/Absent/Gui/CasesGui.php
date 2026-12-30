@@ -31,6 +31,7 @@ use SchoolAdministration\Modules\Absent\Procedure\ProcedureLetter;
 use SchoolAdministration\Modules\Absent\Procedure\ProcedureRepository;
 use SchoolAdministration\School\FullTime;
 use SchoolAdministration\School\Gui\ReturnTo;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -182,7 +183,7 @@ final class CasesGui extends AbsentPage
         $options = ['' => $this->txt('abs_write_choose')];
         foreach ($this->studentsById() as $id => $s) {
             if ($s->present) {
-                $options[(string) $id] = $s->lastName() . ', ' . $s->firstName();
+                $options[(string) $id] = Html::e($s->lastName() . ', ' . $s->firstName());
             }
         }
         $select = new \ilSelectInputGUI($this->txt('abs_write_student'), WriteGui::P_STUDENT);
@@ -1152,9 +1153,9 @@ final class CasesGui extends AbsentPage
                     continue;
                 }
                 $byline = sprintf($this->txt('abs_fi_from'), FieldInfo::source($row['assignment'], $who, $txt))
-                    . ' · ' . sprintf($this->txt('abs_fi_word_field'), $row['name'])
+                    . ' · ' . sprintf($this->txt('abs_fi_word_field'), Html::e($row['name']))
                     . ($row['corrected'] ? ' · ' . $this->txt('abs_check_corrected') : '');
-                $label = FieldInfo::label($row['assignment'], $txt);
+                $label = Html::e(FieldInfo::label($row['assignment'], $txt));
                 $input = str_contains($row['value'], "\n") ? $field->textarea($label, $byline) : $field->text($label, $byline);
                 $inputs['f' . $i] = $input->withValue($row['value']);
             }
@@ -1209,12 +1210,12 @@ final class CasesGui extends AbsentPage
         foreach ($asked as $i => $row) {
             $a = $row['assignment'];
             $own = $a->kind === FieldAssignment::COLUMN || in_array($a->param, ['date', 'text'], true);
-            $label = $own ? str_replace('_', ' ', $row['name']) : FieldInfo::label($a, $txt);
+            $label = Html::e($own ? str_replace('_', ' ', $row['name']) : FieldInfo::label($a, $txt));
             $byline = match (true) {
                 $a->kind === FieldAssignment::STAGE_DATE => sprintf($this->txt('abs_input_stage_date_info'), (int) $a->param),
-                $a->kind === FieldAssignment::COLUMN => sprintf($this->txt('abs_input_column_info'), $row['name']),
+                $a->kind === FieldAssignment::COLUMN => sprintf($this->txt('abs_input_column_info'), Html::e($row['name'])),
                 $a->kind === FieldAssignment::INPUT && $row['raw'] !== '' && $row['raw'] === LetterValues::proposal($a->param, $letter) => $this->txt('abs_input_proposal_info'),
-                default => sprintf($this->txt('abs_input_free_info'), $row['name']),
+                default => sprintf($this->txt('abs_input_free_info'), Html::e($row['name'])),
             };
             if (self::askedDate($a)) {
                 $value = $a->kind === FieldAssignment::INPUT ? $row['raw'] : $row['value'];

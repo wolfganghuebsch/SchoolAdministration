@@ -13,7 +13,9 @@ use SchoolAdministration\Config\PluginName;
 use SchoolAdministration\Hub\ClassFolder;
 use SchoolAdministration\Hub\GroupSetup;
 use SchoolAdministration\Hub\Placement;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
+use SchoolAdministration\Todo\TodoGroups;
 
 /**
  * Tab "Areas": per user group outside the school (companies, parents) the
@@ -32,6 +34,9 @@ final class AreasTab extends ConfigTab
     private const POSTVAR = 'external_home';
     /** Folder of the objects made with the tab "Schulias" of a group (user decision 2026-12-26). */
     private const FOLDER = 'class_folder';
+
+    /** Place the groups for to-dos come from (user message 2026-12-29). */
+    private const TODO = 'todo_area';
 
     private const PARENT = 'folder_parent';
     private const TITLE = 'folder_title';
@@ -136,8 +141,35 @@ final class AreasTab extends ConfigTab
         }
         $classes->setValue($folder ?? '');
         $form->addItem($classes);
+        $form->addItem($this->todoArea($form));
         $form->addCommandButton($this->cmd('save'), $this->lng('save'));
         return $form;
+    }
+
+    /** Optional: teachers find groups and courses for a to-do only in this place. */
+    private function todoArea(\ilPropertyFormGUI $form): \ilRepositorySelector2InputGUI
+    {
+        $area = TodoGroups::area();
+        $alive = TodoGroups::isAlive($area);
+        $chosen = $this->e($this->txt($area > 0 ? 'cfg_areas_todo_gone' : 'cfg_areas_todo_all'));
+        if ($alive) {
+            $chosen = $this->render($this->ui->link()->standard(
+                \ilObject::_lookupTitle(\ilObject::_lookupObjId($area)),
+                \ilLink::_getStaticLink($area, \ilObject::_lookupType($area, true))
+            ));
+        }
+        $input = new \ilRepositorySelector2InputGUI($this->txt('cfg_areas_todo'), self::TODO, false, $form);
+        $input->setInfo($this->e($this->txt('cfg_areas_todo_info')) . '<br>' . $this->e($this->txt('cfg_areas_chosen')) . ': ' . $chosen);
+        $input->setRequired(false);
+        $explorer = $input->getExplorerGUI();
+        $explorer->setRootId(ROOT_FOLDER_ID);
+        $explorer->setTypeWhiteList(['root', ...TodoGroups::AREA_TYPES]);
+        $explorer->setSelectableTypes(TodoGroups::AREA_TYPES);
+        if ($alive) {
+            $explorer->setPathOpen($area);
+        }
+        $input->setValue($alive ? $area : '');
+        return $input;
     }
 
     /** "Magazin › …" with a link, or "noch keiner". */
@@ -173,6 +205,8 @@ final class AreasTab extends ConfigTab
         }
         $folder = (int) $form->getInput(self::FOLDER);
         (new Settings())->set(GroupSetup::SETTING_FOLDER, (string) ($catalog->isCategory($folder) ? $folder : 0));
+        $todo = (int) $form->getInput(self::TODO);
+        (new Settings())->set(TodoGroups::SETTING_AREA, (string) (TodoGroups::isAlive($todo) ? $todo : 0));
         $this->success('cfg_saved');
         $this->redirect('show');
     }
@@ -210,7 +244,7 @@ final class AreasTab extends ConfigTab
         $header->setInfo($this->e($this->txt('fld_who_info')));
         $form->addItem($header);
         foreach ((new ClassFolder($this->dic))->roles() as $roleId => $entities) {
-            $box = new \ilCheckboxInputGUI(\ilObject::_lookupTitle($roleId), self::ROLE . $roleId);
+            $box = new \ilCheckboxInputGUI(Html::e(\ilObject::_lookupTitle($roleId)), self::ROLE . $roleId);
             $reasons = array_unique(array_map(fn(Entity $e): string => $this->txt('fld_why_' . $e->value), $entities));
             $box->setInfo($this->e(implode(' ', $reasons)));
             $box->setChecked(true);

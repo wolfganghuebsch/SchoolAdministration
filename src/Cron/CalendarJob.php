@@ -71,8 +71,9 @@ final class CalendarJob extends \ilCronJob
                     // one object with a problem never stops the others
                 }
             }
-            // the tasks of the class books stand in the calendars and To-Dos of people who joined later
+            // the tasks of the class books and the to-dos stand in the calendars and To-Dos of people who joined later
             $changed += (new \SchoolAdministration\Modules\ClassBook\Share\ClassShare($db, $this->plugin))->updateMembers();
+            $changed += (new \SchoolAdministration\Todo\TodoService($db, $this->plugin))->updateMembers();
             $result = new \ilCronJobResult();
             $result->setStatus($changed > 0 ? \ilCronJobResult::STATUS_OK : \ilCronJobResult::STATUS_NO_ACTION);
             $result->setMessage(sprintf($this->plugin->txt('cron_result_cal'), $changed));

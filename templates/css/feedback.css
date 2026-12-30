@@ -1,6 +1,6 @@
 /*
- * SchoolAdministration – "Idee oder Problem?" and "Rückmeldungen" (user
- * decision 2026-12-26). Only what the ILIAS UI framework does not offer:
+ * SchoolAdministration – "Feedback", "Rückmeldungen" and the help buttons
+ * (user messages 2026-12-26 to 2026-12-29). Only what the ILIAS UI framework does not offer:
  * three kinds side by side to tap, rows with a state. Colours as in
  * overview.css; contrast (WCAG AA = 4.5):
  *   #56606b on #fff     6.4    #3d526e on #eef2f7  7.1
@@ -131,6 +131,16 @@
 
 /* --- lists --------------------------------------------------------------- */
 .xsa-fb-views {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: 0 0 14px;
+}
+.xsa-fb-switch {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
     margin: 0 0 14px;
 }
 .xsa-fb-list {

@@ -49,6 +49,21 @@ final class RegistrationCodes implements CodeStore
         return $result;
     }
 
+    /** @return array<string, int> recipient key => time the code was used (only used ones) */
+    public function usedAt(int $entryId): array
+    {
+        $set = $this->db->queryF(
+            'SELECT c.recipient_key, r.used FROM ' . self::TABLE . ' c JOIN reg_registration_codes r ON r.code_id = c.code_id WHERE c.entry_id = %s AND r.used > 0',
+            ['integer'],
+            [$entryId]
+        );
+        $result = [];
+        while ($row = $this->db->fetchAssoc($set)) {
+            $result[(string) $row['recipient_key']] = (int) $row['used'];
+        }
+        return $result;
+    }
+
     /** Label of the code in the lists (after the letter data changed). */
     public function updateLabel(int $entryId, string $key, string $label): void
     {

@@ -4,39 +4,22 @@ declare(strict_types=1);
 
 namespace SchoolAdministration\School\Gui;
 
-use ILIAS\UI\Component\Symbol\Icon\Standard;
-use SchoolAdministration\Calendar\CalendarItem;
-use SchoolAdministration\Calendar\CalendarSources;
 use SchoolAdministration\Events\Event;
 use SchoolAdministration\Events\EventRepository;
 use SchoolAdministration\Hub\EntryRepository;
-use SchoolAdministration\Hub\EntryVisibility;
-use SchoolAdministration\Module\ModuleRegistry;
-use SchoolAdministration\Module\OverviewSource;
-use SchoolAdministration\Modules\Absent\AbsentModule;
 use SchoolAdministration\Modules\Absent\Data\Student;
-use SchoolAdministration\Modules\ClassBook\ClassBookModule;
-use SchoolAdministration\Modules\Grades\Data\QueryRepository;
-use SchoolAdministration\Modules\Grades\GradesModule;
-use SchoolAdministration\Modules\PromoRisk\PromoRiskModule;
-use SchoolAdministration\Modules\Submissions\Data\Column;
-use SchoolAdministration\Modules\Submissions\Data\SubmissionRepository;
-use SchoolAdministration\Modules\Submissions\SubmissionsModule;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\DayClasses;
-use SchoolAdministration\Modules\TrainerConsultationDay\Data\GuestDays;
 use SchoolAdministration\Modules\TrainerConsultationDay\Gui\GuestDayPage;
-use SchoolAdministration\Modules\TrainerConsultationDay\TrainerConsultationDayModule;
 use SchoolAdministration\School\AccountLinks;
 use SchoolAdministration\School\ClassOffices;
-use SchoolAdministration\School\PollRepository;
+use SchoolAdministration\School\OpenWork;
 use SchoolAdministration\School\RecordEditor;
 use SchoolAdministration\School\Staff;
+use SchoolAdministration\UI\Html;
 
 /**
  * Tab "Übersicht", the start page of the object for its teachers (user
  * decision 2026-12-18): the class in one line, "Jetzt zu tun" (only what
- * concerns this person: polls, missing grades, open Klassengeschäfte, the
- * open steps of the modules (OverviewSource), ILIAS accounts to check), "Nächste Termine",
+ * concerns this person, see OpenWork), "Nächste Termine",
  * "Klassenämter" (class speaker, parent representatives and deputies;
  * changed by class teachers and the school management, mail to them) and
  * the numbers "Auf einen Blick". Rows to tap, calendar leaves, two columns
@@ -47,15 +30,6 @@ final class OverviewPage
 {
     public const COMMANDS = ['showOverview', 'editOffices', 'saveOffices', 'mailParentReps', 'mailSpeakers'];
     private const NEXT_DATES = 5;
-    /** core icon per module */
-    private const ICONS = [
-        TrainerConsultationDayModule::ID => Standard::GRP,
-        SubmissionsModule::ID => Standard::TASK,
-        GradesModule::ID => Standard::SVY,
-        AbsentModule::ID => Standard::EXC,
-        PromoRiskModule::ID => Standard::NOTA,
-        ClassBookModule::ID => Standard::BLOG,
-    ];
 
     private \ILIAS\DI\Container $dic;
     private \ILIAS\UI\Factory $ui;
@@ -168,42 +142,21 @@ final class OverviewPage
         return $this->render($this->ui->symbol()->icon()->standard($name, '', 'medium'));
     }
 
-    /**
-     * One row of "Jetzt zu tun".
-     *
-     * @return array{date: string, until: bool, icon: string, title: string, detail: string, link: string}
-     */
-    private static function step(string $date, bool $until, string $icon, string $title, string $detail, string $link): array
-    {
-        return ['date' => $date, 'until' => $until, 'icon' => $icon, 'title' => $title, 'detail' => $detail, 'link' => $link];
-    }
-
     // ---------------------------------------------------------------------
     // Page
     // ---------------------------------------------------------------------
 
     private function show(): string
     {
-        $items = [];
-        try {
-            $items = array_values(array_filter(
-                (new CalendarSources($this->dic->database(), $this->plugin))->collect($this->objId(), false),
-                fn(CalendarItem $i): bool => $i->usrId === $this->userId()
-            ));
-        } catch (\Throwable) {
-            // the overview never breaks because of one module
-        }
-        // the modules tell their own dates and open steps (moduleWork()); from the calendar only what the person has to enter or vote
-        $items = array_values(array_filter($items, static fn(CalendarItem $i): bool => !preg_match('/^(tcd|pr|abst|absr):/', $i->key)));
-        [$steps, $dates] = $this->moduleWork();
+        $work = new OpenWork($this->dic->database(), $this->plugin, $this->objId(), $this->refId(), $this->userId());
         $tpl = $this->dic->ui()->mainTemplate();
         $tpl->addCss($this->plugin->getDirectory() . '/templates/css/touch.css');
         $tpl->addCss($this->plugin->getDirectory() . '/templates/css/overview.css');
         // the Bildungsgang first, right here (user decision 2026-12-27)
         $track = TrackChoice::missing($this->objId()) ? TrackChoice::box($this->gui, $this->plugin, $this->objId(), $this->refId(), 'showOverview') : '';
         return '<div class="xsa-ov">' . $this->headline() . $track . '<div class="xsa-ov-cols">'
-            . '<div class="xsa-ov-col">' . $this->todo($items, $steps) . $this->offices() . '</div>'
-            . '<div class="xsa-ov-col">' . $this->nextDates($dates) . $this->numbers() . '</div>'
+            . '<div class="xsa-ov-col">' . $this->todo($work->steps()) . $this->offices() . '</div>'
+            . '<div class="xsa-ov-col">' . $this->nextDates($work->dates()) . $this->numbers() . '</div>'
             . '</div></div>';
     }
 
@@ -229,150 +182,30 @@ final class OverviewPage
         return $parts === [] ? '' : '<p class="xsa-ov-head">' . implode(' · ', $parts) . '</p>';
     }
 
-    /**
-     * What the modules report for the entries this person sees in the tab
-     * "Inhalt" (user decision 2026-12-26), whoever is in the Kollegium.
-     *
-     * @return array{0: list<array{date: string, until: bool, icon: string, title: string, detail: string, link: string}>, 1: list<array{0: string, 1: string, 2: string, 3: string}>} rows of "Jetzt zu tun" and of "Nächste Termine"
-     */
-    private function moduleWork(): array
+    /** Where a row leads to, see OpenWork. */
+    private function link(string $kind, int $id): string
     {
-        $write = $this->dic->access()->checkAccess('write', '', $this->refId());
-        $entries = EntryVisibility::filter((new EntryRepository($this->dic->database()))->getByObject($this->objId()), $write, $this->userId(), $this->plugin);
-        $today = date('Y-m-d');
-        $steps = [];
-        $dates = [];
-        foreach ($entries as $entry) {
-            $module = ModuleRegistry::get($entry->module, $this->plugin);
-            if (!$module instanceof OverviewSource || !ModuleRegistry::isEnabled($entry->module)) {
-                continue;
-            }
-            try {
-                $link = $this->entryLink($entry->id);
-                $name = $this->txt($module->getTitleLangKey());
-                foreach ($module->openSteps($entry, $this->userId()) as $step) {
-                    $steps[] = self::step($step['date'], $step['until'] ?? false, self::ICONS[$entry->module] ?? Standard::TASK, $entry->title, $name . ' · ' . $step['text'], $link);
-                }
-                foreach ($module->overviewDates($entry) as $d) {
-                    if ($d['date'] >= $today) {
-                        $dates[] = [$d['date'], $d['title'], $this->longDay($d['date']) . ($d['time'] !== '' ? ', ' . $d['time'] : '') . ' · ' . $name, $link];
-                    }
-                }
-            } catch (\Throwable $e) {
-                // the overview never breaks because of one entry
-                $this->dic->logger()->root()->warning('xsa: overview of entry ' . $entry->id . ': ' . $e->getMessage());
-            }
-        }
-        // consultation days of other classes: to agree, or taking part (user decision 2026-12-26)
-        $module = ModuleRegistry::get(TrainerConsultationDayModule::ID, $this->plugin);
-        foreach (GuestDays::upcoming($this->dic->database(), $this->objId()) as $day) {
-            $entry = $day['entry'];
-            $link = GuestDayPage::link($this->gui, $entry->id);
-            $host = sprintf($this->txt('tcd_guest_by'), \ilObjSchoolAdministration::lookupClassTitle($entry->objId));
-            if ($day['state'] === DayClasses::ASKED) {
-                if ($this->mayManage()) {
-                    $steps[] = self::step((string) $entry->eventDate, false, self::ICONS[TrainerConsultationDayModule::ID], $entry->title, $this->txt('tcd_guest_todo') . ' · ' . $host, $link);
-                }
-            } elseif ($entry->eventDate !== null) {
-                $dates[] = [$entry->eventDate, $entry->title, $this->longDay($entry->eventDate) . ' · ' . $this->txt($module->getTitleLangKey()) . ' · ' . $host, $link];
-            }
-        }
-        return [$steps, $dates];
+        return match ($kind) {
+            OpenWork::ENTRY => $this->entryLink($id),
+            OpenWork::DAY => GuestDayPage::link($this->gui, $id),
+            OpenWork::POLL => $this->manageLink('polls_view', PollsTab::PARAM, $id),
+            OpenWork::ACCOUNTS => $this->manageLink('accounts_show'),
+            default => '',
+        };
     }
 
-    /** A poll to vote in or grades to enter, named like the rows of the modules. */
-    private function ownStep(CalendarItem $item): array
+    /** @param list<array{date: string, until: bool, icon: string, title: string, detail: string, kind: string, id: int}> $rows */
+    private function todo(array $rows): string
     {
-        $db = $this->dic->database();
-        [$kind, $id] = explode(':', $item->key) + [1 => '0'];
-        if ($kind === 'poll') {
-            $title = (new PollRepository($db))->get((int) $id, $this->objId())?->question ?? $item->title;
-            return self::step($item->date, true, Standard::POLL, $title, $this->txt('ov_poll') . ' · ' . $this->txt('ov_poll_open'), $this->manageLink('polls_view', 'xsa_poll_id', (int) $id));
-        }
-        $link = $item->entryId > 0 ? $this->entryLink($item->entryId) : '';
-        if ($kind === 'grd') {
-            $repo = new QueryRepository($db);
-            $query = $repo->get($item->entryId);
-            $missing = $query === null ? 0 : array_sum($repo->missingByMember($query)[$this->userId()] ?? []);
-            $title = (new EntryRepository($db))->get($item->entryId, $this->objId())?->title ?? $item->title;
-            return self::step($item->date, true, self::ICONS[GradesModule::ID], $title, $this->txt('mod_grades') . ' · ' . sprintf($this->txt('ov_grd_own'), $missing), $link);
-        }
-        return self::step($item->date, true, self::ICONS[SubmissionsModule::ID], $item->title, $this->txt('mod_submissions'), $link);
-    }
-
-    /**
-     * @param list<CalendarItem> $items
-     * @param list<array{date: string, until: bool, icon: string, title: string, detail: string, link: string}> $steps
-     */
-    private function todo(array $items, array $steps): string
-    {
-        $rows = [...array_map($this->ownStep(...), $items), ...$this->openSubmissions(), ...$steps];
-        $accounts = $this->accountsToCheck();
-        if ($accounts > 0) {
-            $rows[] = self::step('', false, Standard::USR, $this->txt('acc_box_button'), sprintf($this->txt('ov_acc_open'), $accounts), $this->manageLink('accounts_show'));
-        }
-        // made with the tab of a group: nobody was asked for the programme
-        usort($rows, static fn(array $a, array $b): int => [$a['date'] === '', $a['date']] <=> [$b['date'] === '', $b['date']]);
         $today = date('Y-m-d');
         $html = $rows === []
             ? OverviewRows::nothing($this->txt('ov_todo_none'), true)
             : OverviewRows::list(array_map(function (array $r) use ($today): string {
                 $day = $r['date'] !== '' ? self::day($r['date']) : '';
                 $due = $day !== '' && $r['until'] ? sprintf($this->txt('ov_until'), $day) : $day;
-                return OverviewRows::todo($this->icon($r['icon']), $r['title'], $r['detail'], $due, OverviewRows::isSoon($r['date'], $today), $r['link']);
+                return OverviewRows::todo($this->icon($r['icon']), $r['title'], $r['detail'], $due, OverviewRows::isSoon($r['date'], $today), $this->link($r['kind'], $r['id']));
             }, $rows));
         return $this->panel('xsa-ov-todo', $this->txt('ov_todo'), $html);
-    }
-
-    /** @return list<array{date: string, until: bool, icon: string, title: string, detail: string, link: string}> Klassengeschäfte with open students, for who ticks them */
-    private function openSubmissions(): array
-    {
-        $db = $this->dic->database();
-        $repo = new SubmissionRepository($db);
-        $manage = $this->mayManage();
-        $students = null;
-        $rows = [];
-        foreach ((new EntryRepository($db))->getByObject($this->objId()) as $entry) {
-            if ($entry->module !== SubmissionsModule::ID || !$entry->online || !\SchoolAdministration\Module\ModuleRegistry::isEnabled($entry->module)) {
-                continue;
-            }
-            $s = $repo->get($entry->id);
-            // only announced ones (a draft is nobody's to do yet)
-            if ($s === null || $s->sent === 0 || (!$manage && $s->createdBy !== $this->userId())) {
-                continue;
-            }
-            $students ??= $this->students()->students();
-            $columns = $repo->columns($entry->id);
-            $ticks = $repo->ticks($entry->id);
-            $texts = $repo->notes($entry->id);
-            // per column what is missing and for how many ("Kopiergeld: 10 offen")
-            $perColumn = [];
-            foreach ($students as $st) {
-                foreach (Column::missing($columns, $ticks, $texts, $st->id) as $c) {
-                    $perColumn[$c->id] = ($perColumn[$c->id] ?? 0) + 1;
-                }
-            }
-            if ($perColumn !== []) {
-                $default = $this->txt('sbm_col_done');
-                $parts = [];
-                foreach ($columns as $c) {
-                    if (isset($perColumn[$c->id])) {
-                        $parts[] = $c->label($default) . ': ' . sprintf($this->txt('ov_sbm_open'), $perColumn[$c->id]);
-                    }
-                }
-                $rows[] = self::step((string) ($s->deadline ?? ''), true, self::ICONS[SubmissionsModule::ID], $entry->title, $this->txt('mod_submissions') . ' · ' . implode(', ', $parts), $this->entryLink($entry->id));
-            }
-        }
-        return $rows;
-    }
-
-    private function accountsToCheck(): int
-    {
-        if (!$this->mayManage()) {
-            return 0;
-        }
-        $links = new AccountLinks($this->dic->database(), $this->objId());
-        return $links->sources() === [] ? 0 : count($links->openKeys());
     }
 
     /** "Freitag, 01.01.2027" */
@@ -387,7 +220,7 @@ final class OverviewPage
         return $this->dic->language()->txt(substr(date('D', (int) strtotime($date)), 0, 2) . '_long');
     }
 
-    /** @param list<array{0: string, 1: string, 2: string, 3: string}> $moduleDates day, title, detail, link; see moduleWork() */
+    /** @param list<array{date: string, title: string, time: string, about: string, kind: string, id: int}> $moduleDates see OpenWork */
     private function nextDates(array $moduleDates): string
     {
         $today = date('Y-m-d');
@@ -398,7 +231,9 @@ final class OverviewPage
                 $rows[] = [$event->day(), $event->title . ($event->location !== '' ? ' (' . $event->location . ')' : ''), $this->weekday($event->day()) . ', ' . $event->periodText(), ''];
             }
         }
-        array_push($rows, ...$moduleDates);
+        foreach ($moduleDates as $d) {
+            $rows[] = [$d['date'], $d['title'], $this->longDay($d['date']) . ($d['time'] !== '' ? ', ' . $d['time'] : '') . ' · ' . $d['about'], $this->link($d['kind'], $d['id'])];
+        }
         usort($rows, static fn(array $a, array $b): int => $a[0] <=> $b[0]);
         $list = [];
         foreach (array_slice($rows, 0, self::NEXT_DATES) as [$day, $title, $detail, $link]) {
@@ -496,7 +331,7 @@ final class OverviewPage
         $students = $this->studentOptions();
         foreach (ClassOffices::STUDENT_OFFICES as $office) {
             $select = new \ilSelectInputGUI($this->txt('ov_office_' . $office), $office);
-            $select->setOptions($students);
+            $select->setOptions(Html::options($students));
             $select->setValue((string) ($saved[$office]['student_id'] ?? 0));
             $form->addItem($select);
         }
@@ -507,7 +342,7 @@ final class OverviewPage
             $form->addItem($header);
             $h = $saved[$office] ?? null;
             $pick = new \ilSelectInputGUI($this->txt('ov_office_pick'), $office . '_pick');
-            $pick->setOptions($parents);
+            $pick->setOptions(Html::options($parents));
             $pick->setValue($h !== null && $h['student_id'] > 0 ? $h['student_id'] . '-' . $h['parent_n'] : '');
             $pick->setInfo($this->txt('ov_office_pick_info'));
             $form->addItem($pick);

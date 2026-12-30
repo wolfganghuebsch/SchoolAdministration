@@ -5,17 +5,22 @@ declare(strict_types=1);
 namespace SchoolAdministration\Config\Gui;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
+use SchoolAdministration\Config\PluginName;
+use SchoolAdministration\Config\Settings;
 use SchoolAdministration\Feedback\Feedback;
 use SchoolAdministration\Feedback\FeedbackMailer;
 use SchoolAdministration\Feedback\FeedbackRepository;
-use SchoolAdministration\Feedback\Gui\FeedbackButton;
+use SchoolAdministration\Feedback\Gui\FeedbackMetaBar;
+use SchoolAdministration\Feedback\Gui\FeedbackPage;
 use SchoolAdministration\Feedback\Gui\FeedbackRows;
+use SchoolAdministration\Feedback\Notice;
 use SchoolAdministration\Feedback\ProjectText;
 use SchoolAdministration\UI\CopyText;
+use SchoolAdministration\UI\Html;
 
 /**
- * "Rückmeldungen" (user decision 2026-12-26): what teachers wrote with
- * "Idee oder Problem?". Every message gets a state and an answer (ILIAS
+ * "Rückmeldungen" (user messages 2026-12-26 and 2026-12-29): what everybody
+ * wrote with "Feedback", about ILIAS or this plugin. Every message gets a state and an answer (ILIAS
  * mail to the person). Chosen messages can be copied as text without the
  * sender, after checking them; the plugin never sends them anywhere.
  */
@@ -23,6 +28,7 @@ final class FeedbackTab extends ConfigTab
 {
     private const PARAM = 'xsa_fb_id';
     private const PARAM_VIEW = 'xsa_fb_view';
+    private const PARAM_AREA = 'xsa_fb_about';
     private const VIEW_OPEN = 'open';
     private const VIEW_ALL = 'all';
 
@@ -38,19 +44,23 @@ final class FeedbackTab extends ConfigTab
 
     public function readActions(): array
     {
-        return ['show', 'open', 'copy'];
+        return ['show', 'open', 'copy', 'notify'];
     }
 
     public function execute(string $action): string
     {
-        FeedbackButton::addCss($this->plugin);
+        FeedbackPage::addCss($this->plugin);
         $this->ctrl->setParameter($this->gui, self::PARAM_VIEW, $this->view());
+        $this->ctrl->setParameter($this->gui, self::PARAM_AREA, $this->area());
         return '<div class="xsa-fb">' . match ($action) {
             'open' => $this->open(),
             'save' => $this->save(),
             'copy' => $this->copy(),
             'confirmDelete' => $this->confirmDelete(),
             'delete' => $this->delete(),
+            'switch' => $this->switch(),
+            'notify' => $this->notify(),
+            'saveNotify' => $this->saveNotify(),
             default => $this->show(),
         } . '</div>';
     }
@@ -82,23 +92,42 @@ final class FeedbackTab extends ConfigTab
         return isset($this->views()[$view]) ? $view : self::VIEW_OPEN;
     }
 
-    private function show(): string
+    /** @return array<string, string> filter => label */
+    private function areas(): array
+    {
+        return [self::VIEW_ALL => $this->txt('fb_area_all'), Feedback::ILIAS => 'ILIAS', Feedback::PLUGIN => PluginName::get()];
+    }
+
+    private function area(): string
+    {
+        $area = $this->queryString(self::PARAM_AREA);
+        return isset($this->areas()[$area]) ? $area : self::VIEW_ALL;
+    }
+
+    /** @param array<string, string> $options filter => label */
+    private function filter(string $param, array $options, string $active, string $label): string
     {
         $links = [];
-        foreach ($this->views() as $view => $label) {
-            $this->ctrl->setParameter($this->gui, self::PARAM_VIEW, $view);
-            $links[$label] = $this->link('show');
+        foreach ($options as $option => $text) {
+            $this->ctrl->setParameter($this->gui, $param, $option);
+            $links[$text] = $this->link('show');
         }
-        $this->ctrl->setParameter($this->gui, self::PARAM_VIEW, $this->view());
-        $html = '<p>' . $this->e($this->txt('fb_cfg_info')) . '</p><div class="xsa-fb-views">' . $this->render(
-            $this->ui->viewControl()->mode($links, $this->txt('fb_view'))->withActive($this->views()[$this->view()])
-        ) . '</div>';
+        $this->ctrl->setParameter($this->gui, $param, $active);
+        return $this->render($this->ui->viewControl()->mode($links, $label)->withActive($options[$active]));
+    }
+
+    private function show(): string
+    {
+        $html = '<p>' . $this->e($this->txt('fb_cfg_info')) . '</p>' . $this->switchBox() . $this->notifyBox() . '<div class="xsa-fb-views">'
+            . $this->filter(self::PARAM_VIEW, $this->views(), $this->view(), $this->txt('fb_view'))
+            . $this->filter(self::PARAM_AREA, $this->areas(), $this->area(), $this->txt('fb_area'))
+            . '</div>';
 
         $list = $this->repo()->byState(match ($this->view()) {
             self::VIEW_OPEN => Feedback::OPEN,
             self::VIEW_ALL => [],
             default => [$this->view()],
-        });
+        }, $this->area() === self::VIEW_ALL ? '' : $this->area());
         if ($list === []) {
             return $html . $this->info($this->txt('fb_none'));
         }
@@ -115,14 +144,77 @@ final class FeedbackTab extends ConfigTab
 
     private function detail(Feedback $f): string
     {
-        return implode(' · ', array_filter([$this->txt('fb_kind_' . $f->kind), $this->name($f->usrId), $f->page, date('d.m.Y', $f->created)]));
+        return implode(' · ', array_filter([$this->txt('fb_kind_' . $f->kind), $this->name($f->usrId), $f->place(PluginName::get()), date('d.m.Y', $f->created)]));
     }
 
     private function name(int $usrId): string
     {
         $n = \ilObjUser::_lookupName($usrId);
         $name = trim(($n['firstname'] ?? '') . ' ' . ($n['lastname'] ?? ''));
-        return $name !== '' ? $name : $this->txt('fb_unknown_person');
+        if ($name === '') {
+            return $this->txt('fb_unknown_person');
+        }
+        $roles = array_filter(array_map(static fn(int $id): string => \ilObject::_lookupTitle($id), array_map('intval', $this->dic->rbac()->review()->assignedGlobalRoles($usrId))));
+        return $name . ($roles !== [] ? ' (' . implode(', ', $roles) . ')' : '');
+    }
+
+    /** The button on top of ILIAS can be switched off for the whole installation. */
+    private function switchBox(): string
+    {
+        $on = FeedbackMetaBar::isOn();
+        return '<form class="xsa-fb-switch" method="post" action="' . $this->e($this->formAction('switch')) . '"><span>'
+            . $this->e($this->txt($on ? 'fb_is_on' : 'fb_is_off')) . '</span><button type="submit" class="btn btn-default">'
+            . $this->e($this->txt($on ? 'fb_switch_off' : 'fb_switch_on')) . '</button></form>';
+    }
+
+    private function switch(): never
+    {
+        (new Settings())->setBool(FeedbackMetaBar::SETTING_OFF, FeedbackMetaBar::isOn());
+        $this->success('cfg_saved');
+        $this->redirect('show');
+    }
+
+    // ---------------------------------------------------------------------
+    // Who is told about new messages
+    // ---------------------------------------------------------------------
+
+    private function notifyBox(): string
+    {
+        $names = array_map(Notice::name(...), array_values(array_filter(Notice::chosen(), Notice::isRecipient(...))));
+        return '<div class="xsa-fb-switch"><span>'
+            . $this->e($names === [] ? $this->txt('fb_notify_nobody') : sprintf($this->txt('fb_notify_who'), implode(', ', $names))) . '</span>'
+            . $this->render($this->ui->button()->standard($this->txt($names === [] ? 'fb_notify_choose' : 'fb_notify_change'), $this->link('notify'))) . '</div>';
+    }
+
+    private function notifyForm(): StandardForm
+    {
+        $people = Notice::candidates();
+        $chosen = array_values(array_intersect(Notice::chosen(), array_keys($people)));
+        return $this->ui->input()->container()->form()->standard($this->formAction('saveNotify'), [
+            'notify' => $this->ui->input()->field()->section([
+                'people' => $this->ui->input()->field()->multiSelect($this->txt('fb_notify_people'), Html::options($people), $this->txt('fb_notify_people_info'))
+                    ->withValue(array_map('strval', $chosen)),
+            ], $this->txt('fb_notify')),
+        ]);
+    }
+
+    private function notify(): string
+    {
+        $this->backToList();
+        return '<div class="xsa-fb-write">' . $this->render($this->notifyForm()) . '</div>';
+    }
+
+    private function saveNotify(): string
+    {
+        $form = $this->notifyForm();
+        $data = $this->readForm($form);
+        if ($data === null) {
+            $this->backToList();
+            return '<div class="xsa-fb-write">' . $this->render($form) . '</div>';
+        }
+        (new Settings())->setIntList(Notice::SETTING, array_map('intval', $data['notify']['people'] ?? []));
+        $this->success('cfg_saved');
+        $this->redirect('show');
     }
 
     private function feedbackLink(string $action, Feedback $f): string
@@ -168,7 +260,7 @@ final class FeedbackTab extends ConfigTab
         $this->dic->toolbar()->addComponent($this->ui->button()->standard($this->lng('delete'), $this->feedbackLink('confirmDelete', $f)));
         $version = $f->version !== '' ? ' · ' . sprintf($this->txt('fb_version'), $f->version) : '';
         return $this->render($this->ui->panel()->standard(
-            $this->detail($f) . $version,
+            Html::e($this->detail($f) . $version),
             $this->ui->legacy('<p class="xsa-fb-message">' . nl2br(FeedbackRows::e($f->message), false) . '</p>')
         )) . $this->render($form);
     }
@@ -268,7 +360,7 @@ final class FeedbackTab extends ConfigTab
         }
         return $this->info($this->txt('fb_copy_check')) . CopyText::html(
             'xsa_fb_text',
-            ProjectText::build($list, $kinds, $this->txt('fb_version')),
+            ProjectText::build($list, $kinds, $this->txt('fb_version'), PluginName::get()),
             $this->txt('fb_copy_do'),
             $this->txt('fb_copied'),
             $this->txt('fb_copy_text'),

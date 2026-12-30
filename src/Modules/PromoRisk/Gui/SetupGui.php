@@ -7,6 +7,7 @@ namespace SchoolAdministration\Modules\PromoRisk\Gui;
 use SchoolAdministration\Hub\EntryRepository;
 use SchoolAdministration\Modules\PromoRisk\Data\OwnTemplateRepository;
 use SchoolAdministration\Modules\PromoRisk\Data\PrEntry;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -160,7 +161,7 @@ final class SetupGui extends PrPage
         $form = new \ilPropertyFormGUI();
         $form->setFormAction($this->ctrl->getFormAction($this->gui, 'prSubjectsFromTemplate'));
         $select = new \ilSelectInputGUI($this->txt('pr_own_template'), self::P_TEMPLATE);
-        $select->setOptions(array_map(static fn(array $t): string => $t['title'], $own));
+        $select->setOptions(array_map(static fn(array $t): string => Html::e($t['title']), $own));
         $select->setInfo($this->txt('pr_own_template_info'));
         $form->addItem($select);
         $form->addCommandButton('prSubjectsFromTemplate', $this->txt('pr_own_template_take'));
@@ -371,7 +372,7 @@ final class SetupGui extends PrPage
         }
         $name = trim((string) $form->getInput('title'));
         $this->templates()->save($this->userId, $name, '', $entry->subjects);
-        $this->message('success', sprintf($this->txt('pr_saved_own'), $name), true);
+        $this->message('success', sprintf($this->txt('pr_saved_own'), Html::e($name)), true);
         $this->redirect('prSubjects');
     }
 

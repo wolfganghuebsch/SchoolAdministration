@@ -1,0 +1,90 @@
+/*
+ * SchoolAdministration – page "To-dos" of the main bar (user decision
+ * 2026-12-29). Only what the ILIAS UI framework does not offer: rows with a
+ * box to tick by finger, and cards to choose what is opened. Contrast (WCAG
+ * AA = 4.5): #56606b on #fff 6.4, #a14600 on #fff 6.4, #3f6b1f on #fff 6.3
+ */
+.xsa-todo { container-type: inline-size; color: #1f2933; }
+.xsa-todo section { margin: 0 0 24px; border: 1px solid #d0d7e0; border-radius: 6px; background: #fff; overflow: hidden; }
+.xsa-todo section h2 { margin: 0; padding: 12px 18px; border-bottom: 1px solid #d0d7e0; background: #f7f8fa; font-size: 1.125rem; font-weight: 600; }
+.xsa-todo section > p { margin: 0; padding: 14px 18px; }
+.xsa-todo section ul { margin: 0; padding: 0; list-style: none; }
+.xsa-todo section li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; min-height: 64px; padding: 10px 18px; border-top: 1px solid #e3e7ec; }
+.xsa-todo section li:first-child { border-top: 0; }
+.xsa-todo-what { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.xsa-todo-what b { display: block; font-size: 1.0625rem; font-weight: 600; }
+.xsa-todo-what small { display: block; font-size: 0.875rem; color: #56606b; }
+.xsa-todo section .btn { display: inline-flex; align-items: center; max-width: 100%; min-height: 44px; white-space: normal; text-align: left; }
+.xsa-todo-due { min-width: 120px; text-align: right; }
+.xsa-todo-due.is-soon { color: #a14600; font-weight: 600; }
+.xsa-todo-due:empty { display: none; }
+.xsa-todo-actions { display: inline-flex; gap: 8px; }
+
+/* something open in a class: the whole row leads there */
+.xsa-todo section li.is-link { position: relative; }
+.xsa-todo section li.is-link:hover, .xsa-todo section li.is-link:focus-within { background: #f3f6fa; }
+.is-link .xsa-todo-what a { color: inherit; }
+.is-link .xsa-todo-what a::after { content: ""; position: absolute; inset: 0; }
+.xsa-todo-icon { flex: none; width: 37px; text-align: center; }
+.xsa-todo-icon img { width: 30px; height: 30px; }
+.xsa-todo-go { color: #56606b; font-size: 1.5rem; line-height: 1; }
+
+/* the box: 44 px to tap, 30 px to see */
+.xsa-todo-check { position: relative; flex: none; width: 44px; height: 44px; margin-left: -7px; padding: 0; border: 0; background: none; color: #fff; font-size: 20px; line-height: 44px; text-align: center; }
+.xsa-todo-check::before { content: ""; position: absolute; inset: 7px; border: 2px solid #4c6586; border-radius: 5px; background: #fff; }
+.xsa-todo-check span { position: relative; }
+button.xsa-todo-check:hover::before, button.xsa-todo-check:focus::before { background: #e4eaf1; }
+.xsa-todo-check.is-fixed::before { border-style: dashed; }
+.is-done .xsa-todo-check::before, .is-done button.xsa-todo-check:hover::before, .is-done button.xsa-todo-check:focus::before { border: 2px solid #3f6b1f; background: #3f6b1f; }
+.is-done .xsa-todo-what b, .is-done .xsa-todo-what b a { font-weight: 400; color: #56606b; text-decoration: line-through; }
+
+.xsa-todo-state { flex: 0 1 auto; max-width: 100%; font-size: 0.9375rem; }
+.xsa-todo-state summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; color: #3a5a85; text-decoration: underline; }
+.xsa-todo-state p { margin: 0 0 6px; max-width: 420px; }
+.xsa-todo-bar { display: inline-block; width: 90px; height: 10px; margin-right: 10px; border-radius: 5px; background: #e3e7ec; overflow: hidden; vertical-align: middle; }
+.xsa-todo-bar i { display: block; height: 100%; background: #557b2e; }
+
+/* the form by finger */
+.xsa-todo .form-horizontal .btn { min-height: 44px; padding-left: 16px; padding-right: 16px; font-size: 1rem; }
+.xsa-todo .form-horizontal input[type=text], .xsa-todo .form-horizontal input[type=date] { height: 44px; font-size: 16px; }
+/* the classes: ILIAS puts the box and its label side by side with inline styles */
+.xsa-todo #groups, .xsa-todo #todo_mail { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 0 24px; }
+.xsa-todo #groups > div, .xsa-todo #todo_mail > div { position: relative; margin: 0 !important; }
+.xsa-todo #groups input, .xsa-todo #todo_mail input { top: 10px; width: 24px; height: 24px; margin: 0; }
+.xsa-todo #groups label, .xsa-todo #todo_mail label { display: block; min-height: 44px; margin: 0; padding-left: 8px; line-height: 44px; }
+
+/* "Dazu öffnen": cards, the ones opened last first; the tree below its card over the whole width */
+.xsa-todo #attach { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.xsa-todo #attach > .radio { margin: 0; }
+.xsa-todo #attach > .ilSubForm { grid-column: 1 / -1; margin: 0; }
+.xsa-todo #attach > .radio label { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 52px; margin: 0; padding: 7px 12px; border: 1px solid #9fb0c3; border-radius: 3px; background: #f3f6fa; }
+.xsa-todo #attach > .radio label:has(input:checked) { border-color: #3a5a85; background: #dfe8f3; box-shadow: inset 0 0 0 1px #3a5a85; }
+.xsa-todo #attach > .radio input { position: static; flex: none; margin: 0; }
+.xsa-todo #attach > .radio img { flex: none; width: 24px; height: 24px; }
+.xsa-todo #attach > .radio span { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.xsa-todo #attach > .radio b { display: block; font-weight: 600; }
+.xsa-todo #attach > .radio small { display: block; font-size: 0.875rem; color: #44505c; }
+@container (max-width: 620px) {
+    .xsa-todo-due { min-width: 0; text-align: left; }
+}
+/* room beside each other: labels above, text and date in one row (user message 2026-12-29) */
+.xsa-todo #todo_more_groups_cont > br { display: none; }
+.xsa-todo #todo_more_groups_select { margin-right: 24px; }
+@container (min-width: 700px) {
+    .xsa-todo form > .form-horizontal { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+    .xsa-todo form > .form-horizontal > * { grid-column: 1 / -1; min-width: 0; }
+    .xsa-todo form > .form-horizontal::before, .xsa-todo form > .form-horizontal::after { display: none; }
+    .xsa-todo form > .form-horizontal > .form-group { display: block; margin: 0 0 14px; }
+    .xsa-todo form > .form-horizontal > .form-group > * { float: none; width: 100%; max-width: none; padding-top: 0; }
+    .xsa-todo form > .form-horizontal > .form-group > label { min-height: 0; margin-bottom: 4px; line-height: 1.4; font-weight: 600; }
+    .xsa-todo form > .form-horizontal > #il_prop_cont_title { grid-column: 1; }
+    .xsa-todo form > .form-horizontal > #il_prop_cont_due { grid-column: 2; }
+    .xsa-todo #il_prop_cont_due .form-group, .xsa-todo #il_prop_cont_due .input-group { margin: 0; padding: 0; }
+}
+.xsa-todo #groups small, .xsa-todo #todo_mail small { color: #56606b; }
+.xsa-todo #todo_more_groups_select, .xsa-todo #todo_more_groups_reset { display: inline-flex; align-items: center; min-height: 44px; }
+/* the trees open in a window outside .xsa-todo; a finger must hit one line */
+.ilExplorerContainer .jstree .jstree-anchor { height: 44px; line-height: 44px; }
+.ilExplorerContainer .jstree .jstree-ocl { margin-top: 10px; }
+/* names suggested while typing */
+.xsa-todo .c-form__autocomplete li { display: flex; align-items: center; min-height: 44px; padding: 4px 12px; font-size: 1rem; }

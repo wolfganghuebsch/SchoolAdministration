@@ -34,8 +34,8 @@ cd "$ILIAS" && sudo -u "$(stat -c '%U' vendor)" env COMPOSER_ALLOW_SUPERUSER=1 c
 
 1. **Administration → Plugins → SchoolAdministration → Install**, then **Activate**.
 2. **Configure → System** checks the server and the ILIAS settings (✓ found, ✗ missing) and shows the install command for exactly the missing packages.
-3. **Administration → System Settings and Maintenance → Cron Jobs:** activate the two jobs of the plugin ("Schulias – Class Data Manager: booking mails" and "Schulias – Class Data Manager: delete files"). For mails to the outside also **Communication → Mail → External E-Mails**.
-4. **Configure → General:** roles (teachers, companies …), areas and permissions (who may create the object, where), letter details (school name, ILIAS address in the letter). **Accounts & access:** start password (default 6 digits) and defaults of the trainer accounts. **Modules → Consultation day:** defaults, mails, letter templates.
+3. **Administration → System Settings and Maintenance → Cron Jobs:** the jobs of the plugin ("Schulias – Class Data Manager: …") switch themselves on with the first run of the ILIAS cron; check here that they are active. They send mails and reminders and delete after the periods that are set. For mails to the outside also **Communication → Mail → External E-Mails**.
+4. **Configure → General:** roles (teachers, externals …), areas and permissions (who may create the object, where), letter details (school name, ILIAS address in the letter). **Accounts & access:** start password (default 6 digits) and defaults of the trainer accounts. **Modules → Consultation day:** defaults, mails, letter templates.
 5. **Try it out:** the invented [demo data set](resources/demo/README.md) sets up a test installation in a few minutes: read in `demo_settings.zip` under **Configure → System → Back up settings**, create a "Schulias" object, choose the programme "Demo: Berufsfachschule" and click "Fill with demo data". Excel lists for practice are included. All files together: **Configure → System → Download demo data set**.
 
 ## ILIAS in Docker
@@ -117,13 +117,15 @@ The consultation day is one workflow in five steps for teachers:
 
 Further modules, switched on one by one in the administration: **Brief schreiben** (single letters, also with procedures for absence from school), **Notenabfrage** (collect grades or assessments from the teachers of a class), **Klassenbuch** (class register: attendance, remarks, subject and content per lesson, statistics) and **Gefährdung der Versetzung** (promotion at risk: levels per subject in a matrix, notices as a mail merge from the Word template of the education programme, to parents or adult students).
 
+**For everybody in ILIAS:** the button "To-dos" in the main bar shows what is open; teachers give tasks there to groups, courses or single persons. With "Feedback" on top of every page everybody who is logged in sends wishes, problems and praise; they are read in the configuration under **Feedback**, where the button can also be switched off. A help chat is possible, but off until it is switched on under **General → Help chat**; it needs the plugin LearningPageAssistant.
+
 **Help:** every page has the buttons "Help" (explains this page, with search) and "Example scenarios" (typical tasks step by step, with pictures), in the administration too.
 
 Details for administrators: [docs/FEATURES.md](docs/FEATURES.md). Recommended login page for companies and parents: [docs/LOGIN_PAGE.md](docs/LOGIN_PAGE.md).
 
 ## Data protection
 
-The plugin stores the uploaded class lists in the ILIAS database and deletes them after a set number of days after the consultation day (cron job "Schulias – Class Data Manager: delete files", default 90 days). Start passwords are never stored. Mails only go through the ILIAS mail system. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Schools are responsible for using the plugin in line with their data protection rules. The software is provided without warranty (see GPL-3.0).
+The plugin stores the uploaded class lists in the ILIAS database and deletes them after a set number of days after the consultation day (cron job "Schulias – Class Data Manager: delete files", default 90 days). Feedback is stored with the account until somebody deletes it in the configuration. Start passwords are never stored. Mails only go through the ILIAS mail system. Details: [docs/PRIVACY.md](docs/PRIVACY.md). Schools are responsible for using the plugin in line with their data protection rules. The software is provided without warranty (see GPL-3.0).
 
 ## License
 

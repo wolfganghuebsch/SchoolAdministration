@@ -27,6 +27,7 @@ use SchoolAdministration\Modules\PromoRisk\PromoRiskModule;
 use SchoolAdministration\School\ClassData;
 use SchoolAdministration\School\Gui\LetterTab;
 use SchoolAdministration\School\Gui\ReturnTo;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -508,10 +509,10 @@ final class LettersGui extends PrPage
         $form->setDescription($this->txt('pr_corrections_info'));
         $form->setFormAction($this->ctrl->getFormAction($this->gui, 'prLetterSave'));
         foreach ($rows as $i => $row) {
-            $input = new \ilTextInputGUI($row['name'], 'f' . $i);
+            $input = new \ilTextInputGUI(Html::e($row['name']), 'f' . $i);
             $input->setValue($row['value']);
             $input->setMaxLength(500);
-            $input->setInfo(sprintf($this->txt('pr_corrections_computed'), $row['computed'] !== '' ? $row['computed'] : '–'));
+            $input->setInfo(sprintf($this->txt('pr_corrections_computed'), $row['computed'] !== '' ? Html::e($row['computed']) : '–'));
             $form->addItem($input);
         }
         $form->addCommandButton('prLetterSave', $this->dic->language()->txt('save'));
@@ -830,7 +831,7 @@ final class LettersGui extends PrPage
         if (!in_array($this->userId, $teachers, true) && count($teachers) > 1) {
             $options = [0 => $this->txt('pr_signer_select')];
             foreach ($teachers as $id) {
-                $options[$id] = \ilObjUser::_lookupFullname($id);
+                $options[$id] = Html::e(\ilObjUser::_lookupFullname($id));
             }
             $select = new \ilSelectInputGUI($this->txt('pr_signer'), 'signer');
             $select->setOptions($options);

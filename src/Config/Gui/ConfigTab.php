@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SchoolAdministration\Config\Gui;
 
 use ILIAS\UI\Component\Input\Container\Form\Standard as StandardForm;
+use SchoolAdministration\UI\Html;
 
 /**
  * One sub tab of the plugin configuration (see ConfigGroup). Commands have
@@ -161,7 +162,7 @@ abstract class ConfigTab
         if ($failed) {
             return $html . $this->render($this->ui->messageBox()->failure(sprintf(
                 $this->txt('cron_last_error'),
-                \SchoolAdministration\Cron\CronRun::shortError($message)
+                Html::e(\SchoolAdministration\Cron\CronRun::shortError($message))
             )));
         }
         return $message === '' ? $html : $html . '<p>' . $this->e($message) . '</p>';
@@ -182,7 +183,7 @@ abstract class ConfigTab
     {
         $options = [];
         foreach ($roles as $id => $title) {
-            $options[(string) $id] = $title;
+            $options[(string) $id] = Html::e($title);
         }
         return $this->ui->input()->field()->multiSelect($label, $options, $byline)
             ->withValue(array_map('strval', $selected));

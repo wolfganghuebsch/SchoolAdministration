@@ -10,6 +10,7 @@ use SchoolAdministration\School\PollMailer;
 use SchoolAdministration\School\PollRepository;
 use SchoolAdministration\School\SchoolAccess;
 use SchoolAdministration\School\Staff;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -26,7 +27,7 @@ use SchoolAdministration\UI\ListTable;
 final class PollsTab extends ConfigTab
 {
     private const NS = 'xsa_poll';
-    private const PARAM = 'xsa_poll_id';
+    public const PARAM = 'xsa_poll_id';
     private const POST_CHOICE = 'xsa_poll_choice';
     private const POST_COMMENT = 'xsa_poll_comment';
     /** What a teacher who only votes may do. */
@@ -231,14 +232,14 @@ final class PollsTab extends ConfigTab
         if ($poll->multi) {
             $input = new \ilCheckboxGroupInputGUI($this->txt('poll_answers'), self::POST_CHOICE);
             foreach ($poll->options as $o) {
-                $input->addOption(new \ilCheckboxOption($o['title'], (string) $o['id']));
+                $input->addOption(new \ilCheckboxOption(Html::e($o['title']), (string) $o['id']));
             }
             $input->setValue(array_map('strval', $answer['choices'] ?? []));
             $input->setInfo($this->txt('poll_multi_info'));
         } else {
             $input = new \ilRadioGroupInputGUI($this->txt('poll_answers'), self::POST_CHOICE);
             foreach ($poll->options as $o) {
-                $input->addOption(new \ilRadioOption($o['title'], (string) $o['id']));
+                $input->addOption(new \ilRadioOption(Html::e($o['title']), (string) $o['id']));
             }
             $input->setValue((string) ($answer['choices'][0] ?? ''));
         }
@@ -303,7 +304,7 @@ final class PollsTab extends ConfigTab
         $comments = [];
         foreach ($answers as $usrId => $a) {
             if ($a['comment'] !== '') {
-                $comments[$this->name((int) $usrId)] = $this->e($a['comment']);
+                $comments[Html::e($this->name((int) $usrId))] = $this->e($a['comment']);
             }
         }
         if ($comments !== []) {
@@ -354,7 +355,7 @@ final class PollsTab extends ConfigTab
         asort($names);
         $who = new \ilCheckboxGroupInputGUI($this->txt('poll_participants'), 'participants');
         foreach ($names as $usrId => $name) {
-            $who->addOption(new \ilCheckboxOption($name, (string) $usrId));
+            $who->addOption(new \ilCheckboxOption(Html::e($name), (string) $usrId));
         }
         $who->setValue(array_map('strval', $poll !== null ? $poll->participants($kollegium) : $kollegium));
         $who->setInfo($this->txt('poll_participants_info'));
@@ -496,7 +497,7 @@ final class PollsTab extends ConfigTab
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->formAction('delete'));
         $confirm->setHeaderText($this->txt('poll_delete_confirm'));
-        $confirm->addItem(self::PARAM, (string) $poll->id, $poll->question);
+        $confirm->addItem(self::PARAM, (string) $poll->id, Html::e($poll->question));
         $confirm->setConfirm($this->lng('delete'), $this->cmd('delete'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('show'));
         return $confirm->getHTML();

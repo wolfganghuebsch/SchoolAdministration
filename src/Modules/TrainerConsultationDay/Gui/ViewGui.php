@@ -21,7 +21,6 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\Team;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\TeamRepository;
 use SchoolAdministration\Recipients\RecipientGrouper;
 use SchoolAdministration\Recipients\Trainee;
-use SchoolAdministration\Recipients\TraineeFilter;
 use SchoolAdministration\UI\ListTable;
 
 /**
@@ -176,8 +175,8 @@ final class ViewGui
     }
 
     /**
-     * Trainees of the current user: as trainer (e-mail in the imported
-     * data) or as admin/tutor of a class group of the entry.
+     * Trainees of the current user: as trainer (the invitation of the
+     * account, see BookedBy) or as admin/tutor of a class group of the entry.
      *
      * @return list<Trainee>
      */
@@ -198,13 +197,8 @@ final class ViewGui
         $sources = new SourceRepository($this->dic->database());
         $trainees = $sources->getTrainees($entryId);
         $group = $sources->getGroupColumn($entryId);
-        $mine = TraineeFilter::forUser($trainees, (string) $user->getEmail(), $classes, $group);
-        if ($mine === []) {
-            // invited without an e-mail address in the data (parents, by letter): the account knows
-            $recipients = (new RecipientGrouper())->group($trainees, $group);
-            $mine = BookedBy::ofEntry($this->dic->database(), $entryId, $recipients)->recipient($user->getId(), (string) $user->getEmail())?->getTrainees() ?? [];
-        }
-        return $mine;
+        return BookedBy::ofEntry($this->dic->database(), $entryId, (new RecipientGrouper())->group($trainees, $group))
+            ->trainees($trainees, $user->getId(), (string) $user->getEmail(), $classes, $group);
     }
 
     // ---------------------------------------------------------------------
@@ -588,7 +582,7 @@ final class ViewGui
             $conflict = true;
             $why = sprintf($this->txt('view_book_conflict'), $ownTimeTeam);
             return '<td class="xsa-free" title="' . $this->e($why) . '">'
-                . $this->render2($this->bookButton($team, $number, $slot)->withAriaLabel($why)->withUnavailableAction()) . '</td>';
+                . $this->render2($this->bookButton($team, $number, $slot)->withAriaLabel($this->e($why))->withUnavailableAction()) . '</td>';
         }
         $modal = $this->bookModal($team, $number, $slot->objectId, $slot);
         $modals[] = $modal;
@@ -823,7 +817,7 @@ final class ViewGui
             . '<small class="xsa-book-team">' . $this->e($this->teamRoom($team, $number)) . '</small>';
         return $this->ui->button()->standard($label, '')->withAriaLabel(sprintf(
             $this->txt('view_book_aria'),
-            $this->text->shortLabel($team, $number),
+            $this->e($this->text->shortLabel($team, $number)),
             $slot->from . '–' . $slot->to
         ));
     }
@@ -1027,7 +1021,7 @@ final class ViewGui
 
     private function message(string $type, string $text): void
     {
-        $this->dic->ui()->mainTemplate()->setOnScreenMessage($type, $text, true);
+        $this->dic->ui()->mainTemplate()->setOnScreenMessage($type, $this->e($text), true);
     }
 
     // ---------------------------------------------------------------------

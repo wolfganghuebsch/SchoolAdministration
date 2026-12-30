@@ -644,7 +644,7 @@ final class TrainerConsultationDayModule implements ModuleInterface, \SchoolAdmi
         }
         $text = sprintf(
             $this->txt($groups === [] ? 'tcd_classes_none_hint' : 'tcd_classes_unmatched_hint'),
-            implode(', ', $unmatched)
+            $this->e(implode(', ', $unmatched))
         );
         return $DIC->ui()->renderer()->render($DIC->ui()->factory()->messageBox()->info($text));
     }

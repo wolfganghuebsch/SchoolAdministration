@@ -2589,3 +2589,55 @@ if (!$ilDB->tableColumnExists('xsa_cb_material', 'sub_id')) {
     $ilDB->addTableColumn('xsa_cb_material', 'sub_id', ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0]);
 }
 ?>
+
+<#122>
+<?php
+// To-dos (user message 2026-12-29): given by a teacher to a group or course, each one an assignment of an ILIAS exercise
+if (!$ilDB->tableExists('xsa_todo')) {
+    $ilDB->createTable('xsa_todo', [
+        'id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'grp_ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'title' => ['type' => 'text', 'length' => 200, 'notnull' => false],
+        'due' => ['type' => 'text', 'length' => 10, 'notnull' => false],
+        'ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'sub_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'ref_title' => ['type' => 'text', 'length' => 255, 'notnull' => false],
+        'ass_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'own' => ['type' => 'integer', 'length' => 1, 'notnull' => true, 'default' => 1],
+        'created' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+        'created_by' => ['type' => 'integer', 'length' => 4, 'notnull' => true, 'default' => 0],
+    ]);
+    $ilDB->addPrimaryKey('xsa_todo', ['id']);
+    $ilDB->createSequence('xsa_todo');
+    $ilDB->addIndex('xsa_todo', ['grp_ref_id'], 'i1');
+    $ilDB->addIndex('xsa_todo', ['ass_id'], 'i2');
+}
+if (!$ilDB->tableExists('xsa_todo_exc')) {
+    $ilDB->createTable('xsa_todo_exc', [
+        'grp_ref_id' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+        'exc_ref' => ['type' => 'integer', 'length' => 4, 'notnull' => true],
+    ]);
+    $ilDB->addPrimaryKey('xsa_todo_exc', ['grp_ref_id']);
+}
+?>
+
+<#123>
+<?php
+// To-dos (user messages 2026-12-29): for one person (only in the plugin), and a mail the day before; the ones given before get none
+foreach (['usr_id' => 4, 'done' => 4, 'remind' => 1, 'reminded' => 4] as $column => $length) {
+    if (!$ilDB->tableColumnExists('xsa_todo', $column)) {
+        $ilDB->addTableColumn('xsa_todo', $column, ['type' => 'integer', 'length' => $length, 'notnull' => true, 'default' => 0]);
+    }
+}
+if (!$ilDB->indexExistsByFields('xsa_todo', ['usr_id'])) {
+    $ilDB->addIndex('xsa_todo', ['usr_id'], 'i3');
+}
+?>
+
+<#124>
+<?php
+// "Feedback" for the whole of ILIAS (user messages 2026-12-29): what a message is about; the ones written before are about the plugin
+if (!$ilDB->tableColumnExists('xsa_feedback', 'area')) {
+    $ilDB->addTableColumn('xsa_feedback', 'area', ['type' => 'text', 'length' => 10, 'notnull' => true, 'default' => 'plugin']);
+}
+?>

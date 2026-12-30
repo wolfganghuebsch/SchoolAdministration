@@ -8,6 +8,7 @@ use SchoolAdministration\Accounts\AccountService;
 use SchoolAdministration\Import\StandardField as F;
 use SchoolAdministration\Letters\EmptyHint;
 use SchoolAdministration\Letters\Placeholders;
+use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookedBy;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingPool;
 use SchoolAdministration\Modules\TrainerConsultationDay\Booking\BookingSetupRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Data\SourceRepository;
@@ -18,7 +19,6 @@ use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettings;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\DaySettingsRepository;
 use SchoolAdministration\Modules\TrainerConsultationDay\Settings\NeutralSalutation;
 use SchoolAdministration\Recipients\Recipient;
-use SchoolAdministration\Recipients\TraineeFilter;
 
 /**
  * "Send reminder mail …" from the overview: one e-mail per letter (same
@@ -222,7 +222,7 @@ final class ReminderMailGui
         }
         if ($noMail !== []) {
             sort($noMail, SORT_NATURAL | SORT_FLAG_CASE);
-            $text .= ' ' . sprintf($this->txt('rem_no_mail'), implode(', ', array_unique($noMail)));
+            $text .= ' ' . sprintf($this->txt('rem_no_mail'), $this->e(implode(', ', array_unique($noMail))));
         }
         $this->dic->ui()->mainTemplate()->setOnScreenMessage($failed > 0 ? 'info' : 'success', $text, true);
         $this->back();
@@ -257,11 +257,11 @@ final class ReminderMailGui
     {
         $letters = (new LettersGui($this->gui, $this->plugin))->mailLetters($text, $passwords);
         $setup = (new BookingSetupRepository($this->dic->database()))->get($this->gui->getEntry()->id);
-        $bookedUsers = [];
-        $bookedMails = [];
+        $recipients = array_column($letters, 'recipient', 'key');
+        $bookedBy = BookedBy::ofEntry($this->dic->database(), $this->gui->getEntry()->id, $recipients);
+        $booked = [];
         foreach (BookingPool::get($setup->poolRefId)?->getReservations() ?? [] as $r) {
-            $bookedUsers[(int) $r['user_id']] = true;
-            $bookedMails[TraineeFilter::key((string) \ilObjUser::_lookupEmail((int) $r['user_id']))] = true;
+            $booked += array_flip($bookedBy->keys((int) $r['user_id'], (string) \ilObjUser::_lookupEmail((int) $r['user_id'])));
         }
         $mails = [];
         foreach ($letters as $l) {
@@ -271,8 +271,7 @@ final class ReminderMailGui
             $mails[] = $l + [
                 'email' => $valid ? $email : '',
                 'name' => $company !== '' ? $company : $l['recipient']->getDisplayName(),
-                'booked' => ($l['usrId'] > 0 && isset($bookedUsers[$l['usrId']]))
-                    || ($valid && isset($bookedMails[TraineeFilter::key($email)])),
+                'booked' => isset($booked[$l['key']]),
             ];
         }
         return $mails;

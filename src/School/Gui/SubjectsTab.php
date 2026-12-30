@@ -9,6 +9,7 @@ use SchoolAdministration\Config\Gui\TableSource;
 use SchoolAdministration\Modules\PromoRisk\Data\SubjectList;
 use SchoolAdministration\School\ClassSubjects;
 use SchoolAdministration\UI\CopyText;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -105,7 +106,7 @@ final class SubjectsTab extends ConfigTab
         $form->setFormAction($this->formAction('take'));
         $form->setShowTopButtons(false);
         $select = new \ilSelectInputGUI($this->txt('sub_from'), self::POST_SOURCE);
-        $select->setOptions($options);
+        $select->setOptions(Html::options($options));
         $form->addItem($select);
         $form->addCommandButton($this->cmd('take'), $this->txt('pr_own_template_take'));
         return $form->getHTML();

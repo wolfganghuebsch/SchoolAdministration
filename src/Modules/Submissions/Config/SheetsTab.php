@@ -10,6 +10,7 @@ use SchoolAdministration\Config\Gui\IliasFilePicker;
 use SchoolAdministration\Config\IliasTemplateSource;
 use SchoolAdministration\Config\ResourceFiles;
 use SchoolAdministration\Modules\Submissions\Data\SheetRepository;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 use SchoolAdministration\UI\ListTable;
 
@@ -118,7 +119,7 @@ final class SheetsTab extends ConfigTab
         $source = new \ilRadioGroupInputGUI($this->txt('sbm_sheet_file'), 'source');
         $source->setRequired(true);
         if ($sheet !== null && $sheet['file_rid'] !== '') {
-            $source->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_keep'), $this->files()->getFileName($sheet['file_rid'])), 'keep'));
+            $source->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_keep'), Html::e($this->files()->getFileName($sheet['file_rid']))), 'keep'));
         }
         $upload = new \ilRadioOption($this->txt('sbm_sheet_upload'), 'upload');
         $file = new \ilFileInputGUI($this->txt('sbm_sheet_file'), 'file');
@@ -200,7 +201,7 @@ final class SheetsTab extends ConfigTab
         $confirm = new \ilConfirmationGUI();
         $confirm->setFormAction($this->formAction('delete'));
         $confirm->setHeaderText($this->txt('sbm_sheet_delete_confirm'));
-        $confirm->addItem(self::PARAM, (string) $sheet['id'], $sheet['title']);
+        $confirm->addItem(self::PARAM, (string) $sheet['id'], Html::e($sheet['title']));
         $confirm->setConfirm($this->lng('delete'), $this->cmd('delete'));
         $confirm->setCancel($this->lng('cancel'), $this->cmd('show'));
         return $confirm->getHTML();

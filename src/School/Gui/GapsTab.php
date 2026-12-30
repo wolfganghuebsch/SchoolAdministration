@@ -7,6 +7,7 @@ namespace SchoolAdministration\School\Gui;
 use SchoolAdministration\Config\Gui\ConfigTab;
 use SchoolAdministration\School\GapCheck;
 use SchoolAdministration\School\GapIgnores;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -215,7 +216,7 @@ final class GapsTab extends ConfigTab
         }
         foreach ($byStudent as $student => $findings) {
             $html .= $this->render($this->ui->panel()->standard(
-                $this->studentName((int) $student),
+                Html::e($this->studentName((int) $student)),
                 $this->ui->legacy($this->findingTable($findings, $mode))
             ));
         }

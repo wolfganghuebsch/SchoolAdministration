@@ -14,6 +14,7 @@ final class PageContext
 {
     public const PARAM_PAGE = 'xsa_fb_page';
     public const PARAM_BACK = 'xsa_fb_back';
+    public const PARAM_AREA = 'xsa_fb_area';
     private const MAX_PAGE = 200;
     private const MAX_BACK = 1500;
 

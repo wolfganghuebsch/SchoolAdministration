@@ -19,6 +19,7 @@ use SchoolAdministration\School\Gui\MissingBox;
 use SchoolAdministration\School\Gui\ReturnTo;
 use SchoolAdministration\School\Gui\Sheet;
 use SchoolAdministration\School\RecordEditor;
+use SchoolAdministration\UI\Html;
 use SchoolAdministration\UI\Intro;
 
 /**
@@ -314,6 +315,8 @@ final class SubmissionGui
         $form = new \ilPropertyFormGUI();
         $form->setFormAction($this->ctrl->getFormAction($this->gui, 'sbmPrint'));
         $form->setTarget('_blank');
+        // the page stays: the button must work a second time
+        $form->setPreventDoubleSubmission(false);
         $form->setTitle($this->txt('sbm_print'));
         $form->setDescription($this->txt('sbm_print_info'));
         $sign = new \ilCheckboxInputGUI($this->txt('sbm_print_sign'), 'sign');
@@ -397,7 +400,7 @@ final class SubmissionGui
         $notes = $this->repo->notes($s->entryId);
         $book = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $book->getActiveSheet();
-        $sheet->setTitle(mb_substr(preg_replace('/[\\\/\?\*\[\]:]/u', ' ', $this->gui->getEntry()->title) ?: $this->txt('sbm_xlsx_sheet'), 0, 31));
+        $sheet->setTitle(mb_substr(str_replace(['\\', '/', '?', '*', '[', ']', ':'], ' ', $this->gui->getEntry()->title), 0, 31));
         $header = [$this->txt('sbm_col_lastname'), $this->txt('sbm_col_firstname')];
         foreach ($columns as $c) {
             $header[] = $c->label($default);
@@ -562,7 +565,7 @@ final class SubmissionGui
         if ($removed !== []) {
             // "Rückfrage" before columns with ticks or texts are deleted (user decision 2026-12-18)
             $list = implode(', ', array_map(fn(array $r): string => sprintf($this->txt('sbm_col_remove_item'), $r['title'], $r['count']), $removed));
-            $columns->setAlert(sprintf($this->txt('sbm_col_remove_warn'), $list));
+            $columns->setAlert(sprintf($this->txt('sbm_col_remove_warn'), Html::e($list)));
             $confirm = new \ilCheckboxInputGUI($this->txt('sbm_col_remove_confirm'), self::REMOVE_CONFIRM);
             $confirm->setInfo($this->txt('sbm_col_remove_confirm_info'));
             $form->addItem($confirm);
@@ -572,14 +575,14 @@ final class SubmissionGui
         $sheet->setInfo($this->txt('sbm_sheet_info'));
         $sheet->addOption(new \ilRadioOption($this->txt('sbm_sheet_none'), self::SHEET_NONE));
         if ($s->fileRid !== '' && $this->files()->exists($s->fileRid)) {
-            $sheet->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_keep'), $this->files()->getFileName($s->fileRid)), self::SHEET_KEEP));
+            $sheet->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_keep'), Html::e($this->files()->getFileName($s->fileRid))), self::SHEET_KEEP));
             $sheet->setValue(self::SHEET_KEEP);
         } else {
             $sheet->setValue(self::SHEET_NONE);
         }
         foreach ((new SheetRepository($this->dic->database()))->all() as $template) {
             if ($template['file_rid'] !== '') {
-                $sheet->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_template'), $template['title']), 't' . $template['id']));
+                $sheet->addOption(new \ilRadioOption(sprintf($this->txt('sbm_sheet_template'), Html::e($template['title'])), 't' . $template['id']));
             }
         }
         $upload = new \ilRadioOption($this->txt('sbm_sheet_upload'), self::SHEET_UPLOAD);

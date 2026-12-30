@@ -164,7 +164,7 @@ final class StaffOverviewGui
             $b = count(array_filter($slots, fn(SlotObject $s) => isset($this->bookings()[$s->objectId])));
             $total += count($slots);
             $booked += $b;
-            $perTeam[$this->text->shortLabel($team, $number)] = $this->e(sprintf($this->txt('view_overview_count'), $b, count($slots)));
+            $perTeam[$this->e($this->text->shortLabel($team, $number))] = $this->e(sprintf($this->txt('view_overview_count'), $b, count($slots)));
         }
         $companies = count(array_unique(array_map(
             static fn(array $b) => mb_strtolower($b['company'] !== '' ? $b['company'] : (string) $b['user_id']),
